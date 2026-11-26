@@ -1,7 +1,8 @@
 -- The browse window: the series you can do, filtered and searched, on the
 -- left; the picked one's steps on the right (SeriesDetail.lua).
 -- Built from the game's templates (PortraitFrameTemplate, InsetFrameTemplate,
--- UICheckButtonTemplate, SearchBoxTemplate, UIPanelScrollFrameTemplate) and
+-- UICheckButtonTemplate, SearchBoxTemplate, UIPanelScrollFrameTemplate), its
+-- panels dressed in the game's menu art (PanelArt.lua), and
 -- shown with a plain Show(), never ShowUIPanel, so it stays out of the game's
 -- controller system: ControllerFocus.lua gives it its own controller focus.
 -- On a controller, A on a series moves the focus into the right side (its
@@ -127,6 +128,7 @@ local function buildList()
     inset:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -LIST_TOP)
     inset:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 8, 30)
     inset:SetWidth(LIST_WIDTH)
+    addon.PanelArt.CommunitiesList(inset)
     frame.listScroll = CreateFrame("ScrollFrame", "QuestSeriesListScroll", inset, "UIPanelScrollFrameTemplate")
     frame.listScroll:SetPoint("TOPLEFT", 4, -4)
     frame.listScroll:SetPoint("BOTTOMRIGHT", -26, 4)
@@ -145,6 +147,7 @@ local function buildDetail()
     local inset = CreateFrame("Frame", nil, frame, "InsetFrameTemplate")
     inset:SetPoint("TOPLEFT", frame, "TOPLEFT", 8 + LIST_WIDTH + 6, -LIST_TOP)
     inset:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -8, 30)
+    addon.PanelArt.SpellbookPage(inset)
     frame.detail = inset
     addon.SeriesDetail.Build(inset, WIDTH - LIST_WIDTH - 22)
 end

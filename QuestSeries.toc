@@ -17,6 +17,7 @@ Code/Series.lua
 Code/QuestLogTags.lua
 Code/Browse.lua
 Code/SeriesDetail.lua
+Code/PanelArt.lua
 Code/Window.lua
 Code/Settings.lua
 Code/MinimapButton.lua

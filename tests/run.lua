@@ -302,5 +302,18 @@ addon.Series.Build()
 addon.Window.Refresh()
 check(row("Pair") == nil and addon.Series.Find(61) == nil, "the option off takes them out again")
 
+-- The panels wear the game's menu art: the list the communities list's, the steps a spellbook page.
+local function panelHasTexture(panel, test)
+    for _, widget in ipairs(children(panel)) do
+        if widget.kind == "Texture" and test(widget) then return true end
+    end
+    return false
+end
+local listPanel, detailPanel = QuestSeriesListScroll.parent, QuestSeriesDetailScroll.parent
+check(not listPanel.Bg.shown and panelHasTexture(listPanel, function(texture) return texture.file == "Interface\\Common\\bluemenu-main" end),
+    "the list lies on the communities list's art")
+check(not detailPanel.Bg.shown and panelHasTexture(detailPanel, function(texture) return texture.atlas == "spellbook-background-evergreen-right" end),
+    "the steps lie on a spellbook page")
+
 print(failures == 0 and "all passed" or (failures .. " failed"))
 os.exit(failures == 0 and 0 or 1)

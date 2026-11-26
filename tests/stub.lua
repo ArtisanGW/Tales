@@ -30,6 +30,8 @@ function Widget:GetText() return self.text end
 function Widget:GetStringWidth() return #(self.text or "") * 6 end
 function Widget:GetStringHeight() local _, breaks = (self.text or ""):gsub("\n", ""); return (breaks + 1) * 12 end
 function Widget:SetTexture(file) self.file = file end
+function Widget:GetFrameLevel() return 1 end
+function Widget:SetAtlas(atlas) self.atlas = atlas end
 function Widget:SetTextColor(red, green, blue) self.color = { r = red, g = green, b = blue } end
 function Widget:SetScript(name, handler) self.scripts[name] = handler end
 function Widget:GetScript(name) return self.scripts[name] end
@@ -52,6 +54,7 @@ CreateFrame = function(kind, name, parent, template)
     local frame = widget(kind, parent)
     frame.template = template
     if template == "UICheckButtonTemplate" then frame.Text = frame:CreateFontString() end
+    if template == "InsetFrameTemplate" then frame.Bg = frame:CreateTexture() end
     if name then _G[name] = frame end
     frames[#frames + 1] = frame
     return frame

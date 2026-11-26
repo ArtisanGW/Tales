@@ -1,6 +1,8 @@
 -- The window's right side: the picked series, each of its steps with the
 -- game's quest icons for where the player is, then the series' rewards and
 -- reputation gains (Series.Rewards). It scrolls when a long series doesn't fit.
+-- Its text is in the game's dark fonts for parchment: it lies on a
+-- spellbook page (PanelArt.lua).
 --
 -- The step icons are QuestChain's (by Tom, GPL-3.0).
 local _, addon = ...
@@ -32,10 +34,10 @@ local function buildStepRow(index)
     row.icon = row:CreateTexture(nil, "ARTWORK")
     row.icon:SetSize(16, 16)
     row.icon:SetPoint("LEFT")
-    row.state = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.state = row:CreateFontString(nil, "ARTWORK", "GameFontBlackSmall")
     row.state:SetPoint("RIGHT")
     row.state:SetJustifyH("RIGHT")
-    row.name = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    row.name = row:CreateFontString(nil, "ARTWORK", "GameFontBlack")
     row.name:SetPoint("LEFT", row.icon, "RIGHT", 4, 0)
     row.name:SetPoint("RIGHT", row, "RIGHT", -56, 0)
     row.name:SetJustifyH("LEFT")
@@ -68,14 +70,14 @@ local function buildItemButton(button)
 end
 
 local function sectionTitle(text)
-    local title = content:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    local title = content:CreateFontString(nil, "ARTWORK", "GameFontBlackMedium")
     title:SetJustifyH("LEFT")
     title:SetText(text)
     return title
 end
 
 local function sectionLines()
-    local lines = content:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    local lines = content:CreateFontString(nil, "ARTWORK", "GameFontBlackSmall")
     lines:SetJustifyH("LEFT")
     lines:SetSpacing(2)
     return lines
@@ -92,11 +94,11 @@ function SeriesDetail.Build(parent, width)
     content:SetSize(contentWidth, STEP_HEIGHT)
     scroll:SetScrollChild(content)
 
-    content.title = content:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+    content.title = content:CreateFontString(nil, "ARTWORK", "QuestTitleFont")
     content.title:SetPoint("TOPLEFT", 6, -6)
     content.title:SetPoint("RIGHT", -4, 0)
     content.title:SetJustifyH("LEFT")
-    content.description = content:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    content.description = content:CreateFontString(nil, "ARTWORK", "GameFontBlackSmall")
     content.description:SetPoint("TOPLEFT", content.title, "BOTTOMLEFT", 0, -6)
     content.description:SetPoint("RIGHT", -4, 0)
     content.description:SetJustifyH("LEFT")
@@ -127,7 +129,7 @@ local function showStep(row, series, stepNumber, info, inLog)
     row.icon:SetTexture(STATE_ICON[state])
     row.icon:SetShown(state ~= nil)
     row.name:SetText(stepNumber .. ". " .. stepName(series, step))
-    if state then row.name:SetFontObject("GameFontHighlight") else row.name:SetFontObject("GameFontDisable") end
+    if state then row.name:SetFontObject("GameFontBlack") else row.name:SetFontObject("GameFontDisable") end
     row.state:SetText(STATE_LABEL[state] or "")
     row:Show()
 end
