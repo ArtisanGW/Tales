@@ -194,10 +194,11 @@ QuestSeriesDB.showMinimapButton = false
 addon.MinimapButton.Refresh()
 check(not minimapButton:IsShown(), "the option hides it")
 
--- The map button: a child of the map, docked outside its top-right corner.
+-- The map button: a child of the quest log (the D-pad only reaches the log's
+-- descendants), docked outside the map's top-right corner.
 local mapButton = _G.QuestSeriesMapButton
-check(mapButton.parent == WorldMapFrame and mapButton.point[2] == WorldMapFrame and mapButton.point[1] == "TOPLEFT"
-    and mapButton.point[3] == "TOPRIGHT", "the map button is the map's child, outside its top-right corner")
+check(mapButton.parent == QuestMapFrame and mapButton.point[2] == WorldMapFrame and mapButton.point[1] == "TOPLEFT"
+    and mapButton.point[3] == "TOPRIGHT", "the map button is the quest log's child, outside the map's top-right corner")
 WorldMapFrame:Show()
 mapButton.scripts.OnClick(mapButton)
 check(QuestSeriesFrame:IsShown(), "the map button opens the window")

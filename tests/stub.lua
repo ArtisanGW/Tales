@@ -86,6 +86,7 @@ function Minimap:GetEffectiveScale() return 1 end
 function Minimap:GetCenter() return 500, 500 end
 WorldMapFrame = widget("Frame")
 WorldMapFrame.shown = false
+QuestMapFrame = widget("Frame", WorldMapFrame)
 function Widget:IsForbidden() return false end
 function Widget:GetNormalTexture() return self.normalTexture end
 function Widget:SetNormalTexture(file) self.normalTexture = widget("Texture", self); self.normalTexture.file = file end
