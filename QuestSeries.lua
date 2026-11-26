@@ -2,9 +2,9 @@
 -- Wowhead's quest series for WoW Forever: a browse window of the series you
 -- can do, and their steps in the game's quest log.
 -- A vanilla addon: it uses only the game, never another addon. Its own event
--- frame, slash command (/qser), addon compartment entry, minimap button,
--- Options page and saved variables (QuestSeriesDB). The series lookup is
--- Code/Series.lua, the quest log tags Code/QuestLogTags.lua, the window
+-- frame, slash command (/qser), addon compartment entry, minimap and map
+-- buttons, Options page and saved variables (QuestSeriesDB). The series lookup
+-- is Code/Series.lua, the quest log tags Code/QuestLogTags.lua, the window
 -- Code/Window.lua.
 local ADDON, addon = ...
 
@@ -22,6 +22,7 @@ events:SetScript("OnEvent", function(_, event, name)
         addon.Series.Build(playerFaction, playerClass)
         addon.QuestLogTags.Hook()
         addon.MinimapButton.Refresh()
+        addon.MapButton.Hook()
     end
 end)
 

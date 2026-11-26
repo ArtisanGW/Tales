@@ -84,6 +84,11 @@ Minimap = widget("Frame")
 function Minimap:GetWidth() return 140 end
 function Minimap:GetEffectiveScale() return 1 end
 function Minimap:GetCenter() return 500, 500 end
+WorldMapFrame = widget("Frame")
+WorldMapFrame.shown = false
+function Widget:IsForbidden() return false end
+function Widget:GetNormalTexture() return self.normalTexture end
+function Widget:SetNormalTexture(file) self.normalTexture = widget("Texture", self); self.normalTexture.file = file end
 harness.cursor = { 0, 0 }
 GetCursorPosition = function() return harness.cursor[1], harness.cursor[2] end
 function Widget:SetPoint(point, relativeTo, relativePoint, x, y) self.point = { point, relativeTo, relativePoint, x, y } end
