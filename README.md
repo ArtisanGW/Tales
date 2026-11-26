@@ -19,7 +19,7 @@ Only the series your faction and class can do are used. A quest in several serie
 
     node tools/build-data.mjs ../StoryMode.worktrees/new-quest-lines/_Dev/forever-quest-series.csv
 
-Quest names are Wowhead's English ones. Wowhead's data is for this private proof of concept; check Wowhead's terms before publishing it.
+Quest names: the game's own once it knows them, else Wowhead's English ones. Wowhead's data is for this private proof of concept; check Wowhead's terms before publishing it.
 
 ## Tests
 
