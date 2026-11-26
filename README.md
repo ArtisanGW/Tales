@@ -6,6 +6,7 @@ Wowhead's quest series for WoW Forever: a window to browse them, and their steps
   - Filters: My level, My zone, Hide done, Started. They are kept.
   - Search: a series' name or any of its quests' names.
   - The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next).
+  - Under the steps, what the whole series gives, from Wowhead's quest list: XP, money, the item rewards and choices (the game's item tooltip, with the step; Shift-click links, Ctrl-click tries on), and the reputation gains and losses by faction.
   - On a controller: D-pad, A to pick, B to close (its own focus; Select gives the game back, Select again comes back to the window, also over the map).
 - The minimap button: click to open or close the window, drag it around the edge. Options > AddOns > Quest Series hides it.
 - The map button: a square book button outside the map window's top-right corner, beside the Quests count, while the quest log is open. Click to open or close the window; it closes with the map. On a controller, D-pad right from the top of the quest log reaches it.
@@ -18,9 +19,9 @@ Only the series your faction and class can do are used. A quest in several serie
 
 ## Data
 
-`Data/SeriesData.lua` is generated from Story Mode's `_Dev/forever-quest-series.csv` (758 Wowhead series of 2 or more steps):
+`Data/SeriesData.lua` and `Data/QuestRewards.lua` are generated from Story Mode's `_Dev/forever-quest-series.csv` (758 Wowhead series of 2 or more steps) and `_Dev/forever-quest-rewards.csv` (each of their quests' XP, money, items, choices and reputation, from Wowhead's quest list):
 
-    node tools/build-data.mjs ../StoryMode.worktrees/new-quest-lines/_Dev/forever-quest-series.csv
+    node tools/build-data.mjs ../StoryMode.worktrees/new-quest-lines/_Dev/forever-quest-series.csv ../StoryMode.worktrees/new-quest-lines/_Dev/forever-quest-rewards.csv
 
 Quest names: the game's own once it knows them, else Wowhead's English ones. Wowhead's data is for this private proof of concept; check Wowhead's terms before publishing it.
 

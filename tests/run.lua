@@ -44,7 +44,13 @@ local SERIES = {
 SERIES[2].names[4] = "Second"
 harness.areaNames = { [10] = "Duskwood", [12] = "Elwynn Forest" }
 
-local addon = harness.login(SERIES, "Alliance", "WARRIOR")
+local QUEST_REWARDS = {
+    [1] = { xp = 1200, money = 150, reputation = { { 72, 250 } } },
+    [4] = { xp = 800, items = { { 961, 3 } }, reputation = { { 72, 250 }, { 87, -1500 } } },
+    [6] = { choices = { { 2047, 1 }, { 2048, 1 } }, reputation = { { 47, 75 } } },
+}
+harness.factionNames = { [72] = "Stormwind", [47] = "Ironforge", [87] = "Bloodsail Buccaneers" }
+local addon = harness.login(SERIES, "Alliance", "WARRIOR", QUEST_REWARDS)
 
 -- Lookups: other faction's and class's series are left out; a shared quest goes to the longest series.
 check(addon.Series.Find(8) == nil, "a Horde series is left out for an Alliance character")
@@ -173,6 +179,29 @@ harness.log = { 4 }; harness.complete[4] = true
 harness.fire("QUEST_LOG_UPDATE")
 harness.runTimers()
 check(stepText(2).parent.state:GetText() == "Turn in", "the window follows the quest log")
+
+-- Rewards and reputation of the picked series: all its steps added up; a step
+-- with two quests counts the first one Wowhead's list has.
+local function shownText(text)
+    return find(function(widget) return widget.kind == "FontString" and widget:IsVisible() and widget.text == text end)
+end
+check(shownText("Rewards:") ~= nil, "the right side lists the series' rewards")
+check(shownText("- 2,000 XP\n- 150c") ~= nil, "XP and money of all the steps, added up")
+check(shownText("- +500 Stormwind\n- +75 Ironforge\n- |cffff2020-1,500 Bloodsail Buccaneers|r") ~= nil,
+    "reputation by faction, most first, losses in red")
+local function itemButton(itemID)
+    return find(function(widget) return widget.item and widget.item.itemID == itemID and widget:IsVisible() end)
+end
+check(itemButton(961) and itemButton(2047) and itemButton(2048), "each item reward and choice gets a button")
+check(itemButton(961).count:GetText() == 3 and itemButton(961).icon.file == "icon961", "with its icon and count")
+itemButton(2048).scripts.OnEnter(itemButton(2048))
+check(hasLine("Item 2048") and hasLine("Step 3, one of 2"), "its tooltip is the game's, with the step it comes from")
+itemButton(961).scripts.OnClick(itemButton(961))
+check(harness.linked[1] == "item:961", "a click goes to the game's modified item click (link, try on)")
+row("Zone"):Click()
+check(shownText("Rewards:") == nil and shownText("Reputation:") == nil and itemButton(961) == nil,
+    "a series Wowhead's list has nothing for shows no rewards")
+row("Long"):Click()
 
 check(UISpecialFrames[1] == "QuestSeriesFrame", "Escape closes the window")
 QuestSeries_OnAddonCompartmentClick()

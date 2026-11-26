@@ -28,6 +28,8 @@ function Widget:IsVisible() return self.shown and (not self.parent or self.paren
 function Widget:SetText(text) self.text = text end
 function Widget:GetText() return self.text end
 function Widget:GetStringWidth() return #(self.text or "") * 6 end
+function Widget:GetStringHeight() local _, breaks = (self.text or ""):gsub("\n", ""); return (breaks + 1) * 12 end
+function Widget:SetTexture(file) self.file = file end
 function Widget:SetTextColor(red, green, blue) self.color = { r = red, g = green, b = blue } end
 function Widget:SetScript(name, handler) self.scripts[name] = handler end
 function Widget:GetScript(name) return self.scripts[name] end
@@ -148,7 +150,29 @@ GameTooltip = {
     AddLine = function(_, text) harness.tooltipLines[#harness.tooltipLines + 1] = text end,
     Show = function() end,
     Hide = function() end,
+    SetItemByID = function(_, itemID) harness.tooltipLines = { "Item " .. itemID } end,
 }
+harness.factionNames = {}
+C_Reputation = { GetFactionDataByID = function(factionID)
+    return harness.factionNames[factionID] and { name = harness.factionNames[factionID] }
+end }
+C_Item = {
+    GetItemIconByID = function(itemID) return "icon" .. itemID end,
+    GetItemInfo = function(itemID) return "Item " .. itemID, "item:" .. itemID end,
+}
+harness.linked = {}
+HandleModifiedItemClick = function(link) harness.linked[#harness.linked + 1] = link end
+-- The game's: commas every 3 digits (no sign handling).
+FormatLargeNumber = function(amount)
+    local text = tostring(amount)
+    while true do
+        local changed
+        text, changed = text:gsub("^(%d+)(%d%d%d)", "%1,%2")
+        if changed == 0 then return text end
+    end
+end
+GetMoneyString = function(money) return money .. "c" end
+RED_FONT_COLOR = { WrapTextInColorCode = function(_, text) return "|cffff2020" .. text .. "|r" end }
 ITEM_QUALITY_COLORS = {}
 for quality = 0, 5 do ITEM_QUALITY_COLORS[quality] = { r = quality / 5, g = 1, b = 1 } end
 HIGHLIGHT_FONT_COLOR = { r = 1, g = 1, b = 1 }
@@ -173,8 +197,9 @@ GetRealZoneText = function() return harness.zone end
 SlashCmdList = {}
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, message) harness.chat[#harness.chat + 1] = message end }
 
--- Loads the addon's files in .toc order with the given series, then logs in.
-function harness.login(seriesList, faction, class)
+-- Loads the addon's files in .toc order with the given series (and quest
+-- rewards), then logs in.
+function harness.login(seriesList, faction, class, questRewards)
     harness.faction, harness.class = faction, class
     local addon = {}
     for line in io.lines("QuestSeries.toc") do
@@ -182,6 +207,7 @@ function harness.login(seriesList, faction, class)
         if line:match("%.lua$") then assert(loadfile(line))("QuestSeries", addon) end
     end
     addon.SeriesList = seriesList
+    addon.QuestRewards = questRewards or {}
     harness.fire("ADDON_LOADED", "QuestSeries")
     harness.fire("PLAYER_LOGIN")
     return addon

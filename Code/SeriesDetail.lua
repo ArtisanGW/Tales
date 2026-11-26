@@ -1,5 +1,6 @@
--- The window's right side: the picked series and each of its steps, with the
--- game's quest icons for where the player is.
+-- The window's right side: the picked series, each of its steps with the
+-- game's quest icons for where the player is, then the series' rewards and
+-- reputation gains (Series.Rewards). It scrolls when a long series doesn't fit.
 --
 -- The step icons are QuestChain's (by Tom, GPL-3.0).
 local _, addon = ...
@@ -8,6 +9,10 @@ addon.SeriesDetail = SeriesDetail
 
 local STEP_HEIGHT = 20
 local MOST_STEPS = 15   -- the longest series in the data
+local ITEM_SIZE = 30
+local ITEM_GAP = 4
+local SECTION_GAP = 10
+local LINE_GAP = 4
 
 local STATE_ICON = {
     done = "Interface\\RaidFrame\\ReadyCheck-Ready",
@@ -17,13 +22,13 @@ local STATE_ICON = {
 }
 local STATE_LABEL = { done = "Done", turnin = "Turn in", inlog = "In log", next = "Next" }
 
-local pane
+local pane, scroll, content, contentWidth, itemPool, shownSeries
 
 local function buildStepRow(index)
-    local row = CreateFrame("Frame", nil, pane)
+    local row = CreateFrame("Frame", nil, content)
     row:SetHeight(STEP_HEIGHT)
-    row:SetPoint("TOPLEFT", pane.description, "BOTTOMLEFT", 0, -10 - (index - 1) * STEP_HEIGHT)
-    row:SetPoint("RIGHT", pane, "RIGHT", -10, 0)
+    row:SetPoint("TOPLEFT", content.description, "BOTTOMLEFT", 0, -SECTION_GAP - (index - 1) * STEP_HEIGHT)
+    row:SetPoint("RIGHT", content, "RIGHT", -4, 0)
     row.icon = row:CreateTexture(nil, "ARTWORK")
     row.icon:SetSize(16, 16)
     row.icon:SetPoint("LEFT")
@@ -38,23 +43,75 @@ local function buildStepRow(index)
     return row
 end
 
--- Builds the pane inside parent (an inset frame).
-function SeriesDetail.Build(parent)
+-- An item reward: its icon and count; the game's item tooltip, with the step
+-- it comes from; a modified click links it or tries it on, as in the game.
+local function buildItemButton(button)
+    button:SetSize(ITEM_SIZE, ITEM_SIZE)
+    button.icon = button:CreateTexture(nil, "ARTWORK")
+    button.icon:SetAllPoints()
+    button.count = button:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+    button.count:SetPoint("BOTTOMRIGHT", -2, 2)
+    button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+    button:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetItemByID(self.item.itemID)
+        local from = self.item.choices and ("Step %d, one of %d"):format(self.item.step, self.item.choices)
+            or ("Step %d"):format(self.item.step)
+        GameTooltip:AddLine(from, HIGHLIGHT_FONT_COLOR.r, HIGHLIGHT_FONT_COLOR.g, HIGHLIGHT_FONT_COLOR.b)
+        GameTooltip:Show()
+    end)
+    button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    button:SetScript("OnClick", function(self)
+        local _, link = C_Item.GetItemInfo(self.item.itemID)
+        if link then HandleModifiedItemClick(link) end
+    end)
+end
+
+local function sectionTitle(text)
+    local title = content:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    title:SetJustifyH("LEFT")
+    title:SetText(text)
+    return title
+end
+
+local function sectionLines()
+    local lines = content:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    lines:SetJustifyH("LEFT")
+    lines:SetSpacing(2)
+    return lines
+end
+
+-- Builds the pane inside parent (an inset frame) of the given width.
+function SeriesDetail.Build(parent, width)
     pane = parent
-    pane.title = pane:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
-    pane.title:SetPoint("TOPLEFT", 10, -10)
-    pane.title:SetPoint("RIGHT", -10, 0)
-    pane.title:SetJustifyH("LEFT")
-    pane.description = pane:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    pane.description:SetPoint("TOPLEFT", pane.title, "BOTTOMLEFT", 0, -6)
-    pane.description:SetPoint("RIGHT", -10, 0)
-    pane.description:SetJustifyH("LEFT")
-    pane.description:SetSpacing(2)
+    scroll = CreateFrame("ScrollFrame", "QuestSeriesDetailScroll", pane, "UIPanelScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT", 4, -4)
+    scroll:SetPoint("BOTTOMRIGHT", -26, 4)
+    contentWidth = width - 30
+    content = CreateFrame("Frame", nil, scroll)
+    content:SetSize(contentWidth, STEP_HEIGHT)
+    scroll:SetScrollChild(content)
+
+    content.title = content:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+    content.title:SetPoint("TOPLEFT", 6, -6)
+    content.title:SetPoint("RIGHT", -4, 0)
+    content.title:SetJustifyH("LEFT")
+    content.description = content:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    content.description:SetPoint("TOPLEFT", content.title, "BOTTOMLEFT", 0, -6)
+    content.description:SetPoint("RIGHT", -4, 0)
+    content.description:SetJustifyH("LEFT")
+    content.description:SetSpacing(2)
+    content.steps = {}
+    for index = 1, MOST_STEPS do content.steps[index] = buildStepRow(index) end
+    content.rewardsTitle = sectionTitle("Rewards:")
+    content.rewardsLines = sectionLines()
+    content.reputationTitle = sectionTitle("Reputation:")
+    content.reputationLines = sectionLines()
+    itemPool = CreateFramePool("Button", content, nil, nil, false, buildItemButton)
+
     pane.empty = pane:CreateFontString(nil, "ARTWORK", "GameFontDisable")
     pane.empty:SetPoint("CENTER")
     pane.empty:SetText("Pick a series.")
-    pane.steps = {}
-    for index = 1, MOST_STEPS do pane.steps[index] = buildStepRow(index) end
 end
 
 local function stepName(series, step)
@@ -75,23 +132,95 @@ local function showStep(row, series, stepNumber, info, inLog)
     row:Show()
 end
 
+local function rewardText(rewards)
+    local lines = {}
+    if rewards.xp > 0 then lines[#lines + 1] = "- " .. FormatLargeNumber(rewards.xp) .. " XP" end
+    if rewards.money > 0 then lines[#lines + 1] = "- " .. GetMoneyString(rewards.money, true) end
+    return table.concat(lines, "\n")
+end
+
+local function reputationText(rewards)
+    local lines = {}
+    for _, gain in ipairs(rewards.reputation) do
+        -- The game's FormatLargeNumber puts a comma after a minus sign: the sign goes separately.
+        local text = ("%s%s %s"):format(gain.amount < 0 and "-" or "+", FormatLargeNumber(math.abs(gain.amount)),
+            addon.Series.FactionName(gain.factionID))
+        lines[#lines + 1] = "- " .. (gain.amount < 0 and RED_FONT_COLOR:WrapTextInColorCode(text) or text)
+    end
+    return table.concat(lines, "\n")
+end
+
+-- Places the item buttons in rows under anchor; returns the rows' height.
+local function showItems(items, anchor)
+    itemPool:ReleaseAll()
+    if #items == 0 then return 0 end
+    local perRow = math.max(1, math.floor((contentWidth - 6) / (ITEM_SIZE + ITEM_GAP)))
+    for index, item in ipairs(items) do
+        local button = itemPool:Acquire()
+        button.item = item
+        button.icon:SetTexture(C_Item.GetItemIconByID(item.itemID))
+        button.count:SetText(item.count > 1 and item.count or "")
+        local column, line = (index - 1) % perRow, math.floor((index - 1) / perRow)
+        button:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", column * (ITEM_SIZE + ITEM_GAP), -LINE_GAP - line * (ITEM_SIZE + ITEM_GAP))
+        button:Show()
+    end
+    return LINE_GAP + math.ceil(#items / perRow) * (ITEM_SIZE + ITEM_GAP)
+end
+
+-- Rewards and reputation under the last step; returns their height.
+local function showRewards(series, lastStep)
+    local rewards = addon.Series.Rewards(series)
+    local rewardLines, reputationLines = rewardText(rewards), reputationText(rewards)
+    local hasRewards = rewardLines ~= "" or #rewards.items > 0
+    content.rewardsTitle:SetShown(hasRewards)
+    content.rewardsLines:SetShown(hasRewards)
+    content.reputationTitle:SetShown(reputationLines ~= "")
+    content.reputationLines:SetShown(reputationLines ~= "")
+    itemPool:ReleaseAll()
+
+    local height, anchor = 0, lastStep
+    if hasRewards then
+        content.rewardsTitle:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -SECTION_GAP)
+        content.rewardsLines:SetPoint("TOPLEFT", content.rewardsTitle, "BOTTOMLEFT", 0, -LINE_GAP)
+        content.rewardsLines:SetText(rewardLines)
+        local itemsHeight = showItems(rewards.items, content.rewardsLines)
+        height = SECTION_GAP + content.rewardsTitle:GetStringHeight() + LINE_GAP + content.rewardsLines:GetStringHeight() + itemsHeight
+        anchor = content.rewardsLines
+        content.reputationTitle:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -SECTION_GAP - itemsHeight)
+    else
+        content.reputationTitle:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -SECTION_GAP)
+    end
+    if reputationLines ~= "" then
+        content.reputationLines:SetPoint("TOPLEFT", content.reputationTitle, "BOTTOMLEFT", 0, -LINE_GAP)
+        content.reputationLines:SetText(reputationLines)
+        height = height + SECTION_GAP + content.reputationTitle:GetStringHeight() + LINE_GAP + content.reputationLines:GetStringHeight()
+    end
+    return height
+end
+
 -- Shows series, or the empty message for nil.
 function SeriesDetail.Show(series)
     pane.empty:SetShown(series == nil)
-    pane.title:SetShown(series ~= nil)
-    pane.description:SetShown(series ~= nil)
-    for _, row in ipairs(pane.steps) do row:Hide() end
+    scroll:SetShown(series ~= nil)
+    for _, row in ipairs(content.steps) do row:Hide() end
+    if series ~= shownSeries then scroll:SetVerticalScroll(0) end
+    shownSeries = series
     if not series then return end
 
     local inLog = addon.Series.QuestsInLog()
     local info = addon.Series.Info(series, inLog)
     local color = addon.Series.StatusColor(series)
-    pane.title:SetText(series.name)
-    pane.title:SetTextColor(color.r, color.g, color.b)
+    content.title:SetText(series.name)
+    content.title:SetTextColor(color.r, color.g, color.b)
     local lines = { ("%s, %d steps, level %d"):format(addon.Series.STATUS_LABEL[series.status], #series.steps, series.level) }
     local zone = addon.Series.ZoneName(series)
     if zone ~= "" then lines[#lines + 1] = "Starts in " .. zone end
     lines[#lines + 1] = ("%d/%d done"):format(info.stepsDone, #series.steps)
-    pane.description:SetText(table.concat(lines, "\n"))
-    for stepNumber = 1, #series.steps do showStep(pane.steps[stepNumber], series, stepNumber, info, inLog) end
+    content.description:SetText(table.concat(lines, "\n"))
+    for stepNumber = 1, #series.steps do showStep(content.steps[stepNumber], series, stepNumber, info, inLog) end
+
+    local height = 6 + content.title:GetStringHeight() + 6 + content.description:GetStringHeight()
+        + SECTION_GAP + #series.steps * STEP_HEIGHT
+    height = height + showRewards(series, content.steps[#series.steps])
+    content:SetHeight(height + 6)
 end

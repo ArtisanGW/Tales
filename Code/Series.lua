@@ -111,6 +111,46 @@ function Series.StatusColor(series)
     return ITEM_QUALITY_COLORS[STATUS_QUALITY[series.status]]
 end
 
+-- A series' rewards, from Wowhead's list (addon.QuestRewards): the XP and
+-- money of all its steps, each item with its step (choices: how many the step
+-- offers to pick from), and the reputation by faction, most first. A step
+-- with several quests counts the first one the list has.
+function Series.Rewards(series)
+    local rewards = { xp = 0, money = 0, items = {}, reputation = {} }
+    local reputationByFaction = {}
+    for stepNumber, step in ipairs(series.steps) do
+        local quest
+        for _, questID in ipairs(step) do quest = quest or addon.QuestRewards[questID] end
+        if quest then
+            rewards.xp = rewards.xp + (quest.xp or 0)
+            rewards.money = rewards.money + (quest.money or 0)
+            for _, item in ipairs(quest.items or {}) do
+                rewards.items[#rewards.items + 1] = { itemID = item[1], count = item[2], step = stepNumber }
+            end
+            for _, item in ipairs(quest.choices or {}) do
+                rewards.items[#rewards.items + 1] = { itemID = item[1], count = item[2], step = stepNumber, choices = #quest.choices }
+            end
+            for _, gain in ipairs(quest.reputation or {}) do
+                reputationByFaction[gain[1]] = (reputationByFaction[gain[1]] or 0) + gain[2]
+            end
+        end
+    end
+    for factionID, amount in pairs(reputationByFaction) do
+        rewards.reputation[#rewards.reputation + 1] = { factionID = factionID, amount = amount }
+    end
+    table.sort(rewards.reputation, function(first, second)
+        if first.amount ~= second.amount then return first.amount > second.amount end
+        return first.factionID < second.factionID
+    end)
+    return rewards
+end
+
+-- The game's name for the faction, in the player's language.
+function Series.FactionName(factionID)
+    local faction = C_Reputation.GetFactionDataByID(factionID)
+    return faction and faction.name or ("Faction " .. factionID)
+end
+
 -- The game's name for the quest (in the player's language) once it knows it,
 -- else Wowhead's English one.
 function Series.QuestName(series, questID)

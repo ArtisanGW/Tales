@@ -142,7 +142,7 @@ local function buildDetail()
     local inset = CreateFrame("Frame", nil, frame, "InsetFrameTemplate")
     inset:SetPoint("TOPLEFT", frame, "TOPLEFT", 8 + LIST_WIDTH + 6, -LIST_TOP)
     inset:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -8, 30)
-    addon.SeriesDetail.Build(inset)
+    addon.SeriesDetail.Build(inset, WIDTH - LIST_WIDTH - 22)
 end
 
 -- The D-pad's first stop: the picked series' row, else the list's top row.

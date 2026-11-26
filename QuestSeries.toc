@@ -10,6 +10,7 @@
 ## X-License: GPL-3.0
 
 Data/SeriesData.lua
+Data/QuestRewards.lua
 Code/KeyLegend.lua
 Code/ControllerFocus.lua
 Code/Series.lua
