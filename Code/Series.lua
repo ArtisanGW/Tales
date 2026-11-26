@@ -21,12 +21,16 @@ local function isForPlayer(series, playerFaction, playerClass)
     return false
 end
 
--- Only the series this character can do. A quest in several of them belongs
--- to the longest one.
-function Series.Build(playerFaction, playerClass)
+-- Only the series this character can do, and the Trivial ones (2 steps) only
+-- with their option on. A quest in several of them belongs to the longest one.
+-- Built again when the option changes.
+function Series.Build()
+    local playerFaction = UnitFactionGroup("player")
+    local _, playerClass = UnitClass("player")
+    local showTrivial = addon.Settings.Get().showTrivial
     placeOfQuest, seriesForPlayer = {}, {}
     for _, series in ipairs(addon.SeriesList) do
-        if isForPlayer(series, playerFaction, playerClass) then
+        if isForPlayer(series, playerFaction, playerClass) and (showTrivial or series.status ~= "trivial") then
             seriesForPlayer[#seriesForPlayer + 1] = series
             for stepNumber, step in ipairs(series.steps) do
                 for _, questID in ipairs(step) do
@@ -100,8 +104,8 @@ function Series.Info(series, inLog)
 end
 
 -- Status (by length) -> the item quality whose color it gets.
-local STATUS_QUALITY = { routine = 2, immersive = 3, epic = 4, legendary = 5 }
-Series.STATUS_LABEL = { routine = "Routine", immersive = "Immersive", epic = "Epic", legendary = "Legendary" }
+local STATUS_QUALITY = { trivial = 1, routine = 2, immersive = 3, epic = 4, legendary = 5 }
+Series.STATUS_LABEL = { trivial = "Trivial", routine = "Routine", immersive = "Immersive", epic = "Epic", legendary = "Legendary" }
 
 function Series.StatusColor(series)
     return ITEM_QUALITY_COLORS[STATUS_QUALITY[series.status]]

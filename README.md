@@ -9,15 +9,16 @@ Wowhead's quest series for WoW Forever: a window to browse them, and their steps
   - On a controller: D-pad, A to pick, B to close (its own focus; Select gives the game back, Select again comes back to the window, also over the map).
 - The minimap button: click to open or close the window, drag it around the edge. Options > AddOns > Quest Series hides it.
 - The map button: a square book button outside the map window's top-right corner, beside the Quests count, while the quest log is open. Click to open or close the window; it closes with the map. On a controller, D-pad right from the top of the quest log reaches it.
+- Trivial series (Options > AddOns > Quest Series, off by default): also the series of only 2 steps, in the window and the quest log.
 - A grey `2/15` after the title of each quest that is a step of a series.
-- The title's tooltip names the series, its status (Routine, Immersive, Epic, Legendary, in the item quality colors), the step and how many steps are done.
+- The title's tooltip names the series, its status (Trivial, Routine, Immersive, Epic, Legendary, in the item quality colors), the step and how many steps are done.
 
 Only the series your faction and class can do are used. A quest in several series belongs to the longest one.
 "My level" uses the series' first quest: started series always show, others when you can start them and they aren't grey.
 
 ## Data
 
-`Data/SeriesData.lua` is generated from Story Mode's `_Dev/forever-quest-series.csv` (375 Wowhead series of 3 or more steps):
+`Data/SeriesData.lua` is generated from Story Mode's `_Dev/forever-quest-series.csv` (758 Wowhead series of 2 or more steps):
 
     node tools/build-data.mjs ../StoryMode.worktrees/new-quest-lines/_Dev/forever-quest-series.csv
 

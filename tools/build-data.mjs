@@ -2,7 +2,7 @@
 //
 //   node tools/build-data.mjs <forever-quest-series.csv>
 //
-// The CSV is StoryMode's _Dev/forever-quest-series.csv: one series of 3 or more
+// The CSV is StoryMode's _Dev/forever-quest-series.csv: one series of 2 or more
 // steps per line. In quest_ids, steps are split by spaces and the quests of one
 // step (either one counts) by "/"; quest_names matches it with " | " and " / ".
 

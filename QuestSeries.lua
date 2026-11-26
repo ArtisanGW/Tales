@@ -17,9 +17,7 @@ events:SetScript("OnEvent", function(_, event, name)
         QuestSeriesDB.filters = QuestSeriesDB.filters or {}
         addon.Settings.Register()
     elseif event == "PLAYER_LOGIN" then
-        local playerFaction = UnitFactionGroup("player")
-        local _, playerClass = UnitClass("player")
-        addon.Series.Build(playerFaction, playerClass)
+        addon.Series.Build()
         addon.QuestLogTags.Hook()
         addon.MinimapButton.Refresh()
         addon.MapButton.Build()

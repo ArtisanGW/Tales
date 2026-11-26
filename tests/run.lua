@@ -39,6 +39,7 @@ local SERIES = {
     series("High", "routine", "Both", {}, 30, 28, 12, { { 30 }, { 31 }, { 32 } }),
     series("Finished", "routine", "Both", {}, 18, 15, 12, { { 40 }, { 41 }, { 42 } }),
     series("Zone", "immersive", "Both", {}, 21, 19, 10, { { 50 }, { 51 }, { 52 } }),
+    series("Pair", "trivial", "Both", {}, 19, 17, 12, { { 60 }, { 61 } }),
 }
 SERIES[2].names[4] = "Second"
 harness.areaNames = { [10] = "Duskwood", [12] = "Elwynn Forest" }
@@ -211,6 +212,23 @@ SlashCmdList.QUESTSERIES("")
 WorldMapFrame:Show(); WorldMapFrame:Hide()
 check(QuestSeriesFrame:IsShown(), "opened without the map, it stays when the map closes")
 SlashCmdList.QUESTSERIES("")
+
+-- Trivial series (2 steps): left out until their option is on, then in the quest log and the window.
+check(QuestSeriesDB.showTrivial == false and addon.Series.Find(61) == nil, "Trivial series are left out by default")
+QuestSeriesDB.showTrivial = true
+addon.Series.Build()
+harness.showLog({ { 61, "Pair two" } })
+check(harness.buttons[1].Text:GetText() == "Pair two |cff9d9d9d2/2|r", "the option tags a Trivial series' steps")
+harness.buttons[1]:Enter()
+check(hasLine("Trivial: step 2/2, 0 done"), "the tooltip says Trivial")
+SlashCmdList.QUESTSERIES("")
+row("Pair"):Click()
+check(find(function(widget) return (widget.text or ""):find("Trivial, 2 steps, level 19", 1, true) end) ~= nil,
+    "the window lists it, with its status")
+QuestSeriesDB.showTrivial = false
+addon.Series.Build()
+addon.Window.Refresh()
+check(row("Pair") == nil and addon.Series.Find(61) == nil, "the option off takes them out again")
 
 print(failures == 0 and "all passed" or (failures .. " failed"))
 os.exit(failures == 0 and 0 or 1)
