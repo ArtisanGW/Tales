@@ -177,5 +177,22 @@ check(UISpecialFrames[1] == "QuestSeriesFrame", "Escape closes the window")
 QuestSeries_OnAddonCompartmentClick()
 check(not QuestSeriesFrame:IsShown(), "the addon compartment entry closes it again")
 
+-- The minimap button: on by default, opens and closes the window, stays where it's dragged.
+local minimapButton = _G.QuestSeriesMinimapButton
+check(minimapButton ~= nil and minimapButton:IsShown() and QuestSeriesDB.showMinimapButton == true, "the minimap button shows by default")
+minimapButton.scripts.OnClick(minimapButton)
+check(QuestSeriesFrame:IsShown(), "the minimap button opens the window")
+minimapButton.scripts.OnClick(minimapButton)
+check(not QuestSeriesFrame:IsShown(), "the minimap button closes it again")
+harness.cursor = { 500, 600 }   -- straight above the minimap's center
+minimapButton.scripts.OnDragStart(minimapButton)
+minimapButton.scripts.OnUpdate()
+minimapButton.scripts.OnDragStop(minimapButton)
+local point = minimapButton.point
+check(QuestSeriesDB.minimapAngle == 90 and math.abs(point[4]) < 0.001 and point[5] == 80, "a drag moves it around the edge and keeps where")
+QuestSeriesDB.showMinimapButton = false
+addon.MinimapButton.Refresh()
+check(not minimapButton:IsShown(), "the option hides it")
+
 print(failures == 0 and "all passed" or (failures .. " failed"))
 os.exit(failures == 0 and 0 or 1)

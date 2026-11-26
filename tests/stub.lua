@@ -80,6 +80,13 @@ CreateFramePool = function(kind, parent, _, _, _, postCreate)
 end
 UIParent = widget("Frame")
 UISpecialFrames = {}
+Minimap = widget("Frame")
+function Minimap:GetWidth() return 140 end
+function Minimap:GetEffectiveScale() return 1 end
+function Minimap:GetCenter() return 500, 500 end
+harness.cursor = { 0, 0 }
+GetCursorPosition = function() return harness.cursor[1], harness.cursor[2] end
+function Widget:SetPoint(point, relativeTo, relativePoint, x, y) self.point = { point, relativeTo, relativePoint, x, y } end
 
 function harness.fire(event, ...)
     for _, frame in ipairs(frames) do
