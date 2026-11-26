@@ -19,6 +19,9 @@ local SECTION_GAP = 10
 local LINE_GAP = 4
 local MAP_BUTTON_WIDTH = 110
 local MAP_BUTTON_HEIGHT = 22
+-- The page's edge darkens about 10 pixels in at the top and left: the text
+-- starts past it, where the parchment is light.
+local PAGE_INSET_LEFT, PAGE_INSET_TOP = 14, 14
 
 local STATE_ICON = {
     done = "Interface\\RaidFrame\\ReadyCheck-Ready",
@@ -91,9 +94,9 @@ end
 function SeriesDetail.Build(parent, width)
     pane = parent
     scroll = CreateFrame("ScrollFrame", "QuestSeriesDetailScroll", pane, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", 4, -4)
+    scroll:SetPoint("TOPLEFT", PAGE_INSET_LEFT, -PAGE_INSET_TOP)
     scroll:SetPoint("BOTTOMRIGHT", -26, 4)
-    contentWidth = width - 30
+    contentWidth = width - PAGE_INSET_LEFT - 26
     content = CreateFrame("Frame", nil, scroll)
     content:SetSize(contentWidth, STEP_HEIGHT)
     scroll:SetScrollChild(content)
