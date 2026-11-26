@@ -20,7 +20,10 @@
 --       B       closes the window (options.onBack instead, if given)
 --   • the focused control gets the mouse's hover (its OnEnter: highlight,
 --     tooltip) and a gold frame; under the window, the keys in a bar like the
---     game's own (KeyLegend.lua).
+--     game's own (KeyLegend.lua);
+--   • on focus no control is picked yet, so opening the window shows no gold
+--     frame or tooltip: the first D-pad or A press picks the top-left control
+--     (or the one nearest to where the focus last was) and only shows it.
 -- Nothing of the game's is replaced: a post-hook (hooksecurefunc) on its
 -- ToggleUIFocus reads its state.
 --
@@ -244,19 +247,12 @@ function ControllerFocus.New(window, options)
         return best
     end
 
-    local function CurrentControl()
-        if current and IsControl(current) then return current end
-        Enter(FirstControl())
-        return current
-    end
-
     function focus.SetFocused(focused)
         focus.focused = focused and ControllerUIOn() and window:IsShown()
         window:EnableGamePadButton(focus.focused)
         if focus.focused then
             legend.Refresh()   -- the controller in use may have changed
             legend:Show()
-            Enter(FirstControl())
         else
             legend:Hide()
             Leave()
@@ -271,29 +267,30 @@ function ControllerFocus.New(window, options)
             return
         end
         local direction = DIRECTIONS[key]
+        if not direction and key ~= KEYS.press then return end
+        -- No control picked yet (just focused, or it went away): this press
+        -- only shows where the focus is.
+        if not (current and IsControl(current)) then
+            Enter(FirstControl())
+            return
+        end
         if direction then
-            local from = CurrentControl()
-            local fromX, fromY = lastX, lastY
-            if from then fromX, fromY = Center(from) end
+            local fromX, fromY = Center(current)
             if not fromX then return end
-            local nextControl = NearestControl(CollectControls(window, {}), fromX, fromY, direction, from)
+            local nextControl = NearestControl(CollectControls(window, {}), fromX, fromY, direction, current)
             if nextControl then
                 Enter(nextControl)
-            elseif ScrollWindow(window, direction) and current then
+            elseif ScrollWindow(window, direction) then
                 Enter(current)   -- the frame moves with the scroll
             end
             return
         end
-        if key == KEYS.press then
-            local control = CurrentControl()
-            if not control then return end
-            Press(control)
-            -- What it opened may have moved or hidden it: show the focus where it is now.
-            C_Timer.After(0, function()
-                if not focus.focused then return end
-                if current and IsControl(current) then Enter(current) else Enter(FirstControl()) end
-            end)
-        end
+        Press(current)
+        -- What it opened may have moved or hidden it: show the focus where it is now.
+        C_Timer.After(0, function()
+            if not focus.focused then return end
+            if current and IsControl(current) then Enter(current) else Enter(FirstControl()) end
+        end)
     end
 
     window:SetScript("OnGamePadButtonDown", OnButton)
