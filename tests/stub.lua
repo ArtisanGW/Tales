@@ -1,16 +1,106 @@
--- Stand-ins for the game, enough to load Quest Series and drive its hooks.
-local harness = { done = {}, log = {}, tooltipLines = {}, hooks = {} }
+-- Stand-ins for the game, enough to load Quest Series, open its window and
+-- drive its hooks. Widgets keep what the tests read (shown, text, checked,
+-- scripts); any other widget method does nothing.
+local harness = {
+    done = {}, complete = {}, titles = {}, log = {}, areaNames = {},
+    level = 20, zone = "", tooltipLines = {}, hooks = {}, chat = {},
+}
+local frames, timers = {}, {}
 
+local Widget = {}
+-- Methods the tests don't need do nothing; other missing fields stay nil.
+local function lookup(object, key)
+    if Widget[key] then return Widget[key] end
+    if type(key) == "string" and key:match("^%u") then return function() end end
+end
+local function widget(kind, parent)
+    local object = setmetatable({ kind = kind, parent = parent, shown = true, scripts = {}, children = {}, events = {} },
+        { __index = lookup })
+    if parent then parent.children[#parent.children + 1] = object end
+    return object
+end
+
+function Widget:Show() self.shown = true; if self.scripts.OnShow then self.scripts.OnShow(self) end end
+function Widget:Hide() self.shown = false; if self.scripts.OnHide then self.scripts.OnHide(self) end end
+function Widget:SetShown(shown) if shown then self:Show() else self:Hide() end end
+function Widget:IsShown() return self.shown end
+function Widget:IsVisible() return self.shown and (not self.parent or self.parent:IsVisible()) end
+function Widget:SetText(text) self.text = text end
+function Widget:GetText() return self.text end
+function Widget:GetStringWidth() return #(self.text or "") * 6 end
+function Widget:SetTextColor(red, green, blue) self.color = { r = red, g = green, b = blue } end
+function Widget:SetScript(name, handler) self.scripts[name] = handler end
+function Widget:GetScript(name) return self.scripts[name] end
+function Widget:HookScript(name, handler)
+    local previous = self.scripts[name]
+    self.scripts[name] = previous and function(...) previous(...); handler(...) end or handler
+end
+function Widget:SetChecked(checked) self.checked = checked and true or false end
+function Widget:GetChecked() return self.checked end
+function Widget:Click() if self.kind == "CheckButton" then self.checked = not self.checked end; self.scripts.OnClick(self) end
+function Widget:LockHighlight() self.highlightLocked = true end
+function Widget:UnlockHighlight() self.highlightLocked = false end
+function Widget:SetVerticalScroll(offset) self.scroll = offset end
+function Widget:RegisterEvent(event) self.events[event] = true end
+function Widget:CreateFontString() return widget("FontString", self) end
+function Widget:CreateTexture() return widget("Texture", self) end
+function Widget:GetChildren() return unpack(self.children) end
+
+CreateFrame = function(kind, name, parent, template)
+    local frame = widget(kind, parent)
+    frame.template = template
+    if template == "UICheckButtonTemplate" then frame.Text = frame:CreateFontString() end
+    if name then _G[name] = frame end
+    frames[#frames + 1] = frame
+    return frame
+end
+CreateFramePool = function(kind, parent, _, _, _, postCreate)
+    local active, inactive = {}, {}
+    local pool = {}
+    function pool:Acquire()
+        local frame = table.remove(inactive)
+        if not frame then
+            frame = CreateFrame(kind, nil, parent)
+            postCreate(frame)
+        end
+        frame.shown = false
+        active[#active + 1] = frame
+        return frame
+    end
+    function pool:ReleaseAll()
+        for _, frame in ipairs(active) do frame.shown = false; inactive[#inactive + 1] = frame end
+        active = {}
+    end
+    function pool:EnumerateActive()
+        local index = 0
+        return function() index = index + 1; return active[index] end
+    end
+    pool.active = function() return active end
+    return pool
+end
+UIParent = widget("Frame")
+UISpecialFrames = {}
+
+function harness.fire(event, ...)
+    for _, frame in ipairs(frames) do
+        if frame.events[event] and frame.scripts.OnEvent then frame.scripts.OnEvent(frame, event, ...) end
+    end
+end
+C_Timer = { After = function(_, callback) timers[#timers + 1] = callback end }
+function harness.runTimers()
+    while #timers > 0 do table.remove(timers, 1)() end
+end
+
+-- Quest log title buttons, as the game's pool hands them out.
 local function fontString(maxCharactersPerLine)
     local text
     return {
-        SetText = function(self, value) text = value end,
+        SetText = function(_, value) text = value end,
         GetText = function() return text end,
         -- One line per maxCharactersPerLine characters, tags' color codes included.
         GetNumLines = function() return math.max(1, math.ceil(#(text or "") / maxCharactersPerLine)) end,
     }
 end
-
 local function titleButton(questID, title, maxCharactersPerLine)
     local button = { questID = questID, Text = fontString(maxCharactersPerLine or 200), scripts = {} }
     button.Text:SetText(title)
@@ -25,7 +115,6 @@ local function titleButton(questID, title, maxCharactersPerLine)
     end
     return button
 end
-
 harness.buttons = {}
 function harness.showLog(entries)
     harness.buttons = {}
@@ -34,35 +123,42 @@ function harness.showLog(entries)
     end
     harness.hooks.QuestLogQuests_Update()
 end
-
 QuestScrollFrame = { titleFramePool = { EnumerateActive = function()
     local index = 0
     return function() index = index + 1; return harness.buttons[index] end
 end } }
+
 GameTooltip = {
     GetOwner = function(self) return self.owner end,
+    SetOwner = function(self, owner) self.owner = owner; harness.tooltipLines = {} end,
+    SetText = function(_, text) harness.tooltipLines = { text } end,
     AddLine = function(_, text) harness.tooltipLines[#harness.tooltipLines + 1] = text end,
     Show = function() end,
+    Hide = function() end,
 }
 ITEM_QUALITY_COLORS = {}
-for quality = 0, 5 do ITEM_QUALITY_COLORS[quality] = { r = 1, g = 1, b = 1 } end
+for quality = 0, 5 do ITEM_QUALITY_COLORS[quality] = { r = quality / 5, g = 1, b = 1 } end
 HIGHLIGHT_FONT_COLOR = { r = 1, g = 1, b = 1 }
+QuestDifficultyColors = { trivial = { r = 0.5, g = 0.5, b = 0.5 }, standard = { r = 1, g = 0.82, b = 0 } }
+-- Grey 6 or more levels below the player, as a stand-in for the game's rule.
+GetQuestDifficultyColor = function(level)
+    return level <= harness.level - 6 and QuestDifficultyColors.trivial or QuestDifficultyColors.standard
+end
 C_QuestLog = {
     IsQuestFlaggedCompleted = function(questID) return harness.done[questID] == true end,
+    IsComplete = function(questID) return harness.complete[questID] == true end,
+    GetTitleForQuestID = function(questID) return harness.titles[questID] end,
     GetNumQuestLogEntries = function() return #harness.log end,
     GetInfo = function(index) return harness.log[index] and { questID = harness.log[index], isHeader = false } end,
 }
+C_Map = { GetAreaInfo = function(areaID) return harness.areaNames[areaID] end }
 hooksecurefunc = function(name, hook) harness.hooks[name] = hook end
 UnitFactionGroup = function() return harness.faction end
 UnitClass = function() return "Warrior", harness.class end
+UnitLevel = function() return harness.level end
+GetRealZoneText = function() return harness.zone end
 SlashCmdList = {}
-harness.chat = {}
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, message) harness.chat[#harness.chat + 1] = message end }
-local eventFrame
-CreateFrame = function()
-    eventFrame = { RegisterEvent = function() end, SetScript = function(self, _, handler) self.onEvent = handler end }
-    return eventFrame
-end
 
 -- Loads the addon's files in .toc order with the given series, then logs in.
 function harness.login(seriesList, faction, class)
@@ -73,7 +169,8 @@ function harness.login(seriesList, faction, class)
         if line:match("%.lua$") then assert(loadfile(line))("QuestSeries", addon) end
     end
     addon.SeriesList = seriesList
-    eventFrame.onEvent(eventFrame, "PLAYER_LOGIN")
+    harness.fire("ADDON_LOADED", "QuestSeries")
+    harness.fire("PLAYER_LOGIN")
     return addon
 end
 

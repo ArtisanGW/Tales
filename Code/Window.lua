@@ -1,0 +1,204 @@
+-- The browse window: the series you can do, filtered and searched, on the
+-- left; the picked one's steps on the right (SeriesDetail.lua).
+-- Built from the game's templates (PortraitFrameTemplate, InsetFrameTemplate,
+-- UICheckButtonTemplate, SearchBoxTemplate, UIPanelScrollFrameTemplate) and
+-- shown with a plain Show(), never ShowUIPanel, so it stays out of the game's
+-- controller system: ControllerFocus.lua gives it its own controller focus.
+-- It can be dragged by its title; where it was left is kept.
+local _, addon = ...
+local Window = {}
+addon.Window = Window
+
+local WIDTH, HEIGHT = 700, 520
+local LIST_WIDTH = 340
+local LIST_TOP = 88
+local ROW_HEIGHT = 20
+
+local frame, rowPool, pickedSeries
+local searchText = ""
+
+local function saved()
+    return QuestSeriesDB
+end
+
+local function savePosition()
+    local point, _, relativePoint, x, y = frame:GetPoint(1)
+    saved().position = { point = point, relativePoint = relativePoint, x = x, y = y }
+end
+
+local function placeWindow()
+    frame:ClearAllPoints()
+    local position = saved().position
+    if position then
+        frame:SetPoint(position.point, UIParent, position.relativePoint, position.x, position.y)
+    else
+        frame:SetPoint("CENTER")
+    end
+end
+
+-- A list row: level, name in its status color, progress at the right.
+local function buildRow(row)
+    row:SetHeight(ROW_HEIGHT)
+    row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+    row.level = row:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    row.level:SetPoint("LEFT", 6, 0)
+    row.level:SetWidth(30)
+    row.level:SetJustifyH("LEFT")
+    row.progress = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.progress:SetPoint("RIGHT", -6, 0)
+    row.progress:SetJustifyH("RIGHT")
+    row.name = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    row.name:SetPoint("LEFT", row.level, "RIGHT", 2, 0)
+    row.name:SetPoint("RIGHT", row, "RIGHT", -62, 0)
+    row.name:SetJustifyH("LEFT")
+    row.name:SetWordWrap(false)
+    row:SetScript("OnClick", function(self)
+        pickedSeries = self.series
+        Window.Refresh()
+    end)
+end
+
+local function progressText(series, info)
+    if info.finished then return "|cff9d9d9dDone|r" end
+    if info.started then return ("%d/%d"):format(info.stepsDone, #series.steps) end
+    if series.minLevel > UnitLevel("player") then return ("|cffff2020Level %d|r"):format(series.minLevel) end
+    return ("|cff9d9d9d%d steps|r"):format(#series.steps)
+end
+
+local function showRow(row, index, entry)
+    local series = entry.series
+    row.series, row.index = series, index
+    row:SetPoint("TOPLEFT", frame.listContent, "TOPLEFT", 0, -(index - 1) * ROW_HEIGHT)
+    row:SetPoint("RIGHT", frame.listContent, "RIGHT")
+    local levelColor = GetQuestDifficultyColor(series.level)
+    row.level:SetText("[" .. series.level .. "]")
+    row.level:SetTextColor(levelColor.r, levelColor.g, levelColor.b)
+    local statusColor = addon.Series.StatusColor(series)
+    row.name:SetText(series.name)
+    row.name:SetTextColor(statusColor.r, statusColor.g, statusColor.b)
+    row.progress:SetText(progressText(series, entry.info))
+    if series == pickedSeries then row:LockHighlight() else row:UnlockHighlight() end
+    row:Show()
+end
+
+local function buildFilters()
+    local left = 64
+    for _, filter in ipairs(addon.Browse.FILTERS) do
+        local checkbox = CreateFrame("CheckButton", nil, frame, "UICheckButtonTemplate")
+        checkbox:SetSize(24, 24)
+        checkbox:SetPoint("TOPLEFT", frame, "TOPLEFT", left, -30)
+        checkbox.Text:SetFontObject("GameFontHighlightSmall")
+        checkbox.Text:SetText(filter.label)
+        checkbox:SetChecked(addon.Browse.FilterOn(saved().filters, filter.key))
+        checkbox:SetScript("OnClick", function(self)
+            saved().filters[filter.key] = self:GetChecked()
+            frame.listScroll:SetVerticalScroll(0)
+            Window.Refresh()
+        end)
+        checkbox:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+            GameTooltip:SetText(filter.label, 1, 1, 1)
+            GameTooltip:AddLine(filter.tip, nil, nil, nil, true)
+            GameTooltip:Show()
+        end)
+        checkbox:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        left = left + 24 + checkbox.Text:GetStringWidth() + 18
+    end
+end
+
+local function buildSearch()
+    frame.searchBox = CreateFrame("EditBox", "QuestSeriesSearchBox", frame, "SearchBoxTemplate")
+    frame.searchBox:SetSize(LIST_WIDTH - 70, 20)
+    frame.searchBox:SetPoint("TOPLEFT", frame, "TOPLEFT", 72, -58)
+    frame.searchBox:HookScript("OnTextChanged", function(self)
+        searchText = self:GetText() or ""
+        frame.listScroll:SetVerticalScroll(0)
+        Window.Refresh()
+    end)
+end
+
+local function buildList()
+    local inset = CreateFrame("Frame", nil, frame, "InsetFrameTemplate")
+    inset:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -LIST_TOP)
+    inset:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 8, 30)
+    inset:SetWidth(LIST_WIDTH)
+    frame.listScroll = CreateFrame("ScrollFrame", "QuestSeriesListScroll", inset, "UIPanelScrollFrameTemplate")
+    frame.listScroll:SetPoint("TOPLEFT", 4, -4)
+    frame.listScroll:SetPoint("BOTTOMRIGHT", -26, 4)
+    frame.listContent = CreateFrame("Frame", nil, frame.listScroll)
+    frame.listContent:SetSize(LIST_WIDTH - 30, ROW_HEIGHT)
+    frame.listScroll:SetScrollChild(frame.listContent)
+    rowPool = CreateFramePool("Button", frame.listContent, nil, nil, false, buildRow)
+    frame.empty = inset:CreateFontString(nil, "ARTWORK", "GameFontDisable")
+    frame.empty:SetPoint("CENTER")
+    frame.empty:SetText("No series. Untick a filter.")
+    frame.count = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    frame.count:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 14, 11)
+end
+
+local function buildDetail()
+    local inset = CreateFrame("Frame", nil, frame, "InsetFrameTemplate")
+    inset:SetPoint("TOPLEFT", frame, "TOPLEFT", 8 + LIST_WIDTH + 6, -LIST_TOP)
+    inset:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -8, 30)
+    addon.SeriesDetail.Build(inset)
+end
+
+local function build()
+    frame = CreateFrame("Frame", "QuestSeriesFrame", UIParent, "PortraitFrameTemplate")
+    frame:SetSize(WIDTH, HEIGHT)
+    frame:SetFrameStrata("HIGH")
+    frame:SetToplevel(true)
+    frame:EnableMouse(true)
+    frame:SetMovable(true)
+    frame:SetClampedToScreen(true)
+    frame:RegisterForDrag("LeftButton")
+    frame:SetScript("OnDragStart", function(self) self:StartMoving() end)
+    frame:SetScript("OnDragStop", function(self) self:StopMovingOrSizing(); savePosition() end)
+    frame:Hide()
+    frame:SetTitle("Quest Series")
+    frame:SetPortraitToAsset("Interface\\Icons\\INV_Misc_Book_07")
+    table.insert(UISpecialFrames, "QuestSeriesFrame")   -- Escape closes it
+    buildFilters()
+    buildSearch()
+    buildList()
+    buildDetail()
+    addon.ControllerFocus.New(frame)
+end
+
+function Window.Refresh()
+    if not frame or not frame:IsShown() then return end
+    local entries = addon.Browse.List(saved().filters, searchText)
+    if not pickedSeries and entries[1] then pickedSeries = entries[1].series end
+    rowPool:ReleaseAll()
+    for index, entry in ipairs(entries) do showRow(rowPool:Acquire(), index, entry) end
+    frame.listContent:SetHeight(math.max(ROW_HEIGHT, #entries * ROW_HEIGHT))
+    frame.empty:SetShown(#entries == 0)
+    frame.count:SetText(#entries == 1 and "1 series" or (#entries .. " series"))
+    addon.SeriesDetail.Show(pickedSeries)
+end
+
+function Window.Toggle()
+    if frame and frame:IsShown() then
+        frame:Hide()
+        return
+    end
+    if not frame then build() end
+    placeWindow()
+    frame:Show()
+    Window.Refresh()
+end
+
+-- The log, the level or the zone changed: redraw once, a moment later.
+local refreshQueued = false
+local events = CreateFrame("Frame")
+events:RegisterEvent("QUEST_LOG_UPDATE")
+events:RegisterEvent("PLAYER_LEVEL_UP")
+events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+events:SetScript("OnEvent", function()
+    if refreshQueued or not frame or not frame:IsShown() then return end
+    refreshQueued = true
+    C_Timer.After(0.2, function()
+        refreshQueued = false
+        Window.Refresh()
+    end)
+end)

@@ -1,12 +1,17 @@
 # Quest Series (proof of concept)
 
-Wowhead's quest series for WoW Forever, shown in the game's own quest log.
+Wowhead's quest series for WoW Forever: a window to browse them, and their steps in the game's own quest log.
 
+- The window (`/qser`, or the addon compartment): the series you can do, started ones first, then by level.
+  - Filters: My level, My zone, Hide done, Started. They are kept.
+  - Search: a series' name or any of its quests' names.
+  - The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next).
+  - On a controller: D-pad, A to pick, B to close (its own focus; Select gives the game back).
 - A grey `2/15` after the title of each quest that is a step of a series.
 - The title's tooltip names the series, its status (Routine, Immersive, Epic, Legendary, in the item quality colors), the step and how many steps are done.
-- `/qser` lists the series you have started, by level, with steps done.
 
 Only the series your faction and class can do are used. A quest in several series belongs to the longest one.
+"My level" uses the series' first quest: started series always show, others when you can start them and they aren't grey.
 
 ## Data
 
@@ -22,4 +27,6 @@ Quest names are Wowhead's English ones. Wowhead's data is for this private proof
 
 ## License
 
-GPL-3.0 (see LICENSE). Parts of `Code/Series.lua` and `Code/QuestLogTags.lua` are adapted from QuestChain by Tom (GPL-3.0): checking done quests and reading the quest log, the `2/4` tag format and its strip pattern, and hooking each quest log title once for its tooltip.
+GPL-3.0 (see LICENSE). Parts are adapted from QuestChain by Tom (GPL-3.0): checking done quests and reading the quest log, a quest's state and a chain's progress (`Code/Series.lua`), the Browse filters (`Code/Browse.lua`), the step icons (`Code/SeriesDetail.lua`), the `2/4` tag format and its strip pattern, and hooking each quest log title once for its tooltip (`Code/QuestLogTags.lua`).
+
+`Code/ControllerFocus.lua` and `Code/KeyLegend.lua` are copies of the devAddons snippets (WoWDevHelpers `luaSnippets`).

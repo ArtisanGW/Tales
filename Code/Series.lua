@@ -1,14 +1,16 @@
 -- Which series a quest belongs to, and how far the player is in a series.
 -- The series come from Data/SeriesData.lua (addon.SeriesList).
 --
--- isQuestDone and questsInLog are adapted from QuestChain by Tom (GPL-3.0),
--- trimmed to the WoW Forever client's C_QuestLog.
+-- isQuestDone, QuestsInLog, StepState and Info are adapted from QuestChain by
+-- Tom (GPL-3.0) (isDone, questsInLog, questState, Info.chainInfo), trimmed to
+-- the WoW Forever client's C_QuestLog and to what our data knows.
 local _, addon = ...
 local Series = {}
 addon.Series = Series
 
 -- questID -> { series = <entry of addon.SeriesList>, step = <step number> }
 local placeOfQuest = {}
+local seriesForPlayer = {}
 
 local function isForPlayer(series, playerFaction, playerClass)
     if series.faction ~= "Both" and series.faction ~= playerFaction then return false end
@@ -22,9 +24,10 @@ end
 -- Only the series this character can do. A quest in several of them belongs
 -- to the longest one.
 function Series.Build(playerFaction, playerClass)
-    placeOfQuest = {}
+    placeOfQuest, seriesForPlayer = {}, {}
     for _, series in ipairs(addon.SeriesList) do
         if isForPlayer(series, playerFaction, playerClass) then
+            seriesForPlayer[#seriesForPlayer + 1] = series
             for stepNumber, step in ipairs(series.steps) do
                 for _, questID in ipairs(step) do
                     local known = placeOfQuest[questID]
@@ -41,68 +44,78 @@ function Series.Find(questID)
     return placeOfQuest[questID]
 end
 
--- Every series this character can do, once each.
+-- Every series this character can do.
 function Series.ForPlayer()
-    local list, seen = {}, {}
-    for _, place in pairs(placeOfQuest) do
-        if not seen[place.series] then
-            seen[place.series] = true
-            list[#list + 1] = place.series
-        end
-    end
-    return list
+    return seriesForPlayer
 end
 
 local function isQuestDone(questID)
     return C_QuestLog.IsQuestFlaggedCompleted(questID)
 end
 
--- questID -> true for every quest in the log (headers left out).
-local function questsInLog()
+-- questID -> { complete = true when ready to turn in } for every quest in the log.
+function Series.QuestsInLog()
     local inLog = {}
     for index = 1, C_QuestLog.GetNumQuestLogEntries() do
         local info = C_QuestLog.GetInfo(index)
         if info and not info.isHeader and info.questID and info.questID > 0 then
-            inLog[info.questID] = true
+            inLog[info.questID] = { complete = C_QuestLog.IsComplete(info.questID) == true }
         end
     end
     return inLog
 end
 
--- How many steps are done, and the first step not done (nil once all are).
--- A step is done when any one of its quests is.
-function Series.Progress(series)
-    local stepsDone, nextStep = 0, nil
-    for stepNumber, step in ipairs(series.steps) do
-        local done = false
-        for _, questID in ipairs(step) do
-            if isQuestDone(questID) then done = true end
-        end
-        if done then
-            stepsDone = stepsDone + 1
-        elseif not nextStep then
-            nextStep = stepNumber
+-- "done", "turnin" (in the log and complete), "inlog", or nil. Any one quest
+-- of a step completes it.
+function Series.StepState(step, inLog)
+    local state
+    for _, questID in ipairs(step) do
+        if isQuestDone(questID) then return "done" end
+        local logged = inLog[questID]
+        if logged and logged.complete then
+            state = "turnin"
+        elseif logged and not state then
+            state = "inlog"
         end
     end
-    return stepsDone, nextStep
+    return state
 end
 
--- Series started (a step done or a quest of it in the log) but not finished.
-function Series.Started()
-    local inLog = questsInLog()
-    local started = {}
-    for _, series in ipairs(Series.ForPlayer()) do
-        local stepsDone, nextStep = Series.Progress(series)
-        local onIt = stepsDone > 0
-        for _, step in ipairs(series.steps) do
-            for _, questID in ipairs(step) do
-                if inLog[questID] then onIt = true end
-            end
-        end
-        if onIt and nextStep then
-            started[#started + 1] = { series = series, stepsDone = stepsDone }
+-- Steps done, the first step not done (nil once finished), and whether the
+-- player has started it (a step done or one in the log).
+function Series.Info(series, inLog)
+    local info = { stepsDone = 0, started = false }
+    for stepNumber, step in ipairs(series.steps) do
+        local state = Series.StepState(step, inLog)
+        if state == "done" then
+            info.stepsDone = info.stepsDone + 1
+            info.started = true
+        else
+            if state then info.started = true end
+            info.nextStep = info.nextStep or stepNumber
         end
     end
-    table.sort(started, function(first, second) return first.series.level < second.series.level end)
-    return started
+    info.finished = info.nextStep == nil
+    return info
+end
+
+-- Status (by length) -> the item quality whose color it gets.
+local STATUS_QUALITY = { routine = 2, immersive = 3, epic = 4, legendary = 5 }
+Series.STATUS_LABEL = { routine = "Routine", immersive = "Immersive", epic = "Epic", legendary = "Legendary" }
+
+function Series.StatusColor(series)
+    return ITEM_QUALITY_COLORS[STATUS_QUALITY[series.status]]
+end
+
+-- The game's name for the quest (in the player's language) once it knows it,
+-- else Wowhead's English one.
+function Series.QuestName(series, questID)
+    return C_QuestLog.GetTitleForQuestID(questID) or series.names[questID] or ("Quest " .. questID)
+end
+
+-- Where the series starts: the game's zone name. Wowhead files class series
+-- under a category instead of a zone.
+function Series.ZoneName(series)
+    if series.zoneID > 0 then return C_Map.GetAreaInfo(series.zoneID) or "" end
+    return #series.classes > 0 and "Class quests" or ""
 end

@@ -12,10 +12,6 @@ addon.QuestLogTags = QuestLogTags
 local TAG = " |cff9d9d9d%d/%d|r"
 local TAG_PATTERN = " |cff9d9d9d%d+/%d+|r$"
 
--- Status -> item quality, for the game's quality colors.
-local STATUS_QUALITY = { routine = 2, immersive = 3, epic = 4, legendary = 5 }
-local STATUS_LABEL = { routine = "Routine", immersive = "Immersive", epic = "Epic", legendary = "Legendary" }
-
 local function tagTitle(button)
     local place = addon.Series.Find(button.questID)
     local text = button.Text:GetText()
@@ -31,11 +27,11 @@ local function addSeriesLines(button)
     local place = addon.Series.Find(button.questID)
     if not place or GameTooltip:GetOwner() ~= button then return end
     local series = place.series
-    local stepsDone = addon.Series.Progress(series)
-    local color = ITEM_QUALITY_COLORS[STATUS_QUALITY[series.status]]
+    local stepsDone = addon.Series.Info(series, {}).stepsDone
+    local color = addon.Series.StatusColor(series)
     GameTooltip:AddLine(" ")
     GameTooltip:AddLine(series.name, color.r, color.g, color.b)
-    GameTooltip:AddLine(("%s: step %d/%d, %d done"):format(STATUS_LABEL[series.status], place.step, #series.steps, stepsDone),
+    GameTooltip:AddLine(("%s: step %d/%d, %d done"):format(addon.Series.STATUS_LABEL[series.status], place.step, #series.steps, stepsDone),
         HIGHLIGHT_FONT_COLOR.r, HIGHLIGHT_FONT_COLOR.g, HIGHLIGHT_FONT_COLOR.b)
     GameTooltip:Show()
 end

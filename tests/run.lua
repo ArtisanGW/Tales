@@ -19,15 +19,29 @@ do
     check(#addon.SeriesList > 300, "the generated data holds the series")
     local sven = addon.SeriesList[1]
     check(sven.name == "Sven's Revenge" and #sven.steps == 15 and sven.steps[1][1] == 95, "Sven's Revenge: 15 steps from quest 95")
+    check(sven.names[95] == "Sven's Revenge" and sven.zoneID == 10 and sven.minLevel == 20, "a series has its quest names, zone and minimum level")
 end
 
+local function series(name, status, faction, classes, level, minLevel, zoneID, steps)
+    local names = {}
+    for _, step in ipairs(steps) do
+        for _, questID in ipairs(step) do names[questID] = "Quest" .. questID end
+    end
+    return { name = name, status = status, faction = faction, classes = classes, level = level, minLevel = minLevel,
+             zoneID = zoneID, steps = steps, names = names }
+end
 local SERIES = {
-    { name = "Short", status = "routine", faction = "Both", classes = {}, level = 10, steps = { { 1 }, { 2 }, { 3 } } },
-    { name = "Long", status = "epic", faction = "Alliance", classes = {}, level = 20, steps = { { 1 }, { 4 }, { 5, 6 }, { 7 } } },
-    { name = "Horde only", status = "immersive", faction = "Horde", classes = {}, level = 30, steps = { { 8 }, { 9 }, { 10 } } },
-    { name = "Mage only", status = "immersive", faction = "Both", classes = { "MAGE" }, level = 30, steps = { { 11 }, { 12 }, { 13 } } },
-    { name = "Logged", status = "routine", faction = "Both", classes = {}, level = 25, steps = { { 20 }, { 21 }, { 22 } } },
+    series("Short", "routine", "Both", {}, 10, 8, 12, { { 1 }, { 2 }, { 3 } }),
+    series("Long", "epic", "Alliance", {}, 20, 18, 12, { { 1 }, { 4 }, { 5, 6 }, { 7 } }),
+    series("Horde only", "immersive", "Horde", {}, 30, 28, 12, { { 8 }, { 9 }, { 10 } }),
+    series("Mage only", "immersive", "Both", { "MAGE" }, 30, 28, -161, { { 11 }, { 12 }, { 13 } }),
+    series("Logged", "routine", "Both", {}, 25, 22, 12, { { 20 }, { 21 }, { 22 } }),
+    series("High", "routine", "Both", {}, 30, 28, 12, { { 30 }, { 31 }, { 32 } }),
+    series("Finished", "routine", "Both", {}, 18, 15, 12, { { 40 }, { 41 }, { 42 } }),
+    series("Zone", "immersive", "Both", {}, 21, 19, 10, { { 50 }, { 51 }, { 52 } }),
 }
+SERIES[2].names[4] = "Second"
+harness.areaNames = { [10] = "Duskwood", [12] = "Elwynn Forest" }
 
 local addon = harness.login(SERIES, "Alliance", "WARRIOR")
 
@@ -59,18 +73,109 @@ check(#harness.tooltipLines == 3, "the tooltip hook is added once per button")
 
 -- Progress: a step is done when either of its quests is.
 harness.done[6] = true
-local stepsDone, nextStep = addon.Series.Progress(addon.Series.Find(1).series)
-check(stepsDone == 2 and nextStep == 2, "steps done count either quest of a step; next is the first not done")
-
--- /qser lists started series only, by level.
+local info = addon.Series.Info(addon.Series.Find(1).series, {})
+check(info.stepsDone == 2 and info.nextStep == 2 and info.started, "steps done count either quest of a step; next is the first not done")
+for _, questID in ipairs({ 40, 41, 42 }) do harness.done[questID] = true end
 harness.log = { 21 }
-harness.chat = {}
+check(addon.Series.Info(SERIES[5], addon.Series.QuestsInLog()).started, "a quest of it in the log starts a series")
+check(addon.Series.ZoneName(SERIES[4]) == "Class quests" and addon.Series.ZoneName(SERIES[8]) == "Duskwood",
+    "a series' zone is the game's area name; class series are class quests")
+
+-- The window -----------------------------------------------------------------
+
+local function children(frame, found)
+    found = found or {}
+    for _, child in ipairs(frame.children) do
+        found[#found + 1] = child
+        children(child, found)
+    end
+    return found
+end
+local function find(test)
+    for _, widget in ipairs(children(QuestSeriesFrame)) do
+        if test(widget) then return widget end
+    end
+end
+-- The list's shown rows, top to bottom, as their names.
+local function listedNames()
+    local rows = {}
+    for _, widget in ipairs(children(QuestSeriesFrame)) do
+        if widget.kind == "Button" and widget.series and widget:IsVisible() then rows[#rows + 1] = widget end
+    end
+    table.sort(rows, function(first, second) return first.index < second.index end)
+    local names = {}
+    for _, row in ipairs(rows) do names[#names + 1] = row.name:GetText() end
+    return table.concat(names, ",")
+end
+local function row(name)
+    return find(function(widget) return widget.series and widget:IsVisible() and widget.name:GetText() == name end)
+end
+local function checkbox(label)
+    return find(function(widget) return widget.kind == "CheckButton" and widget.Text:GetText() == label end)
+end
+local function countText()
+    return find(function(widget) return widget.kind == "FontString" and (widget.text or ""):match(" series$") end).text
+end
+local function stepText(number)
+    return find(function(widget) return widget.kind == "FontString" and widget:IsVisible() and (widget.text or ""):match("^" .. number .. "%. ") end)
+end
+
 SlashCmdList.QUESTSERIES("")
-check(harness.chat[1]:find("Series started:", 1, true) ~= nil, "/qser has a header")
-check(harness.chat[2]:find("- Short (10): 1/3 done", 1, true) ~= nil, "a series with a step done is started")
-check(harness.chat[3]:find("- Long (20): 2/4 done", 1, true) ~= nil, "started series come by level")
-check(harness.chat[4]:find("- Logged (25): 0/3 done", 1, true) ~= nil, "a series with a quest in the log is started")
-check(#harness.chat == 4, "series not started aren't listed")
+harness.runTimers()
+check(QuestSeriesFrame:IsShown(), "/qser opens the window")
+check(listedNames() == "Short,Long,Logged,Zone", "by default: started series first, then those for your level, by level")
+check(countText() == "4 series", "the window counts the series listed")
+check(row("Short").progress:GetText() == "1/3", "a started series shows its steps done")
+check(row("Zone").progress:GetText():find("3 steps", 1, true) ~= nil, "a series not started shows its length")
+
+checkbox("My level"):Click()
+check(listedNames() == "Short,Long,Logged,Zone,High", "My level off: series above your level show too")
+check(row("High").progress:GetText():find("Level 28", 1, true) ~= nil, "a series you can't start yet shows its level")
+checkbox("Hide done"):Click()
+check(row("Finished").progress:GetText():find("Done", 1, true) ~= nil, "Hide done off: finished series show as done")
+checkbox("Started"):Click()
+check(listedNames() == "Short,Finished,Long,Logged", "Started: only series you've started")
+checkbox("Started"):Click()
+harness.zone = "Duskwood"
+checkbox("My zone"):Click()
+check(listedNames() == "Zone" and countText() == "1 series", "My zone: only series that start where you are")
+checkbox("My zone"):Click()
+check(QuestSeriesDB.filters.myLevel == false and QuestSeriesDB.filters.myZone == false, "the filters are saved")
+
+-- Search: the series' name or a quest's, in the game's language when it knows it.
+local searchBox = _G.QuestSeriesSearchBox
+searchBox:SetText("seco"); searchBox.scripts.OnTextChanged(searchBox)
+check(listedNames() == "Long", "search finds a series by one of its quests' names")
+harness.titles[51] = "Zweite Aufgabe"
+searchBox:SetText("zweite"); searchBox.scripts.OnTextChanged(searchBox)
+check(listedNames() == "Zone", "search uses the game's quest names when it knows them")
+searchBox:SetText("nothing like it"); searchBox.scripts.OnTextChanged(searchBox)
+check(countText() == "0 series" and find(function(widget) return widget.text == "No series. Untick a filter." end):IsVisible(),
+    "no match: the list says so")
+searchBox:SetText(""); searchBox.scripts.OnTextChanged(searchBox)
+
+-- The steps of the picked series.
+row("Long"):Click()
+check(row("Long").highlightLocked, "the picked series stays highlighted")
+check(find(function(widget) return widget.text == "Long" and widget.kind == "FontString" and widget.template == nil
+    and widget.parent ~= row("Long") end) ~= nil, "the right side names the picked series")
+check(find(function(widget) return (widget.text or ""):find("Epic, 4 steps, level 20", 1, true) end) ~= nil,
+    "the right side gives status, length and level")
+check(find(function(widget) return (widget.text or ""):find("Starts in Elwynn Forest", 1, true) end) ~= nil,
+    "the right side says where it starts")
+check(stepText(3).text == "3. Quest5 or Quest6", "a step with two quests names both")
+local stepTwo = stepText(2).parent
+check(stepTwo.state:GetText() == "Next", "the first step not done is next")
+check(stepText(1).parent.state:GetText() == "Done", "a done step says so")
+check(stepText(4).parent.state:GetText() == "", "a later step has no state")
+harness.log = { 4 }; harness.complete[4] = true
+harness.fire("QUEST_LOG_UPDATE")
+harness.runTimers()
+check(stepText(2).parent.state:GetText() == "Turn in", "the window follows the quest log")
+
+check(UISpecialFrames[1] == "QuestSeriesFrame", "Escape closes the window")
+QuestSeries_OnAddonCompartmentClick()
+check(not QuestSeriesFrame:IsShown(), "the addon compartment entry closes it again")
 
 print(failures == 0 and "all passed" or (failures .. " failed"))
 os.exit(failures == 0 and 0 or 1)

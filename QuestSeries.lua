@@ -1,36 +1,32 @@
 -- Quest Series (proof of concept)
--- Wowhead's quest series for WoW Forever, shown in the game's quest log.
+-- Wowhead's quest series for WoW Forever: a browse window of the series you
+-- can do, and their steps in the game's quest log.
 -- A vanilla addon: it uses only the game, never another addon. Its own event
--- frame and slash command (/qser). The series lookup is Code/Series.lua, the
--- quest log tags Code/QuestLogTags.lua.
-local _, addon = ...
-
-local function print(message)
-    DEFAULT_CHAT_FRAME:AddMessage("|cff66bbffQuest Series:|r " .. message)
-end
+-- frame, slash command (/qser), addon compartment entry and saved variables
+-- (QuestSeriesDB). The series lookup is Code/Series.lua, the quest log tags
+-- Code/QuestLogTags.lua, the window Code/Window.lua.
+local ADDON, addon = ...
 
 local events = CreateFrame("Frame")
+events:RegisterEvent("ADDON_LOADED")
 events:RegisterEvent("PLAYER_LOGIN")
-events:SetScript("OnEvent", function()
-    local playerFaction = UnitFactionGroup("player")
-    local _, playerClass = UnitClass("player")
-    addon.Series.Build(playerFaction, playerClass)
-    addon.QuestLogTags.Hook()
+events:SetScript("OnEvent", function(_, event, name)
+    if event == "ADDON_LOADED" and name == ADDON then
+        QuestSeriesDB = QuestSeriesDB or {}
+        QuestSeriesDB.filters = QuestSeriesDB.filters or {}
+    elseif event == "PLAYER_LOGIN" then
+        local playerFaction = UnitFactionGroup("player")
+        local _, playerClass = UnitClass("player")
+        addon.Series.Build(playerFaction, playerClass)
+        addon.QuestLogTags.Hook()
+    end
 end)
-
-local function listStarted()
-    local started = addon.Series.Started()
-    if #started == 0 then
-        print("No series started.")
-        return
-    end
-    print("Series started:")
-    for _, entry in ipairs(started) do
-        local series = entry.series
-        print(("- %s (%d): %d/%d done"):format(series.name, series.level, entry.stepsDone, #series.steps))
-    end
-end
 
 SLASH_QUESTSERIES1 = "/qser"
 SLASH_QUESTSERIES2 = "/questseries"
-SlashCmdList.QUESTSERIES = listStarted
+SlashCmdList.QUESTSERIES = function() addon.Window.Toggle() end
+
+-- The toc's AddonCompartmentFunc.
+function QuestSeries_OnAddonCompartmentClick()
+    addon.Window.Toggle()
+end
