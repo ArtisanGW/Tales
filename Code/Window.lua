@@ -4,6 +4,8 @@
 -- UICheckButtonTemplate, SearchBoxTemplate, UIPanelScrollFrameTemplate) and
 -- shown with a plain Show(), never ShowUIPanel, so it stays out of the game's
 -- controller system: ControllerFocus.lua gives it its own controller focus.
+-- On a controller, A on a series moves the focus into the right side (its
+-- item rewards, and scrolling); B brings it back to the list.
 -- It can be dragged by its title; where it was left is kept. Opened while the
 -- map is open, it closes with the map.
 local _, addon = ...
@@ -15,7 +17,7 @@ local LIST_WIDTH = 340
 local LIST_TOP = 88
 local ROW_HEIGHT = 20
 
-local frame, rowPool, pickedSeries
+local frame, rowPool, pickedSeries, controllerFocus
 local openedOverMap = false
 local searchText = ""
 
@@ -57,6 +59,7 @@ local function buildRow(row)
     row:SetScript("OnClick", function(self)
         pickedSeries = self.series
         Window.Refresh()
+        controllerFocus.EnterArea(frame.detail)
     end)
 end
 
@@ -142,6 +145,7 @@ local function buildDetail()
     local inset = CreateFrame("Frame", nil, frame, "InsetFrameTemplate")
     inset:SetPoint("TOPLEFT", frame, "TOPLEFT", 8 + LIST_WIDTH + 6, -LIST_TOP)
     inset:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -8, 30)
+    frame.detail = inset
     addon.SeriesDetail.Build(inset, WIDTH - LIST_WIDTH - 22)
 end
 
@@ -174,7 +178,7 @@ local function build()
     buildSearch()
     buildList()
     buildDetail()
-    addon.ControllerFocus.New(frame, { firstControl = firstListRow })
+    controllerFocus = addon.ControllerFocus.New(frame, { firstControl = firstListRow, areas = { frame.detail } })
     if WorldMapFrame and not WorldMapFrame:IsForbidden() then
         WorldMapFrame:HookScript("OnHide", function()
             if openedOverMap then frame:Hide() end

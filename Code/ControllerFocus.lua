@@ -19,14 +19,24 @@
 --               frame when there's none that way)
 --       A       presses it (OnClick, or OnMouseDown/OnMouseUp for controls
 --               that act on those, such as the game's side tabs)
---       B       closes the window (options.onBack instead, if given)
+--       B       closes the window (options.onBack instead, if given); in
+--               an area (below), goes back out of it
 --   • the focused control gets the mouse's hover (its OnEnter: highlight,
 --     tooltip) and a gold frame; under the window, the keys in a bar like the
 --     game's own (KeyLegend.lua);
 --   • on focus no control is picked yet, so opening the window shows no gold
 --     frame or tooltip: the first D-pad or A press picks the top-left control
 --     (or options.firstControl, or the one nearest to where the focus last
---     was) and only shows it.
+--     was) and only shows it;
+--   • areas (options.areas): parts of the window, such as a details pane, the
+--     D-pad stays out of until focus.EnterArea(area) (a list row's OnClick):
+--     then the D-pad and its scrolling stay inside it until B, which goes back
+--     to where the focus was. In an area with no control in reach, the area
+--     gets the gold frame and the D-pad scrolls it;
+--   • a scroll frame's own scroll bar is no stop (the D-pad scrolls), and a
+--     control more than a scroll step outside its scroll frame is out of
+--     reach: the D-pad goes to a list's next row, but scrolls a long page
+--     step by step rather than jumping down it.
 -- Nothing of the game's is replaced: a post-hook (hooksecurefunc) on its
 -- ToggleUIFocus reads its state.
 --
@@ -36,8 +46,10 @@
 --   firstControl()      the control the first D-pad or A press picks after the
 --                       window opens (e.g. a list's first row); default: the
 --                       top-left control
---   labels              the key bar's words: { move =, press =, back =, select = }
---                       (English by default)
+--   areas               { frame, ... }: the window's areas (see above)
+--   labels              the key bar's words: { move =, press =, back =, leave =,
+--                       select = } (English by default; leave: B in an area)
+-- Returns focus: focus.focused, focus.SetFocused(on), focus.EnterArea(area).
 -- Needs KeyLegend.lua (the key bar) loaded before it.
 local _, addonTable = ...
 
@@ -65,7 +77,7 @@ local SIDEWAYS_WEIGHT = 3       -- how much being off to the side counts against
 local BORDER_COLOR = { 1, 0.82, 0, 1 }
 local BORDER_SIZE = 2
 local BORDER_OUTSET = 3
-local DEFAULT_LABELS = { move = "Move", press = "Select", back = "Close", select = "Back to game" }
+local DEFAULT_LABELS = { move = "Move", press = "Select", back = "Close", leave = "Back", select = "Back to game" }
 
 local function ControllerUIOn()
     return type(InputUtil) == "table" and type(InputUtil.IsGamepadUIEnabled) == "function"
@@ -90,11 +102,14 @@ local function IsControl(frame)
     return frame:GetScript("OnMouseUp") ~= nil or frame:GetScript("OnMouseDown") ~= nil
 end
 
-local function CollectControls(parent, controls)
+-- The controls under parent, leaving out the frames in skip (other areas)
+-- and scroll bars.
+local function CollectControls(parent, controls, skip)
     for _, child in ipairs({ parent:GetChildren() }) do
-        if child:IsVisible() and not child:IsForbidden() then
+        local scrollBar = parent:IsObjectType("ScrollFrame") and child == parent.ScrollBar
+        if child:IsVisible() and not child:IsForbidden() and not skip[child] and not scrollBar then
             if IsControl(child) then controls[#controls + 1] = child end
-            CollectControls(child, controls)
+            CollectControls(child, controls, skip)
         end
     end
     return controls
@@ -128,6 +143,28 @@ local function ScrollFramesAround(frame)
     return scrollFrames
 end
 
+-- No further than a scroll step outside the scroll frames around it.
+local function WithinReach(control)
+    for _, scrollFrame in ipairs(ScrollFramesAround(control)) do
+        local top, bottom = scrollFrame:GetTop(), scrollFrame:GetBottom()
+        local controlTop, controlBottom = control:GetTop(), control:GetBottom()
+        if top and controlTop and (controlTop < bottom - SCROLL_STEP or controlBottom > top + SCROLL_STEP) then
+            return false
+        end
+    end
+    return true
+end
+
+-- All of it shows in the scroll frames around it.
+local function InView(control)
+    for _, scrollFrame in ipairs(ScrollFramesAround(control)) do
+        local top, bottom = scrollFrame:GetTop(), scrollFrame:GetBottom()
+        local controlTop, controlBottom = control:GetTop(), control:GetBottom()
+        if top and controlTop and (controlTop > top + 0.5 or controlBottom < bottom - 0.5) then return false end
+    end
+    return true
+end
+
 -- Scrolls each scroll frame around control so all of it shows.
 local function ScrollIntoView(control)
     for _, scrollFrame in ipairs(ScrollFramesAround(control)) do
@@ -145,12 +182,13 @@ local function ScrollIntoView(control)
     end
 end
 
--- Scrolls the first scroll frame under the window that can move that way.
-local function ScrollWindow(window, direction)
+-- Scrolls the first scroll frame under root that can move that way, leaving
+-- out the frames in skip.
+local function ScrollWindow(root, direction, skip)
     if direction.y == 0 then return end
     local function Search(parent)
         for _, child in ipairs({ parent:GetChildren() }) do
-            if child:IsVisible() and not child:IsForbidden() then
+            if child:IsVisible() and not child:IsForbidden() and not skip[child] then
                 if child:IsObjectType("ScrollFrame") and child:GetVerticalScrollRange() > 0 then
                     local scroll = child:GetVerticalScroll()
                     local wanted = math.max(0, math.min(scroll - direction.y * SCROLL_STEP, child:GetVerticalScrollRange()))
@@ -160,7 +198,7 @@ local function ScrollWindow(window, direction)
             end
         end
     end
-    return Search(window)
+    return Search(root)
 end
 
 local function CreateBorder(window)
@@ -197,18 +235,52 @@ function ControllerFocus.New(window, options)
     options = options or {}
     local focus = { focused = false }
     local current, lastX, lastY
+    -- The area the focus is in (nil: the window), and where the focus was before it.
+    local area, beforeAreaX, beforeAreaY
+    local areas = {}
+    for _, areaFrame in ipairs(options.areas or {}) do areas[areaFrame] = true end
     local border = CreateBorder(window)
 
     local labels = options.labels or {}
     local legend = addonTable.KeyLegend.New(window)
     legend:SetPoint("TOP", window, "BOTTOM", 0, -6)
-    legend.SetPrompts({
-        { key = "DIRPAD", fallback = "D-pad", label = labels.move or DEFAULT_LABELS.move },
-        { key = KEYS.press, fallback = "A", label = labels.press or DEFAULT_LABELS.press },
-        { key = KEYS.back, fallback = "B", label = labels.back or DEFAULT_LABELS.back },
-        { key = KEYS.select, fallback = "Select", label = labels.select or DEFAULT_LABELS.select },
-    })
+    local function ShowPrompts()
+        local back = area and (labels.leave or DEFAULT_LABELS.leave) or (labels.back or DEFAULT_LABELS.back)
+        legend.SetPrompts({
+            { key = "DIRPAD", fallback = "D-pad", label = labels.move or DEFAULT_LABELS.move },
+            { key = KEYS.press, fallback = "A", label = labels.press or DEFAULT_LABELS.press },
+            { key = KEYS.back, fallback = "B", label = back },
+            { key = KEYS.select, fallback = "Select", label = labels.select or DEFAULT_LABELS.select },
+        })
+    end
+    ShowPrompts()
     legend:Hide()   -- until focused
+
+    -- Where the D-pad works: the area the focus is in, without the other areas.
+    local function Root()
+        return area or window
+    end
+    local function OtherAreas()
+        local others = {}
+        for areaFrame in pairs(areas) do
+            if areaFrame ~= area then others[areaFrame] = true end
+        end
+        return others
+    end
+    local function ControlsInReach()
+        local controls = {}
+        for _, control in ipairs(CollectControls(Root(), {}, OtherAreas())) do
+            if WithinReach(control) then controls[#controls + 1] = control end
+        end
+        return controls
+    end
+
+    local function Frame(target)
+        border:ClearAllPoints()
+        border:SetPoint("TOPLEFT", target, "TOPLEFT", -BORDER_OUTSET, BORDER_OUTSET)
+        border:SetPoint("BOTTOMRIGHT", target, "BOTTOMRIGHT", BORDER_OUTSET, -BORDER_OUTSET)
+        border:Show()
+    end
 
     local function Leave()
         -- Also once the window closed: its tooltip would stay up.
@@ -220,30 +292,41 @@ function ControllerFocus.New(window, options)
         border:Hide()
     end
 
+    -- The focus on control: its gold frame and OnEnter. nil: on no control,
+    -- which in an area frames the area.
     local function Enter(control)
         Leave()
         current = control
-        if not control then return end
+        if not control then
+            if area then Frame(area) end
+            return
+        end
         ScrollIntoView(control)
         lastX, lastY = Center(control)
-        border:ClearAllPoints()
-        border:SetPoint("TOPLEFT", control, "TOPLEFT", -BORDER_OUTSET, BORDER_OUTSET)
-        border:SetPoint("BOTTOMRIGHT", control, "BOTTOMRIGHT", BORDER_OUTSET, -BORDER_OUTSET)
-        border:Show()
+        Frame(control)
         local onEnter = control:GetScript("OnEnter")
         if onEnter then pcall(onEnter, control) end
     end
 
+    -- After the D-pad scrolled: the control while all of it shows; scrolled
+    -- away, it stays where the D-pad moves from, and an area gets the frame.
+    local function ShowScrolled()
+        if current and InView(current) then return Enter(current) end
+        local scrolledAway = current
+        Leave()
+        current = scrolledAway
+        if area then Frame(area) end
+    end
+
     -- The one nearest to where the focus last was; else options.firstControl()
-    -- when it gives a control; else the top-left control.
+    -- when it gives a control (not in an area); else the top-left control.
     local function FirstControl()
-        if not lastX and options.firstControl then
+        if not lastX and not area and options.firstControl then
             local control = options.firstControl()
             if control and IsControl(control) then return control end
         end
-        local controls = CollectControls(window, {})
         local best, bestScore
-        for _, control in ipairs(controls) do
+        for _, control in ipairs(ControlsInReach()) do
             local x, y = Center(control)
             if x then
                 local score
@@ -270,34 +353,63 @@ function ControllerFocus.New(window, options)
         end
     end
 
+    -- The D-pad and its scrolling stay in areaFrame (one of options.areas)
+    -- until B. Only while focused: a mouse click leaves the focus alone.
+    function focus.EnterArea(areaFrame)
+        if not focus.focused or not areas[areaFrame] or area == areaFrame then return end
+        beforeAreaX, beforeAreaY = lastX, lastY
+        area = areaFrame
+        lastX, lastY = nil, nil
+        ShowPrompts()
+        Enter(nil)
+    end
+
+    local function LeaveArea()
+        area = nil
+        ShowPrompts()
+        lastX, lastY = beforeAreaX, beforeAreaY
+        Enter(FirstControl())
+    end
+
     local function OnButton(_, key)
         if not focus.focused then return end
         if key == KEYS.select or key == KEYS.start then return focus.SetFocused(false) end
         if key == KEYS.back then
-            if options.onBack then options.onBack() else window:Hide() end
+            if area then
+                LeaveArea()
+            elseif options.onBack then
+                options.onBack()
+            else
+                window:Hide()
+            end
             return
         end
         local direction = DIRECTIONS[key]
         if not direction and key ~= KEYS.press then return end
-        -- No control picked yet (just focused, or it went away): this press
-        -- only shows where the focus is.
-        if not (current and IsControl(current)) then
-            Enter(FirstControl())
+        if current and not IsControl(current) then current = nil end   -- it went away
+        -- No control picked yet (just focused, or it went away), or A on one
+        -- scrolled away: this press only shows where the focus is. An area
+        -- with no control in reach: the D-pad scrolls it.
+        if not current or (not direction and not InView(current)) then
+            local first = FirstControl()
+            if not first and direction and ScrollWindow(Root(), direction, OtherAreas()) then return ShowScrolled() end
+            Enter(first)
             return
         end
         if direction then
             local fromX, fromY = Center(current)
             if not fromX then return end
-            local nextControl = NearestControl(CollectControls(window, {}), fromX, fromY, direction, current)
+            local nextControl = NearestControl(ControlsInReach(), fromX, fromY, direction, current)
             if nextControl then
                 Enter(nextControl)
-            elseif ScrollWindow(window, direction) then
-                Enter(current)   -- the frame moves with the scroll
+            elseif ScrollWindow(Root(), direction, OtherAreas()) then
+                ShowScrolled()
             end
             return
         end
         Press(current)
-        -- What it opened may have moved or hidden it: show the focus where it is now.
+        -- What it opened may have moved or hidden it, or entered an area: show
+        -- the focus where it is now.
         C_Timer.After(0, function()
             if not focus.focused then return end
             if current and IsControl(current) then Enter(current) else Enter(FirstControl()) end
@@ -308,6 +420,8 @@ function ControllerFocus.New(window, options)
     window:EnableGamePadButton(false)
     window:HookScript("OnShow", function()
         lastX, lastY = nil, nil
+        area = nil
+        ShowPrompts()
         -- A frame later: the window lays itself out on show.
         C_Timer.After(0, function() focus.SetFocused(window:IsShown()) end)
     end)

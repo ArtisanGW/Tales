@@ -207,6 +207,19 @@ check(shownText("Rewards:") == nil and shownText("Reputation:") == nil and itemB
     "a series Wowhead's list has nothing for shows no rewards")
 row("Long"):Click()
 
+-- On a controller: A on a series moves the focus into the right side, B
+-- brings it back to the list (the key bar says what B does).
+InputUtil = { IsGamepadUIEnabled = function() return true end }
+QuestSeriesFrame:Hide()
+addon.Window.Toggle()
+harness.runTimers()
+check(shownText("B: Close") ~= nil, "on a controller, B closes the window")
+row("Long"):Click()
+check(shownText("B: Back") ~= nil, "A on a series moves into the right side, where B goes back")
+QuestSeriesFrame.scripts.OnGamePadButtonDown(QuestSeriesFrame, "PAD2")
+check(QuestSeriesFrame:IsShown() and shownText("B: Close") ~= nil, "B goes back to the list; the window stays")
+InputUtil = nil
+
 check(UISpecialFrames[1] == "QuestSeriesFrame", "Escape closes the window")
 QuestSeries_OnAddonCompartmentClick()
 check(not QuestSeriesFrame:IsShown(), "the addon compartment entry closes it again")

@@ -7,7 +7,7 @@ Wowhead's quest series for WoW Forever: a window to browse them, and their steps
   - Search: a series' name or any of its quests' names.
   - The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next).
   - Under the steps, what the whole series gives, from Wowhead's quest list: XP, money, the item rewards and choices (the game's item tooltip, with the step; Shift-click links, Ctrl-click tries on), and the reputation gains and losses by faction.
-  - On a controller: D-pad, A to pick, B to close (its own focus; Select gives the game back, Select again comes back to the window, also over the map).
+  - On a controller: D-pad, A to pick, B to close (its own focus; Select gives the game back, Select again comes back to the window, also over the map). A on a series moves into the right side: the D-pad goes over its item rewards (tooltips) and scrolls; B goes back to the list.
 - The minimap button: click to open or close the window, drag it around the edge. Options > AddOns > Quest Series hides it.
 - The map button: a square book button outside the map window's top-right corner, beside the Quests count, while the quest log is open. Click to open or close the window; it closes with the map. On a controller, the quest log starts on the focused quest, else the top one; D-pad right from a quest reaches the button.
 - Trivial series (Options > AddOns > Quest Series, off by default): also the series of only 2 steps, in the window and the quest log.
