@@ -211,6 +211,32 @@ SlashCmdList.QUESTSERIES("")
 WorldMapFrame:Show(); WorldMapFrame:Hide()
 check(QuestSeriesFrame:IsShown(), "opened without the map, it stays when the map closes")
 SlashCmdList.QUESTSERIES("")
+check(mapButton.point[4] == 4 and mapButton.point[5] == -10, "the map button sits 10 px below the map's top")
+
+-- On a controller: the quest log's D-pad starts on the focused quest, else the
+-- top quest; D-pad right from a quest jumps to the map button. Out of combat only.
+harness.showLog({ { 4, "Second" }, { 99, "Other" } })
+check(harness.buttons[1]["smartNavigationOverride-right"] == mapButton
+    and harness.buttons[2]["smartNavigationOverride-right"] == mapButton, "D-pad right from a quest jumps to the map button")
+WorldMapFrame:FocusQuests()
+check(harness.navigationTarget[1] == WorldMapFrame and harness.navigationTarget[2] == harness.buttons[1],
+    "no focused quest: the D-pad starts on the top quest")
+harness.focusedQuestID = 99
+WorldMapFrame:FocusQuests()
+check(harness.navigationTarget[2] == harness.buttons[2], "the D-pad starts on the focused quest")
+harness.navigationTarget = nil
+harness.questLogFocused = false
+WorldMapFrame:FocusQuests()
+check(harness.navigationTarget == nil, "the D-pad is left alone while the map has it")
+harness.questLogFocused = true
+harness.inCombat = true
+WorldMapFrame:FocusQuests()
+harness.showLog({ { 7, "In combat" } })
+check(harness.navigationTarget == nil and harness.buttons[1]["smartNavigationOverride-right"] == nil,
+    "in combat the D-pad is left as the game sets it")
+harness.inCombat = false
+harness.hooks.QuestLogQuests_Update()
+check(harness.buttons[1]["smartNavigationOverride-right"] == mapButton, "after combat the next update adds the jump")
 
 print(failures == 0 and "all passed" or (failures .. " failed"))
 os.exit(failures == 0 and 0 or 1)

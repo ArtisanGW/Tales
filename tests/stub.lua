@@ -87,6 +87,17 @@ function Minimap:GetCenter() return 500, 500 end
 WorldMapFrame = widget("Frame")
 WorldMapFrame.shown = false
 QuestMapFrame = widget("Frame", WorldMapFrame)
+harness.questLogFocused = true
+function WorldMapFrame:IsQuestFocused() return harness.questLogFocused end
+-- The game's controller navigation: where the D-pad starts, and jumps.
+SMART_NAV_INPUT_DIRECTION = { RIGHT = { x = 1, y = 0, dirKey = "right" } }
+SmartNavigation_AddJumpNavigationOverride = function(button, direction, overrideButton)
+    button["smartNavigationOverride-" .. direction.dirKey] = overrideButton
+end
+SmartNavigation = { SetTargetButtonForFrame = function(_, frame, button) harness.navigationTarget = { frame, button } end }
+C_SuperTrack = { GetSuperTrackedQuestID = function() return harness.focusedQuestID or 0 end }
+harness.inCombat = false
+InCombatLockdown = function() return harness.inCombat end
 function Widget:IsForbidden() return false end
 function Widget:GetNormalTexture() return self.normalTexture end
 function Widget:SetNormalTexture(file) self.normalTexture = widget("Texture", self); self.normalTexture.file = file end
@@ -116,6 +127,7 @@ local function fontString(maxCharactersPerLine)
 end
 local function titleButton(questID, title, maxCharactersPerLine)
     local button = { questID = questID, Text = fontString(maxCharactersPerLine or 200), scripts = {} }
+    function button:IsShown() return true end
     button.Text:SetText(title)
     function button:HookScript(name, handler)
         local previous = self.scripts[name]
@@ -132,7 +144,9 @@ harness.buttons = {}
 function harness.showLog(entries)
     harness.buttons = {}
     for _, entry in ipairs(entries) do
-        harness.buttons[#harness.buttons + 1] = titleButton(entry[1], entry[2], entry[3])
+        local button = titleButton(entry[1], entry[2], entry[3])
+        button.layoutIndex = #harness.buttons + 1
+        harness.buttons[#harness.buttons + 1] = button
     end
     harness.hooks.QuestLogQuests_Update()
 end
@@ -165,7 +179,12 @@ C_QuestLog = {
     GetInfo = function(index) return harness.log[index] and { questID = harness.log[index], isHeader = false } end,
 }
 C_Map = { GetAreaInfo = function(areaID) return harness.areaNames[areaID] end }
-hooksecurefunc = function(name, hook) harness.hooks[name] = hook end
+-- A post-hook on a global function (kept in harness.hooks) or on a table's method.
+hooksecurefunc = function(target, name, hook)
+    if type(target) == "string" then target, name, hook = harness.hooks, target, name end
+    local previous = target[name]
+    target[name] = previous and function(...) previous(...); hook(...) end or hook
+end
 UnitFactionGroup = function() return harness.faction end
 UnitClass = function() return "Warrior", harness.class end
 UnitLevel = function() return harness.level end
