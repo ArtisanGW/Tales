@@ -211,9 +211,7 @@ function SeriesDetail.Show(series)
 
     local inLog = addon.Series.QuestsInLog()
     local info = addon.Series.Info(series, inLog)
-    local color = addon.Series.StatusColor(series)
     content.title:SetText(series.name)
-    content.title:SetTextColor(color.r, color.g, color.b)
     local lines = { ("%s, %d steps, level %d"):format(addon.Series.STATUS_LABEL[series.status], #series.steps, series.level) }
     local zone = addon.Series.ZoneName(series)
     if zone ~= "" then lines[#lines + 1] = "Starts in " .. zone end

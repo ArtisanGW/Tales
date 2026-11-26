@@ -314,6 +314,15 @@ check(not listPanel.Bg.shown and panelHasTexture(listPanel, function(texture) re
     "the list lies on the communities list's art")
 check(not detailPanel.Bg.shown and panelHasTexture(detailPanel, function(texture) return texture.atlas == "spellbook-background-evergreen-right" end),
     "the steps lie on a spellbook page")
+check(QuestSeriesFrame.heading:GetText() == "Quest Series", "the window's name heads it")
+if not QuestSeriesFrame:IsShown() then SlashCmdList.QUESTSERIES("") end
+local pickedRow = find(function(widget) return widget.series and widget:IsVisible() end)
+local pickedName = pickedRow.series.name   -- the click redraws the list: rows change series
+pickedRow:Click()
+local detailTitle = find(function(widget)
+    return widget.kind == "FontString" and widget.text == pickedName and not widget.parent.series
+end)
+check(detailTitle.color == nil, "the right side's title keeps the parchment font's dark color")
 
 print(failures == 0 and "all passed" or (failures .. " failed"))
 os.exit(failures == 0 and 0 or 1)

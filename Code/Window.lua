@@ -13,9 +13,14 @@ local _, addon = ...
 local Window = {}
 addon.Window = Window
 
-local WIDTH, HEIGHT = 700, 520
+local WIDTH, HEIGHT = 700, 548
 local LIST_WIDTH = 340
-local LIST_TOP = 88
+-- The header, top to bottom: the window's name, the filters, the search box.
+local HEADING_TOP, FILTERS_TOP, SEARCH_TOP = 27, 58, 86
+local LIST_TOP = 116
+-- The list sits inside its panel's gold bars (PanelArt.CommunitiesList); the
+-- scroll bar takes the right side.
+local LIST_INSET_LEFT, LIST_INSET_TOP, LIST_INSET_RIGHT, LIST_INSET_BOTTOM = 14, 10, 36, 10
 local ROW_HEIGHT = 20
 
 local frame, rowPool, pickedSeries, controllerFocus
@@ -92,7 +97,7 @@ local function buildFilters()
     for _, filter in ipairs(addon.Browse.FILTERS) do
         local checkbox = CreateFrame("CheckButton", nil, frame, "UICheckButtonTemplate")
         checkbox:SetSize(24, 24)
-        checkbox:SetPoint("TOPLEFT", frame, "TOPLEFT", left, -30)
+        checkbox:SetPoint("TOPLEFT", frame, "TOPLEFT", left, -FILTERS_TOP)
         checkbox.Text:SetFontObject("GameFontHighlightSmall")
         checkbox.Text:SetText(filter.label)
         checkbox:SetChecked(addon.Browse.FilterOn(saved().filters, filter.key))
@@ -115,7 +120,7 @@ end
 local function buildSearch()
     frame.searchBox = CreateFrame("EditBox", "QuestSeriesSearchBox", frame, "SearchBoxTemplate")
     frame.searchBox:SetSize(LIST_WIDTH - 70, 20)
-    frame.searchBox:SetPoint("TOPLEFT", frame, "TOPLEFT", 72, -58)
+    frame.searchBox:SetPoint("TOPLEFT", frame, "TOPLEFT", 72, -SEARCH_TOP)
     frame.searchBox:HookScript("OnTextChanged", function(self)
         searchText = self:GetText() or ""
         frame.listScroll:SetVerticalScroll(0)
@@ -130,10 +135,10 @@ local function buildList()
     inset:SetWidth(LIST_WIDTH)
     addon.PanelArt.CommunitiesList(inset)
     frame.listScroll = CreateFrame("ScrollFrame", "QuestSeriesListScroll", inset, "UIPanelScrollFrameTemplate")
-    frame.listScroll:SetPoint("TOPLEFT", 4, -4)
-    frame.listScroll:SetPoint("BOTTOMRIGHT", -26, 4)
+    frame.listScroll:SetPoint("TOPLEFT", LIST_INSET_LEFT, -LIST_INSET_TOP)
+    frame.listScroll:SetPoint("BOTTOMRIGHT", -LIST_INSET_RIGHT, LIST_INSET_BOTTOM)
     frame.listContent = CreateFrame("Frame", nil, frame.listScroll)
-    frame.listContent:SetSize(LIST_WIDTH - 30, ROW_HEIGHT)
+    frame.listContent:SetSize(LIST_WIDTH - LIST_INSET_LEFT - LIST_INSET_RIGHT, ROW_HEIGHT)
     frame.listScroll:SetScrollChild(frame.listContent)
     rowPool = CreateFramePool("Button", frame.listContent, nil, nil, false, buildRow)
     frame.empty = inset:CreateFontString(nil, "ARTWORK", "GameFontDisable")
@@ -174,7 +179,10 @@ local function build()
     frame:SetScript("OnDragStart", function(self) self:StartMoving() end)
     frame:SetScript("OnDragStop", function(self) self:StopMovingOrSizing(); savePosition() end)
     frame:Hide()
-    frame:SetTitle("Quest Series")
+    -- The name, centered in the game's gold Morpheus (its quest headings' font).
+    frame.heading = frame:CreateFontString(nil, "ARTWORK", "QuestFont_Super_Huge")
+    frame.heading:SetPoint("TOP", frame, "TOP", 0, -HEADING_TOP)
+    frame.heading:SetText("Quest Series")
     frame:SetPortraitToAsset("Interface\\Icons\\INV_Misc_Book_07")
     table.insert(UISpecialFrames, "QuestSeriesFrame")   -- Escape closes it
     buildFilters()
