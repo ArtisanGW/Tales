@@ -24,6 +24,10 @@ do
     local firstStep = addon.QuestRewards[95]
     check(firstStep.xp == 1000 and firstStep.reputation[1][1] == 72 and firstStep.reputation[1][2] == 50,
         "the generated rewards: Sven's Revenge gives 1000 XP and 50 Stormwind reputation")
+    assert(loadfile("Data/QuestGivers.lua"))("QuestSeries", addon)
+    local svenGiver = addon.QuestGivers[95]
+    check(svenGiver[1] == 1431 and math.abs(svenGiver[2] - 0.0778) < 0.001 and math.abs(svenGiver[3] - 0.3407) < 0.001,
+        "the generated givers: Sven Yorgen stands in Duskwood (map 1431) at 7.8, 34.1")
 end
 
 local function series(name, status, faction, classes, level, minLevel, zoneID, steps)

@@ -6,7 +6,7 @@ Wowhead's quest series for WoW Forever: a window to browse them, and their steps
   - Filters: My level, My zone, Hide done, Started. They are kept.
   - Search: a series' name or any of its quests' names.
   - The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next).
-  - Under the steps, a button to the next step: Focus quest when it's in your log (the game's focused quest), else Map pin, the game's map pin on its quest giver, tracked (it replaces your own pin). Off while Wowhead has no place for that giver.
+  - Under the steps, a button to the next step: Focus quest when it's in your log (the game's focused quest), else Map pin, the game's map pin on its quest giver, tracked (it replaces your own pin). Off when the giver has no place (a quest started by an item, or in an instance).
   - Under the steps, what the whole series gives, from Wowhead's quest list: XP, money, the item rewards and choices (the game's item tooltip, with the step; Shift-click links, Ctrl-click tries on), and the reputation gains and losses by faction.
   - On a controller: D-pad, A to pick, B to close (its own focus; Select gives the game back, Select again comes back to the window, also over the map). A on a series moves into the right side, on its map button (no tooltip opens): the D-pad goes down to its item rewards (tooltips) and scrolls; B goes back to the list.
 - The minimap button: click to open or close the window, drag it around the edge. Options > AddOns > Quest Series hides it.
@@ -20,7 +20,7 @@ Only the series your faction and class can do are used. A quest in several serie
 
 ## Data
 
-`Data/SeriesData.lua`, `Data/QuestRewards.lua` and `Data/QuestGivers.lua` (where each quest's giver stands, from Wowhead's quest pages: `_Dev/forever-quest-givers.csv`) are generated from Story Mode's `_Dev/forever-quest-series.csv` (758 Wowhead series of 2 or more steps) and `_Dev/forever-quest-rewards.csv` (each of their quests' XP, money, items, choices and reputation, from Wowhead's quest list):
+`Data/SeriesData.lua`, `Data/QuestRewards.lua` and `Data/QuestGivers.lua` (where each quest's giver stands, from QuestieDB's data, GPLv3: `_Dev/forever-quest-givers.csv`) are generated from Story Mode's `_Dev/forever-quest-series.csv` (758 Wowhead series of 2 or more steps) and `_Dev/forever-quest-rewards.csv` (each of their quests' XP, money, items, choices and reputation, from Wowhead's quest list):
 
     node tools/build-data.mjs ../StoryMode.worktrees/new-quest-lines/_Dev/forever-quest-series.csv ../StoryMode.worktrees/new-quest-lines/_Dev/forever-quest-rewards.csv ../StoryMode.worktrees/new-quest-lines/_Dev/forever-quest-givers.csv
 
