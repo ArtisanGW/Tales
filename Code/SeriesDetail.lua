@@ -103,7 +103,7 @@ function SeriesDetail.Build(parent, width)
     content:SetSize(contentWidth, STEP_HEIGHT)
     scroll:SetScrollChild(content)
 
-    pane.title = addon.PanelArt.Heading(pane, "QuestTitleFont")
+    pane.title = addon.PanelArt.Heading(pane)
     pane.titleWidth = width - 2 * addon.PanelArt.HEADING_INSET
     content.description = content:CreateFontString(nil, "ARTWORK", "GameFontBlackSmall")
     content.description:SetPoint("TOPLEFT", TEXT_LEFT, 0)

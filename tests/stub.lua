@@ -48,7 +48,11 @@ function Widget:LockHighlight() self.highlightLocked = true end
 function Widget:UnlockHighlight() self.highlightLocked = false end
 function Widget:SetVerticalScroll(offset) self.scroll = offset end
 function Widget:RegisterEvent(event) self.events[event] = true end
-function Widget:CreateFontString() return widget("FontString", self) end
+function Widget:CreateFontString(_, _, font)
+    local fontString = widget("FontString", self)
+    fontString.font = font
+    return fontString
+end
 function Widget:CreateTexture() return widget("Texture", self) end
 function Widget:GetChildren() return unpack(self.children) end
 
@@ -202,6 +206,7 @@ RED_FONT_COLOR = { WrapTextInColorCode = function(_, text) return "|cffff2020" .
 ITEM_QUALITY_COLORS = {}
 for quality = 0, 5 do ITEM_QUALITY_COLORS[quality] = { r = quality / 5, g = 1, b = 1 } end
 HIGHLIGHT_FONT_COLOR = { r = 1, g = 1, b = 1 }
+NORMAL_FONT_COLOR = { GetRGB = function() return 1, 0.82, 0 end }
 QuestDifficultyColors = { trivial = { r = 0.5, g = 0.5, b = 0.5 }, standard = { r = 1, g = 0.82, b = 0 } }
 -- Grey 6 or more levels below the player, as a stand-in for the game's rule.
 GetQuestDifficultyColor = function(level)

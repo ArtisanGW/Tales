@@ -348,6 +348,7 @@ end)
 check(detailTitle.parent == detailPanel, "the right side's title stays put while its steps scroll")
 check(QuestSeriesFrame.heading.underline.atlas == "Options_HorizontalDivider"
     and detailTitle.underline.atlas == "Options_HorizontalDivider", "both headings have a line under them")
+check(QuestSeriesFrame.heading.font == detailTitle.font, "both headings are the same size")
 check(detailTitle.color == nil, "the right side's title keeps the parchment font's dark color")
 
 print(failures == 0 and "all passed" or (failures .. " failed"))

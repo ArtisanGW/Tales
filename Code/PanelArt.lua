@@ -19,14 +19,11 @@ local GOLD_BORDER = "Interface\\Common\\bluemenu-goldborder-horiz"
 local CORNER_SIZE = 64
 local BAR_SIZE = 43
 local FILIGREE_WIDTH, FILIGREE_HEIGHT = 155, 55
--- From the panel's top: the headings' baseline, and where what's under them starts.
-local HEADING_BASELINE = 32
+-- From the panel's top: where the headings end, and where what's under them starts.
+local HEADING_BOTTOM = 36
 PanelArt.BELOW_HEADING = 46
 -- The heading's line keeps this far from the panel's sides.
 PanelArt.HEADING_INSET = 20
--- A font string's bottom lies below its baseline by about a fifth of its
--- font's size (Morpheus, measured in game): a bigger heading sits lower.
-local DESCENDER = 1 / 5
 
 -- A texture showing part of a file (left, right, top, bottom), tiled along
 -- "horizontal" or "vertical" when tile says so.
@@ -85,18 +82,18 @@ function PanelArt.CommunitiesList(panel)
     bottomBar:SetPoint("BOTTOMRIGHT", bottomRight, "BOTTOMLEFT")
 end
 
--- A heading in fontObject, centered, over the settings panel's divider
--- (Options_HorizontalDivider) in the heading's color. The line is
--- heading.underline.
-function PanelArt.Heading(panel, fontObject)
-    local heading = panel:CreateFontString(nil, "OVERLAY", fontObject)
-    local _, fontSize = heading:GetFont()
-    local descender = math.floor((fontSize or 0) * DESCENDER + 0.5)
-    heading:SetPoint("BOTTOM", panel, "TOP", 0, -HEADING_BASELINE - descender)
+-- A heading, centered, in the game's quest title font (Morpheus) in color
+-- (a ColorMixin; nil keeps the font's dark ink), over the settings panel's
+-- divider (Options_HorizontalDivider) in the same color. Both panels use it,
+-- so their headings match in size and height. The line is heading.underline.
+function PanelArt.Heading(panel, color)
+    local heading = panel:CreateFontString(nil, "OVERLAY", "QuestTitleFont")
+    if color then heading:SetTextColor(color:GetRGB()) end
+    heading:SetPoint("BOTTOM", panel, "TOP", 0, -HEADING_BOTTOM)
     heading.underline = panel:CreateTexture(nil, "OVERLAY")
     heading.underline:SetAtlas("Options_HorizontalDivider", true)
-    heading.underline:SetPoint("TOPLEFT", panel, "TOPLEFT", PanelArt.HEADING_INSET, -HEADING_BASELINE - 6)
-    heading.underline:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -PanelArt.HEADING_INSET, -HEADING_BASELINE - 6)
+    heading.underline:SetPoint("TOPLEFT", panel, "TOPLEFT", PanelArt.HEADING_INSET, -HEADING_BOTTOM - 2)
+    heading.underline:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -PanelArt.HEADING_INSET, -HEADING_BOTTOM - 2)
     heading.underline:SetVertexColor(heading:GetTextColor())
     return heading
 end
