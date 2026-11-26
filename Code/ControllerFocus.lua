@@ -8,8 +8,10 @@
 -- opened from the radial menu (AuctionVendorSniper 2026-11-22, StoryMode
 -- 2026-11-25). So the window has its own focus instead:
 --   • it's focused when it opens with the controller UI on, and by Select (the
---     game's "Focus UI" key) when Select leaves the game's own windows
---     unfocused; a click outside it, Select or Start unfocus it;
+--     game's "Focus UI" key) whenever it's shown and not focused, even when
+--     the same press focuses one of the game's windows (the map under it):
+--     Select always comes back to it; a click outside it, Select or Start
+--     unfocus it;
 --   • focused, it takes the controller's buttons (EnableGamePadButton on the
 --     window only; an OnGamePadButtonDown frame takes every button while
 --     enabled, so it's off whenever the window isn't focused):
@@ -316,17 +318,18 @@ function ControllerFocus.New(window, options)
     events:RegisterEvent("PLAYER_LOGIN")
     events:RegisterEvent("ADDON_LOADED")
     local hooked = false
-    -- Select: the game focuses its own window first; when it leaves them all
-    -- unfocused, this window takes the focus.
+    -- Select: the window takes the focus whenever it's shown and not focused,
+    -- also when the same press focused one of the game's windows (the map the
+    -- window opened over): Select from the game always comes back here.
     local function HookSelect()
         local gamepadMode = _G.GamepadMode
         if hooked or type(gamepadMode) ~= "table" or type(rawget(gamepadMode, "ToggleUIFocus")) ~= "function" then return end
         hooksecurefunc(gamepadMode, "ToggleUIFocus", function()
             local manager = gamepadMode.FrameControlsManager
-            local gameFocused = type(manager) ~= "table" or manager.isUIFocused == true
-            if gameFocused or focus.focused or not window:IsShown() then return end
+            if type(manager) ~= "table" or focus.focused or not window:IsShown() then return end
             focus.SetFocused(true)
-            if UIErrorsFrame then UIErrorsFrame:Clear() end   -- the game's "no window to focus"
+            -- The game's "no window to focus", when it had none.
+            if manager.isUIFocused ~= true and UIErrorsFrame then UIErrorsFrame:Clear() end
         end)
         hooked = true
     end

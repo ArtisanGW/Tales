@@ -4,7 +4,8 @@
 -- UICheckButtonTemplate, SearchBoxTemplate, UIPanelScrollFrameTemplate) and
 -- shown with a plain Show(), never ShowUIPanel, so it stays out of the game's
 -- controller system: ControllerFocus.lua gives it its own controller focus.
--- It can be dragged by its title; where it was left is kept.
+-- It can be dragged by its title; where it was left is kept. Opened while the
+-- map is open, it closes with the map.
 local _, addon = ...
 local Window = {}
 addon.Window = Window
@@ -15,6 +16,7 @@ local LIST_TOP = 88
 local ROW_HEIGHT = 20
 
 local frame, rowPool, pickedSeries
+local openedOverMap = false
 local searchText = ""
 
 local function saved()
@@ -173,6 +175,11 @@ local function build()
     buildList()
     buildDetail()
     addon.ControllerFocus.New(frame, { firstControl = firstListRow })
+    if WorldMapFrame and not WorldMapFrame:IsForbidden() then
+        WorldMapFrame:HookScript("OnHide", function()
+            if openedOverMap then frame:Hide() end
+        end)
+    end
 end
 
 function Window.Refresh()
@@ -194,6 +201,7 @@ function Window.Toggle()
     end
     if not frame then build() end
     placeWindow()
+    openedOverMap = WorldMapFrame ~= nil and WorldMapFrame:IsShown()
     frame:Show()
     Window.Refresh()
 end
