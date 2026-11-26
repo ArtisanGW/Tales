@@ -20,6 +20,10 @@ do
     local sven = addon.SeriesList[1]
     check(sven.name == "Sven's Revenge" and #sven.steps == 15 and sven.steps[1][1] == 95, "Sven's Revenge: 15 steps from quest 95")
     check(sven.names[95] == "Sven's Revenge" and sven.zoneID == 10 and sven.minLevel == 20, "a series has its quest names, zone and minimum level")
+    assert(loadfile("Data/QuestRewards.lua"))("QuestSeries", addon)
+    local firstStep = addon.QuestRewards[95]
+    check(firstStep.xp == 1000 and firstStep.reputation[1][1] == 72 and firstStep.reputation[1][2] == 50,
+        "the generated rewards: Sven's Revenge gives 1000 XP and 50 Stormwind reputation")
 end
 
 local function series(name, status, faction, classes, level, minLevel, zoneID, steps)
