@@ -23,13 +23,17 @@
 --     game's own (KeyLegend.lua);
 --   • on focus no control is picked yet, so opening the window shows no gold
 --     frame or tooltip: the first D-pad or A press picks the top-left control
---     (or the one nearest to where the focus last was) and only shows it.
+--     (or options.firstControl, or the one nearest to where the focus last
+--     was) and only shows it.
 -- Nothing of the game's is replaced: a post-hook (hooksecurefunc) on its
 -- ToggleUIFocus reads its state.
 --
 -- Use: addonTable.ControllerFocus.New(window, options), once, after the window
 -- exists. options (all optional):
 --   onBack()            B; default: window:Hide()
+--   firstControl()      the control the first D-pad or A press picks after the
+--                       window opens (e.g. a list's first row); default: the
+--                       top-left control
 --   labels              the key bar's words: { move =, press =, back =, select = }
 --                       (English by default)
 -- Needs KeyLegend.lua (the key bar) loaded before it.
@@ -228,8 +232,13 @@ function ControllerFocus.New(window, options)
         if onEnter then pcall(onEnter, control) end
     end
 
-    -- The top-left control, or the one nearest to where the focus last was.
+    -- The one nearest to where the focus last was; else options.firstControl()
+    -- when it gives a control; else the top-left control.
     local function FirstControl()
+        if not lastX and options.firstControl then
+            local control = options.firstControl()
+            if control and IsControl(control) then return control end
+        end
         local controls = CollectControls(window, {})
         local best, bestScore
         for _, control in ipairs(controls) do

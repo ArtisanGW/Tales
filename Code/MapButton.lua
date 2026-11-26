@@ -1,26 +1,23 @@
--- A square button docked outside the map window's bottom-right corner, under
--- the quest log (beside the map when the log is closed): a click opens or
--- closes the browse window, as /qser does. In the action buttons' look.
--- It belongs to UIParent, not the map: the map draws into a frame buffer that
--- can cut off what sticks out of it, and the button stays out of the game's
--- controller navigation, which taints when addon frames join it. So the D-pad
--- doesn't reach it; the mouse, the touch screen and the minimap button do.
--- A post-hook on the map's OnShow/OnHide (HookScript) shows and hides it.
+-- A square button docked outside the map window's top-right corner, beside
+-- the quest log's Quests count: a click opens or closes the browse window, as
+-- /qser does. In the action buttons' look.
+-- It is a child of the map, so it shows and hides with it, and the game's
+-- controller navigation finds it among the map's buttons (D-pad right from
+-- the top of the quest log; A clicks it). The game reads and clicks it
+-- through its own taint barriers (securecallfunction), and nothing of the
+-- game's is changed.
 local _, addon = ...
 local MapButton = {
     SIZE = 36,
 }
 addon.MapButton = MapButton
 
-local button
-
-local function build()
-    button = CreateFrame("Button", "QuestSeriesMapButton", UIParent)
+function MapButton.Build()
+    if not WorldMapFrame or WorldMapFrame:IsForbidden() then return end
+    local button = CreateFrame("Button", "QuestSeriesMapButton", WorldMapFrame)
     button:SetSize(MapButton.SIZE, MapButton.SIZE)
-    button:SetFrameStrata("HIGH")
     button:SetClampedToScreen(true)
-    button:SetPoint("BOTTOMLEFT", WorldMapFrame, "BOTTOMRIGHT", 4, 0)
-    button:Hide()
+    button:SetPoint("TOPLEFT", WorldMapFrame, "TOPRIGHT", 4, 0)
     local icon = button:CreateTexture(nil, "BACKGROUND")
     icon:SetTexture("Interface\\Icons\\INV_Misc_Book_07")
     icon:SetAllPoints()
@@ -40,12 +37,4 @@ local function build()
         GameTooltip:Show()
     end)
     button:SetScript("OnLeave", function() GameTooltip:Hide() end)
-end
-
-function MapButton.Hook()
-    if not WorldMapFrame or WorldMapFrame:IsForbidden() then return end
-    build()
-    WorldMapFrame:HookScript("OnShow", function() button:Show() end)
-    WorldMapFrame:HookScript("OnHide", function() button:Hide() end)
-    button:SetShown(WorldMapFrame:IsShown())
 end

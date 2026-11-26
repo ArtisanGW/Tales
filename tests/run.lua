@@ -194,19 +194,15 @@ QuestSeriesDB.showMinimapButton = false
 addon.MinimapButton.Refresh()
 check(not minimapButton:IsShown(), "the option hides it")
 
--- The map button: docked outside the map's bottom-right corner, shown with the map.
+-- The map button: a child of the map, docked outside its top-right corner.
 local mapButton = _G.QuestSeriesMapButton
-check(mapButton.parent == UIParent and mapButton.point[2] == WorldMapFrame and mapButton.point[3] == "BOTTOMRIGHT",
-    "the map button sits outside the map's bottom-right corner, not on the map itself")
-check(not mapButton:IsShown(), "the map button is hidden while the map is closed")
+check(mapButton.parent == WorldMapFrame and mapButton.point[2] == WorldMapFrame and mapButton.point[1] == "TOPLEFT"
+    and mapButton.point[3] == "TOPRIGHT", "the map button is the map's child, outside its top-right corner")
 WorldMapFrame:Show()
-check(mapButton:IsShown(), "it shows with the map")
 mapButton.scripts.OnClick(mapButton)
 check(QuestSeriesFrame:IsShown(), "the map button opens the window")
 mapButton.scripts.OnClick(mapButton)
 check(not QuestSeriesFrame:IsShown(), "the map button closes it again")
-WorldMapFrame:Hide()
-check(not mapButton:IsShown(), "it hides with the map")
 
 print(failures == 0 and "all passed" or (failures .. " failed"))
 os.exit(failures == 0 and 0 or 1)

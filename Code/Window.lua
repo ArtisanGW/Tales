@@ -143,6 +143,16 @@ local function buildDetail()
     addon.SeriesDetail.Build(inset)
 end
 
+-- The D-pad's first stop: the picked series' row, else the list's top row.
+local function firstListRow()
+    local topRow
+    for row in rowPool:EnumerateActive() do
+        if row.series == pickedSeries then return row end
+        if not topRow or row.index < topRow.index then topRow = row end
+    end
+    return topRow
+end
+
 local function build()
     frame = CreateFrame("Frame", "QuestSeriesFrame", UIParent, "PortraitFrameTemplate")
     frame:SetSize(WIDTH, HEIGHT)
@@ -162,7 +172,7 @@ local function build()
     buildSearch()
     buildList()
     buildDetail()
-    addon.ControllerFocus.New(frame)
+    addon.ControllerFocus.New(frame, { firstControl = firstListRow })
 end
 
 function Window.Refresh()

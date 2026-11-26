@@ -8,7 +8,7 @@ Wowhead's quest series for WoW Forever: a window to browse them, and their steps
   - The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next).
   - On a controller: D-pad, A to pick, B to close (its own focus; Select gives the game back).
 - The minimap button: click to open or close the window, drag it around the edge. Options > AddOns > Quest Series hides it.
-- The map button: a square book button outside the map window's bottom-right corner, under the quest log. Click to open or close the window. The D-pad doesn't reach it (it stays out of the game's controller navigation, which addon buttons taint); use the mouse, the touch screen or the minimap button.
+- The map button: a square book button outside the map window's top-right corner, beside the Quests count. Click to open or close the window. On a controller, D-pad right from the top of the quest log reaches it.
 - A grey `2/15` after the title of each quest that is a step of a series.
 - The title's tooltip names the series, its status (Routine, Immersive, Epic, Legendary, in the item quality colors), the step and how many steps are done.
 

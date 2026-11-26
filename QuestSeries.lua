@@ -22,7 +22,7 @@ events:SetScript("OnEvent", function(_, event, name)
         addon.Series.Build(playerFaction, playerClass)
         addon.QuestLogTags.Hook()
         addon.MinimapButton.Refresh()
-        addon.MapButton.Hook()
+        addon.MapButton.Build()
     end
 end)
 
