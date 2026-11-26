@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: Quest Series
+## Notes: Proof of concept: Wowhead's quest series in the quest log. A "2/15" tag after each step, the series in its tooltip. Commands: /qser.
+## Author: Artisan
+## Version: 0.1.0
+## Category: Quests
+## X-License: GPL-3.0
+
+Data/SeriesData.lua
+Code/Series.lua
+Code/QuestLogTags.lua
+QuestSeries.lua
