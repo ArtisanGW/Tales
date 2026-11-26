@@ -54,7 +54,8 @@ local QUEST_REWARDS = {
     [6] = { choices = { { 2047, 1 }, { 2048, 1 } }, reputation = { { 47, 75 } } },
 }
 harness.factionNames = { [72] = "Stormwind", [47] = "Ironforge", [87] = "Bloodsail Buccaneers" }
-local addon = harness.login(SERIES, "Alliance", "WARRIOR", QUEST_REWARDS)
+local QUEST_GIVERS = { [50] = { 1429, 0.3, 0.5 } }
+local addon = harness.login(SERIES, "Alliance", "WARRIOR", QUEST_REWARDS, QUEST_GIVERS)
 
 -- Lookups: other faction's and class's series are left out; a shared quest goes to the longest series.
 check(addon.Series.Find(8) == nil, "a Horde series is left out for an Alliance character")
@@ -205,6 +206,27 @@ check(harness.linked[1] == "item:961", "a click goes to the game's modified item
 row("Zone"):Click()
 check(shownText("Rewards:") == nil and shownText("Reputation:") == nil and itemButton(961) == nil,
     "a series Wowhead's list has nothing for shows no rewards")
+row("Long"):Click()
+
+-- The map button under the steps: the game's own guidance to the next step.
+local function mapButton()
+    return find(function(widget) return widget.kind == "Button" and (widget.text == "Map pin" or widget.text == "Focus quest") end)
+end
+check(mapButton():IsVisible() and mapButton().text == "Focus quest", "the next step in the log: Focus quest")
+mapButton():Click()
+check(harness.focusedQuestID == 4, "it focuses that quest")
+row("Zone"):Click()
+check(mapButton().text == "Map pin" and mapButton():IsEnabled(), "not started: a map pin on the first quest's giver")
+mapButton():Click()
+check(harness.pin.uiMapID == 1429 and harness.pin.x == 0.3 and harness.pin.y == 0.5 and harness.pinTracked,
+    "the game's map pin where Wowhead puts the giver, tracked")
+harness.instanceMapID = 1429
+addon.Window.Refresh()
+check(not mapButton():IsEnabled(), "a map the game can't pin: the button is off")
+harness.instanceMapID = nil
+addon.SeriesDetail.Show(SERIES[7])
+check(not mapButton():IsVisible(), "a finished series has no map button")
+harness.focusedQuestID, harness.pin, harness.pinTracked = nil, nil, nil
 row("Long"):Click()
 
 -- On a controller: A on a series moves the focus into the right side, B

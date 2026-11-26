@@ -28,6 +28,8 @@ function Widget:IsVisible() return self.shown and (not self.parent or self.paren
 function Widget:SetText(text) self.text = text end
 function Widget:GetText() return self.text end
 function Widget:GetStringWidth() return #(self.text or "") * 6 end
+function Widget:SetEnabled(enabled) self.disabled = not enabled end
+function Widget:IsEnabled() return not self.disabled end
 function Widget:GetStringHeight() local _, breaks = (self.text or ""):gsub("\n", ""); return (breaks + 1) * 12 end
 function Widget:SetTexture(file) self.file = file end
 function Widget:GetFrameLevel() return 1 end
@@ -100,7 +102,14 @@ SmartNavigation_AddJumpNavigationOverride = function(button, direction, override
     button["smartNavigationOverride-" .. direction.dirKey] = overrideButton
 end
 SmartNavigation = { SetTargetButtonForFrame = function(_, frame, button) harness.navigationTarget = { frame, button } end }
-C_SuperTrack = { GetSuperTrackedQuestID = function() return harness.focusedQuestID or 0 end }
+C_SuperTrack = {
+    GetSuperTrackedQuestID = function() return harness.focusedQuestID or 0 end,
+    SetSuperTrackedQuestID = function(questID) harness.focusedQuestID = questID end,
+    SetSuperTrackedUserWaypoint = function(tracked) harness.pinTracked = tracked end,
+}
+UiMapPoint = { CreateFromCoordinates = function(mapID, x, y) return { uiMapID = mapID, x = x, y = y } end }
+PlaySound = function() end
+SOUNDKIT = {}
 harness.inCombat = false
 InCombatLockdown = function() return harness.inCombat end
 function Widget:IsForbidden() return false end
@@ -205,7 +214,11 @@ C_QuestLog = {
     GetNumQuestLogEntries = function() return #harness.log end,
     GetInfo = function(index) return harness.log[index] and { questID = harness.log[index], isHeader = false } end,
 }
-C_Map = { GetAreaInfo = function(areaID) return harness.areaNames[areaID] end }
+C_Map = {
+    GetAreaInfo = function(areaID) return harness.areaNames[areaID] end,
+    CanSetUserWaypointOnMap = function(mapID) return mapID ~= harness.instanceMapID end,
+    SetUserWaypoint = function(point) harness.pin = point end,
+}
 -- A post-hook on a global function (kept in harness.hooks) or on a table's method.
 hooksecurefunc = function(target, name, hook)
     if type(target) == "string" then target, name, hook = harness.hooks, target, name end
@@ -221,7 +234,7 @@ DEFAULT_CHAT_FRAME = { AddMessage = function(_, message) harness.chat[#harness.c
 
 -- Loads the addon's files in .toc order with the given series (and quest
 -- rewards), then logs in.
-function harness.login(seriesList, faction, class, questRewards)
+function harness.login(seriesList, faction, class, questRewards, questGivers)
     harness.faction, harness.class = faction, class
     local addon = {}
     for line in io.lines("QuestSeries.toc") do
@@ -230,6 +243,7 @@ function harness.login(seriesList, faction, class, questRewards)
     end
     addon.SeriesList = seriesList
     addon.QuestRewards = questRewards or {}
+    addon.QuestGivers = questGivers or {}
     harness.fire("ADDON_LOADED", "QuestSeries")
     harness.fire("PLAYER_LOGIN")
     return addon
