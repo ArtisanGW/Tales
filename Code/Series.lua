@@ -145,6 +145,36 @@ function Series.Rewards(series)
     return rewards
 end
 
+-- Where the series goes on: its next step's quest when it's in the log, else
+-- where that step's quest giver stands, from Wowhead's quest pages
+-- (addon.QuestGivers: questID -> { uiMapID, x, y }, x and y from 0 to 1).
+-- nil when it's done, or Wowhead has no place the game can pin.
+function Series.NextPlace(series, info, inLog)
+    local step = info.nextStep and series.steps[info.nextStep]
+    if not step then return nil end
+    for _, questID in ipairs(step) do
+        if inLog[questID] then return { questID = questID } end
+    end
+    for _, questID in ipairs(step) do
+        local giver = addon.QuestGivers[questID]
+        if giver and C_Map.CanSetUserWaypointOnMap(giver[1]) then
+            return { uiMapID = giver[1], x = giver[2], y = giver[3] }
+        end
+    end
+end
+
+-- The game's own guidance to the place: its quest focused, or its map pin
+-- set and tracked (the arrow on screen), as a Ctrl-click on the map does.
+function Series.ShowPlace(place)
+    if place.questID then
+        C_SuperTrack.SetSuperTrackedQuestID(place.questID)
+    else
+        C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(place.uiMapID, place.x, place.y))
+        C_SuperTrack.SetSuperTrackedUserWaypoint(true)
+    end
+    PlaySound(SOUNDKIT.UI_MAP_WAYPOINT_CONTROL_CLICK)
+end
+
 -- The game's name for the faction, in the player's language.
 function Series.FactionName(factionID)
     local faction = C_Reputation.GetFactionDataByID(factionID)

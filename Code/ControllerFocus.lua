@@ -29,10 +29,12 @@
 --     (or options.firstControl, or the one nearest to where the focus last
 --     was) and only shows it;
 --   • areas (options.areas): parts of the window, such as a details pane, the
---     D-pad stays out of until focus.EnterArea(area) (a list row's OnClick):
---     then the D-pad and its scrolling stay inside it until B, which goes back
---     to where the focus was. In an area with no control in reach, the area
---     gets the gold frame and the D-pad scrolls it;
+--     D-pad stays out of until focus.EnterArea(area, startControl) (a list
+--     row's OnClick): the focus goes to startControl, else to no control (the
+--     area gets the gold frame, and no tooltip opens until the D-pad picks a
+--     control). The D-pad and its scrolling then stay inside the area until B,
+--     which goes back to where the focus was. With no control in reach, the
+--     D-pad scrolls the area;
 --   • a scroll frame's own scroll bar is no stop (the D-pad scrolls), and a
 --     control more than a scroll step outside its scroll frame is out of
 --     reach: the D-pad goes to a list's next row, but scrolls a long page
@@ -49,7 +51,7 @@
 --   areas               { frame, ... }: the window's areas (see above)
 --   labels              the key bar's words: { move =, press =, back =, leave =,
 --                       select = } (English by default; leave: B in an area)
--- Returns focus: focus.focused, focus.SetFocused(on), focus.EnterArea(area).
+-- Returns focus: focus.focused, focus.SetFocused(on), focus.EnterArea(area, startControl).
 -- Needs KeyLegend.lua (the key bar) loaded before it.
 local _, addonTable = ...
 
@@ -354,14 +356,15 @@ function ControllerFocus.New(window, options)
     end
 
     -- The D-pad and its scrolling stay in areaFrame (one of options.areas)
-    -- until B. Only while focused: a mouse click leaves the focus alone.
-    function focus.EnterArea(areaFrame)
+    -- until B; the focus goes to startControl, else to the area itself. Only
+    -- while focused: a mouse click leaves the focus alone.
+    function focus.EnterArea(areaFrame, startControl)
         if not focus.focused or not areas[areaFrame] or area == areaFrame then return end
         beforeAreaX, beforeAreaY = lastX, lastY
         area = areaFrame
         lastX, lastY = nil, nil
         ShowPrompts()
-        Enter(nil)
+        Enter(startControl and IsControl(startControl) and startControl or nil)
     end
 
     local function LeaveArea()
@@ -409,10 +412,14 @@ function ControllerFocus.New(window, options)
         end
         Press(current)
         -- What it opened may have moved or hidden it, or entered an area: show
-        -- the focus where it is now.
+        -- the focus where it is now (in an area with none: the area).
         C_Timer.After(0, function()
             if not focus.focused then return end
-            if current and IsControl(current) then Enter(current) else Enter(FirstControl()) end
+            if current and IsControl(current) then
+                Enter(current)
+            else
+                Enter(not area and FirstControl() or nil)
+            end
         end)
     end
 

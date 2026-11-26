@@ -1,6 +1,8 @@
 -- The window's right side: the picked series, each of its steps with the
--- game's quest icons for where the player is, then the series' rewards and
--- reputation gains (Series.Rewards). It scrolls when a long series doesn't fit.
+-- game's quest icons for where the player is, a button to the next step (the
+-- game's map pin on its quest giver, or its quest focused when it's in the
+-- log), then the series' rewards and reputation gains (Series.Rewards). It
+-- scrolls when a long series doesn't fit.
 -- Its text is in the game's dark fonts for parchment: it lies on a
 -- spellbook page (PanelArt.lua).
 --
@@ -15,6 +17,8 @@ local ITEM_SIZE = 30
 local ITEM_GAP = 4
 local SECTION_GAP = 10
 local LINE_GAP = 4
+local MAP_BUTTON_WIDTH = 110
+local MAP_BUTTON_HEIGHT = 22
 
 local STATE_ICON = {
     done = "Interface\\RaidFrame\\ReadyCheck-Ready",
@@ -105,6 +109,10 @@ function SeriesDetail.Build(parent, width)
     content.description:SetSpacing(2)
     content.steps = {}
     for index = 1, MOST_STEPS do content.steps[index] = buildStepRow(index) end
+    -- No tooltip: the controller's focus lands on it first (Window.lua).
+    content.mapButton = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
+    content.mapButton:SetSize(MAP_BUTTON_WIDTH, MAP_BUTTON_HEIGHT)
+    content.mapButton:SetScript("OnClick", function(self) addon.Series.ShowPlace(self.place) end)
     content.rewardsTitle = sectionTitle("Rewards:")
     content.rewardsLines = sectionLines()
     content.reputationTitle = sectionTitle("Reputation:")
@@ -169,8 +177,30 @@ local function showItems(items, anchor)
     return LINE_GAP + math.ceil(#items / perRow) * (ITEM_SIZE + ITEM_GAP)
 end
 
--- Rewards and reputation under the last step; returns their height.
-local function showRewards(series, lastStep)
+-- The button to the next step, under the last step: "Focus quest" when it's
+-- in the log, else "Map pin" (disabled while Wowhead has no place for its
+-- giver); none once the series is done. Returns what goes under it, and its height.
+local function showMapButton(series, info, inLog, lastStep)
+    local button = content.mapButton
+    if info.finished then
+        button:Hide()
+        return lastStep, 0
+    end
+    button.place = addon.Series.NextPlace(series, info, inLog)
+    button:SetText(button.place and button.place.questID and "Focus quest" or "Map pin")
+    button:SetEnabled(button.place ~= nil)
+    button:SetPoint("TOPLEFT", lastStep, "BOTTOMLEFT", 0, -SECTION_GAP)
+    button:Show()
+    return button, SECTION_GAP + MAP_BUTTON_HEIGHT
+end
+
+-- The map button, where the controller's focus lands on the right side.
+function SeriesDetail.MapButton()
+    return content.mapButton
+end
+
+-- Rewards and reputation under the anchor; returns their height.
+local function showRewards(series, anchorAbove)
     local rewards = addon.Series.Rewards(series)
     local rewardLines, reputationLines = rewardText(rewards), reputationText(rewards)
     local hasRewards = rewardLines ~= "" or #rewards.items > 0
@@ -180,7 +210,7 @@ local function showRewards(series, lastStep)
     content.reputationLines:SetShown(reputationLines ~= "")
     itemPool:ReleaseAll()
 
-    local height, anchor = 0, lastStep
+    local height, anchor = 0, anchorAbove
     if hasRewards then
         content.rewardsTitle:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -SECTION_GAP)
         content.rewardsLines:SetPoint("TOPLEFT", content.rewardsTitle, "BOTTOMLEFT", 0, -LINE_GAP)
@@ -221,6 +251,7 @@ function SeriesDetail.Show(series)
 
     local height = 6 + content.title:GetStringHeight() + 6 + content.description:GetStringHeight()
         + SECTION_GAP + #series.steps * STEP_HEIGHT
-    height = height + showRewards(series, content.steps[#series.steps])
+    local anchor, buttonHeight = showMapButton(series, info, inLog, content.steps[#series.steps])
+    height = height + buttonHeight + showRewards(series, anchor)
     content:SetHeight(height + 6)
 end

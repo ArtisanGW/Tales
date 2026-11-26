@@ -5,8 +5,9 @@
 -- panels dressed in the game's menu art (PanelArt.lua), and
 -- shown with a plain Show(), never ShowUIPanel, so it stays out of the game's
 -- controller system: ControllerFocus.lua gives it its own controller focus.
--- On a controller, A on a series moves the focus into the right side (its
--- item rewards, and scrolling); B brings it back to the list.
+-- On a controller, A on a series moves the focus into the right side, on its
+-- map button (no tooltip opens); the D-pad goes down to the item rewards and
+-- scrolls; B brings it back to the list.
 -- It can be dragged by its title; where it was left is kept. Opened while the
 -- map is open, it closes with the map.
 local _, addon = ...
@@ -67,7 +68,7 @@ local function buildRow(row)
     row:SetScript("OnClick", function(self)
         pickedSeries = self.series
         Window.Refresh()
-        controllerFocus.EnterArea(frame.detail)
+        controllerFocus.EnterArea(frame.detail, addon.SeriesDetail.MapButton())
     end)
 end
 
