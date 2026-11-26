@@ -26,6 +26,7 @@ function Widget:SetShown(shown) if shown then self:Show() else self:Hide() end e
 function Widget:IsShown() return self.shown end
 function Widget:IsVisible() return self.shown and (not self.parent or self.parent:IsVisible()) end
 function Widget:SetText(text) self.text = text end
+function Widget:SetTitle(title) self.title = title end
 function Widget:GetText() return self.text end
 function Widget:GetStringWidth() return #(self.text or "") * 6 end
 function Widget:SetEnabled(enabled) self.disabled = not enabled end

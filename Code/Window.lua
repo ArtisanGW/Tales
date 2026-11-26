@@ -184,6 +184,7 @@ local function build()
     frame:SetScript("OnDragStart", function(self) self:StartMoving() end)
     frame:SetScript("OnDragStop", function(self) self:StopMovingOrSizing(); savePosition() end)
     frame:Hide()
+    frame:SetTitle("Quest Series")
     frame:SetPortraitToAsset("Interface\\Icons\\INV_Misc_Book_07")
     table.insert(UISpecialFrames, "QuestSeriesFrame")   -- Escape closes it
     buildFilters()

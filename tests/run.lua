@@ -340,6 +340,7 @@ check(not listPanel.Bg.shown and panelHasTexture(listPanel, function(texture) re
     "the list lies on the communities list's art")
 check(not detailPanel.Bg.shown and panelHasTexture(detailPanel, function(texture) return texture.atlas == "spellbook-background-evergreen-right" end),
     "the steps lie on a spellbook page")
+check(QuestSeriesFrame.title == "Quest Series", "the title bar names the window")
 check(QuestSeriesFrame.heading:GetText() == "Quest Series" and QuestSeriesFrame.heading.parent == listPanel,
     "the window's name heads the list")
 if not QuestSeriesFrame:IsShown() then SlashCmdList.QUESTSERIES("") end
