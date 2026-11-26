@@ -137,7 +137,7 @@ local function buildList()
     inset:SetWidth(LIST_WIDTH)
     addon.PanelArt.CommunitiesList(inset)
     -- The window's name, in the game's gold Morpheus (its quest headings' font).
-    frame.heading = addon.PanelArt.Heading(inset, "QuestFont_Super_Huge", "CENTER")
+    frame.heading = addon.PanelArt.Heading(inset, "QuestFont_Super_Huge")
     frame.heading:SetText("Quest Series")
     frame.listScroll = CreateFrame("ScrollFrame", "QuestSeriesListScroll", inset, "UIPanelScrollFrameTemplate")
     frame.listScroll:SetPoint("TOPLEFT", LIST_INSET_LEFT, -addon.PanelArt.BELOW_HEADING)

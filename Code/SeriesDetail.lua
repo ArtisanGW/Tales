@@ -21,9 +21,9 @@ local MAP_BUTTON_WIDTH = 110
 local MAP_BUTTON_HEIGHT = 22
 -- The page's edge darkens about 10 pixels in at the left: the text starts
 -- past it, where the parchment is light. The series' name is the panel's
--- heading (PanelArt.Heading), on one line; the rest scrolls below it.
+-- centered heading (PanelArt.Heading), on one line; the rest scrolls below it.
 local PAGE_INSET_LEFT = 14
-local TEXT_LEFT = 6   -- inside the scrolled part, lined up with the heading
+local TEXT_LEFT = 6   -- inside the scrolled part
 
 local STATE_ICON = {
     done = "Interface\\RaidFrame\\ReadyCheck-Ready",
@@ -103,7 +103,7 @@ function SeriesDetail.Build(parent, width)
     content:SetSize(contentWidth, STEP_HEIGHT)
     scroll:SetScrollChild(content)
 
-    pane.title = addon.PanelArt.Heading(pane, "QuestTitleFont", "LEFT")
+    pane.title = addon.PanelArt.Heading(pane, "QuestTitleFont")
     pane.titleWidth = width - 2 * addon.PanelArt.HEADING_INSET
     content.description = content:CreateFontString(nil, "ARTWORK", "GameFontBlackSmall")
     content.description:SetPoint("TOPLEFT", TEXT_LEFT, 0)
