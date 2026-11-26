@@ -13,14 +13,16 @@ local _, addon = ...
 local Window = {}
 addon.Window = Window
 
-local WIDTH, HEIGHT = 700, 548
+local WIDTH, HEIGHT = 700, 520
 local LIST_WIDTH = 340
--- The header, top to bottom: the window's name, the filters, the search box.
-local HEADING_TOP, FILTERS_TOP, SEARCH_TOP = 27, 58, 86
-local LIST_TOP = 116
--- The list sits inside its panel's gold bars (PanelArt.CommunitiesList); the
--- scroll bar takes the right side.
-local LIST_INSET_LEFT, LIST_INSET_TOP, LIST_INSET_RIGHT, LIST_INSET_BOTTOM = 14, 10, 36, 10
+-- The header, top to bottom: the filters, the search box.
+local FILTERS_TOP, SEARCH_TOP = 30, 58
+local LIST_TOP = 88
+-- The list panel's top band holds the window's name; the rows sit below it,
+-- inside the panel's gold bars (PanelArt.CommunitiesList), and the scroll bar
+-- takes the right side.
+local HEADING_TOP = 10
+local LIST_INSET_LEFT, LIST_INSET_TOP, LIST_INSET_RIGHT, LIST_INSET_BOTTOM = 14, 40, 36, 10
 local ROW_HEIGHT = 20
 
 local frame, rowPool, pickedSeries, controllerFocus
@@ -134,6 +136,10 @@ local function buildList()
     inset:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 8, 30)
     inset:SetWidth(LIST_WIDTH)
     addon.PanelArt.CommunitiesList(inset)
+    -- The window's name, in the game's gold Morpheus (its quest headings' font).
+    frame.heading = inset:CreateFontString(nil, "OVERLAY", "QuestFont_Super_Huge")
+    frame.heading:SetPoint("TOP", inset, "TOP", 0, -HEADING_TOP)
+    frame.heading:SetText("Quest Series")
     frame.listScroll = CreateFrame("ScrollFrame", "QuestSeriesListScroll", inset, "UIPanelScrollFrameTemplate")
     frame.listScroll:SetPoint("TOPLEFT", LIST_INSET_LEFT, -LIST_INSET_TOP)
     frame.listScroll:SetPoint("BOTTOMRIGHT", -LIST_INSET_RIGHT, LIST_INSET_BOTTOM)
@@ -179,10 +185,6 @@ local function build()
     frame:SetScript("OnDragStart", function(self) self:StartMoving() end)
     frame:SetScript("OnDragStop", function(self) self:StopMovingOrSizing(); savePosition() end)
     frame:Hide()
-    -- The name, centered in the game's gold Morpheus (its quest headings' font).
-    frame.heading = frame:CreateFontString(nil, "ARTWORK", "QuestFont_Super_Huge")
-    frame.heading:SetPoint("TOP", frame, "TOP", 0, -HEADING_TOP)
-    frame.heading:SetText("Quest Series")
     frame:SetPortraitToAsset("Interface\\Icons\\INV_Misc_Book_07")
     table.insert(UISpecialFrames, "QuestSeriesFrame")   -- Escape closes it
     buildFilters()
