@@ -7,6 +7,8 @@
 -- - the steps on a spellbook page (spellbook-background-evergreen-right).
 -- Each panel is an InsetFrameTemplate of ours: its dark background gives way
 -- to the art, its thin border stays.
+-- Each panel has a heading that stays put while the panel scrolls; both
+-- headings end at the same height, over a line that fades out at both ends.
 local _, addon = ...
 local PanelArt = {}
 addon.PanelArt = PanelArt
@@ -17,6 +19,12 @@ local GOLD_BORDER = "Interface\\Common\\bluemenu-goldborder-horiz"
 local CORNER_SIZE = 64
 local BAR_SIZE = 43
 local FILIGREE_WIDTH, FILIGREE_HEIGHT = 155, 55
+-- From the panel's top: where the headings end, and where what's under them starts.
+local HEADING_BOTTOM = 36
+PanelArt.BELOW_HEADING = 46
+-- The heading's line keeps this far from the panel's sides; a heading on the
+-- left starts there too.
+PanelArt.HEADING_INSET = 20
 
 -- A texture showing part of a file (left, right, top, bottom), tiled along
 -- "horizontal" or "vertical" when tile says so.
@@ -73,6 +81,24 @@ function PanelArt.CommunitiesList(panel)
     bottomBar:SetHeight(BAR_SIZE)
     bottomBar:SetPoint("BOTTOMLEFT", bottomLeft, "BOTTOMRIGHT")
     bottomBar:SetPoint("BOTTOMRIGHT", bottomRight, "BOTTOMLEFT")
+end
+
+-- A heading in fontObject, centered or on the left (justify "CENTER" or
+-- "LEFT"), over the settings panel's divider (Options_HorizontalDivider) in
+-- the heading's color. The line is heading.underline.
+function PanelArt.Heading(panel, fontObject, justify)
+    local heading = panel:CreateFontString(nil, "OVERLAY", fontObject)
+    if justify == "CENTER" then
+        heading:SetPoint("BOTTOM", panel, "TOP", 0, -HEADING_BOTTOM)
+    else
+        heading:SetPoint("BOTTOMLEFT", panel, "TOPLEFT", PanelArt.HEADING_INSET, -HEADING_BOTTOM)
+    end
+    heading.underline = panel:CreateTexture(nil, "OVERLAY")
+    heading.underline:SetAtlas("Options_HorizontalDivider", true)
+    heading.underline:SetPoint("TOPLEFT", panel, "TOPLEFT", PanelArt.HEADING_INSET, -HEADING_BOTTOM - 2)
+    heading.underline:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -PanelArt.HEADING_INSET, -HEADING_BOTTOM - 2)
+    heading.underline:SetVertexColor(heading:GetTextColor())
+    return heading
 end
 
 function PanelArt.SpellbookPage(panel)

@@ -19,11 +19,10 @@ local LIST_WIDTH = 340
 -- The header, top to bottom: the filters, the search box.
 local FILTERS_TOP, SEARCH_TOP = 30, 58
 local LIST_TOP = 88
--- The list panel's top band holds the window's name; the rows sit below it,
--- inside the panel's gold bars (PanelArt.CommunitiesList), and the scroll bar
--- takes the right side.
-local HEADING_TOP = 10
-local LIST_INSET_LEFT, LIST_INSET_TOP, LIST_INSET_RIGHT, LIST_INSET_BOTTOM = 14, 40, 36, 10
+-- The list panel's heading is the window's name; the rows sit below it
+-- (PanelArt.BELOW_HEADING), inside the panel's gold bars
+-- (PanelArt.CommunitiesList), and the scroll bar takes the right side.
+local LIST_INSET_LEFT, LIST_INSET_RIGHT, LIST_INSET_BOTTOM = 14, 36, 10
 local ROW_HEIGHT = 20
 
 local frame, rowPool, pickedSeries, controllerFocus
@@ -138,11 +137,10 @@ local function buildList()
     inset:SetWidth(LIST_WIDTH)
     addon.PanelArt.CommunitiesList(inset)
     -- The window's name, in the game's gold Morpheus (its quest headings' font).
-    frame.heading = inset:CreateFontString(nil, "OVERLAY", "QuestFont_Super_Huge")
-    frame.heading:SetPoint("TOP", inset, "TOP", 0, -HEADING_TOP)
+    frame.heading = addon.PanelArt.Heading(inset, "QuestFont_Super_Huge", "CENTER")
     frame.heading:SetText("Quest Series")
     frame.listScroll = CreateFrame("ScrollFrame", "QuestSeriesListScroll", inset, "UIPanelScrollFrameTemplate")
-    frame.listScroll:SetPoint("TOPLEFT", LIST_INSET_LEFT, -LIST_INSET_TOP)
+    frame.listScroll:SetPoint("TOPLEFT", LIST_INSET_LEFT, -addon.PanelArt.BELOW_HEADING)
     frame.listScroll:SetPoint("BOTTOMRIGHT", -LIST_INSET_RIGHT, LIST_INSET_BOTTOM)
     frame.listContent = CreateFrame("Frame", nil, frame.listScroll)
     frame.listContent:SetSize(LIST_WIDTH - LIST_INSET_LEFT - LIST_INSET_RIGHT, ROW_HEIGHT)

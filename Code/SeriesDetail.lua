@@ -19,9 +19,11 @@ local SECTION_GAP = 10
 local LINE_GAP = 4
 local MAP_BUTTON_WIDTH = 110
 local MAP_BUTTON_HEIGHT = 22
--- The page's edge darkens about 10 pixels in at the top and left: the text
--- starts past it, where the parchment is light.
-local PAGE_INSET_LEFT, PAGE_INSET_TOP = 14, 14
+-- The page's edge darkens about 10 pixels in at the left: the text starts
+-- past it, where the parchment is light. The series' name is the panel's
+-- heading (PanelArt.Heading), on one line; the rest scrolls below it.
+local PAGE_INSET_LEFT = 14
+local TEXT_LEFT = 6   -- inside the scrolled part, lined up with the heading
 
 local STATE_ICON = {
     done = "Interface\\RaidFrame\\ReadyCheck-Ready",
@@ -94,19 +96,17 @@ end
 function SeriesDetail.Build(parent, width)
     pane = parent
     scroll = CreateFrame("ScrollFrame", "QuestSeriesDetailScroll", pane, "UIPanelScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", PAGE_INSET_LEFT, -PAGE_INSET_TOP)
+    scroll:SetPoint("TOPLEFT", PAGE_INSET_LEFT, -addon.PanelArt.BELOW_HEADING)
     scroll:SetPoint("BOTTOMRIGHT", -26, 4)
     contentWidth = width - PAGE_INSET_LEFT - 26
     content = CreateFrame("Frame", nil, scroll)
     content:SetSize(contentWidth, STEP_HEIGHT)
     scroll:SetScrollChild(content)
 
-    content.title = content:CreateFontString(nil, "ARTWORK", "QuestTitleFont")
-    content.title:SetPoint("TOPLEFT", 6, -6)
-    content.title:SetPoint("RIGHT", -4, 0)
-    content.title:SetJustifyH("LEFT")
+    pane.title = addon.PanelArt.Heading(pane, "QuestTitleFont", "LEFT")
+    pane.titleWidth = width - 2 * addon.PanelArt.HEADING_INSET
     content.description = content:CreateFontString(nil, "ARTWORK", "GameFontBlackSmall")
-    content.description:SetPoint("TOPLEFT", content.title, "BOTTOMLEFT", 0, -6)
+    content.description:SetPoint("TOPLEFT", TEXT_LEFT, 0)
     content.description:SetPoint("RIGHT", -4, 0)
     content.description:SetJustifyH("LEFT")
     content.description:SetSpacing(2)
@@ -237,6 +237,8 @@ end
 function SeriesDetail.Show(series)
     pane.empty:SetShown(series == nil)
     scroll:SetShown(series ~= nil)
+    pane.title:SetShown(series ~= nil)
+    pane.title.underline:SetShown(series ~= nil)
     for _, row in ipairs(content.steps) do row:Hide() end
     if series ~= shownSeries then scroll:SetVerticalScroll(0) end
     shownSeries = series
@@ -244,7 +246,10 @@ function SeriesDetail.Show(series)
 
     local inLog = addon.Series.QuestsInLog()
     local info = addon.Series.Info(series, inLog)
-    content.title:SetText(series.name)
+    -- A long name shrinks to fit on one line.
+    pane.title:SetTextScale(1)
+    pane.title:SetText(series.name)
+    pane.title:SetTextScale(math.min(1, pane.titleWidth / pane.title:GetStringWidth()))
     local lines = { ("%s, %d steps, level %d"):format(addon.Series.STATUS_LABEL[series.status], #series.steps, series.level) }
     local zone = addon.Series.ZoneName(series)
     if zone ~= "" then lines[#lines + 1] = "Starts in " .. zone end
@@ -252,7 +257,7 @@ function SeriesDetail.Show(series)
     content.description:SetText(table.concat(lines, "\n"))
     for stepNumber = 1, #series.steps do showStep(content.steps[stepNumber], series, stepNumber, info, inLog) end
 
-    local height = 6 + content.title:GetStringHeight() + 6 + content.description:GetStringHeight()
+    local height = content.description:GetStringHeight()
         + SECTION_GAP + #series.steps * STEP_HEIGHT
     local anchor, buttonHeight = showMapButton(series, info, inLog, content.steps[#series.steps])
     height = height + buttonHeight + showRewards(series, anchor)
