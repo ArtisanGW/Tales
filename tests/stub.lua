@@ -283,6 +283,7 @@ function harness.sliderWithSteppers(frame)
         if notify and frame.onValueChanged then frame.onValueChanged(frame.callbackOwner, frame.Slider.value) end
     end
     function frame.Slider:GetValue() return self.value end
+    function frame:SetValue(value) setValue(value, true) end
     function frame:Init(value, minValue, maxValue, _, formatters)
         frame.minValue, frame.maxValue, frame.formatters = minValue, maxValue, formatters
         setValue(value, false)

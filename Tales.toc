@@ -13,6 +13,7 @@ Data/SeriesData.lua
 Data/QuestRewards.lua
 Data/QuestGivers.lua
 Data/DungeonQuests.lua
+Data/TierSet.lua
 Code/KeyLegend.lua
 Code/ControllerFocus.lua
 Code/Series.lua

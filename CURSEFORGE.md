@@ -24,6 +24,7 @@ Many quests are one step of a longer story, but the game never says which, or ho
 - The series you can do, started ones first, then by level
 - The game's dungeon icon after each series that goes into a dungeon
 - The short series in their own Short tab; Fewest steps (3 by default) sets which are short
+- The Tier 0.5 set: the Dungeon Set 2 quest line for your class, at the slider's last stop, T0.5
 - Filters: My level, My zone, Hide done, Started, My rep, Dungeons; they are kept
 - My rep: the series that give reputation with the faction you show as an experience bar get their own tab, named after it
 - Search: a series' name or any of its quests' names

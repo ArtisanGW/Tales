@@ -16,7 +16,7 @@ Browse.FILTERS = {
     { key = "startedOnly", label = "Started", default = false, tip = "Only the series you've started." },
     { key = "myReputation", label = "My rep", default = false,
       tip = "The series that give reputation with the faction you show as an experience bar (Reputation pane) get their own tab, named after it." },
-    { key = "dungeonsOnly", label = "Dungeons", default = false, tip = "Only the series that go into a dungeon (the game's dungeon icon)." },
+    { key = "dungeonsOnly", label = "Dungeons", default = false, tip = "Only the series that go into a dungeon (the game's dungeon icon), all lengths: Fewest steps goes to 2 until it's off." },
 }
 
 -- A filter's saved value, or its default.

@@ -133,6 +133,18 @@ local function buildFilters()
             saved().filters[filter.key] = self:GetChecked()
             -- My rep on opens the faction's tab.
             if filter.key == "myReputation" then selectedTab = self:GetChecked() and "faction" or "tales" end
+            -- Dungeons on lists them all, whatever their length: Fewest steps goes
+            -- to 2 (the slider still moves), and back to what it was once off.
+            if filter.key == "dungeonsOnly" then
+                local settings = addon.Settings.Get()
+                if self:GetChecked() then
+                    settings.fewestStepsBeforeDungeons = settings.fewestSteps
+                    frame.fewestSteps:SetValue(2)
+                elseif settings.fewestStepsBeforeDungeons then
+                    frame.fewestSteps:SetValue(settings.fewestStepsBeforeDungeons)
+                    settings.fewestStepsBeforeDungeons = nil
+                end
+            end
             frame.listScroll:SetVerticalScroll(0)
             Window.Refresh()
         end)
@@ -166,11 +178,15 @@ local function buildFewestSteps()
     stepsSlider:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -FEWEST_STEPS_RIGHT, -SEARCH_TOP)
     stepsSlider.LeftText:SetFontObject("GameFontHighlightSmall")
     stepsSlider.RightText:SetFontObject("GameFontHighlightSmall")
-    local mostSteps = addon.Settings.MostSteps()
+    local tierSetStop = addon.Settings.TierSetStop()
+    local topStop = tierSetStop or addon.Settings.MostSteps()
     local Label = MinimalSliderWithSteppersMixin.Label
-    stepsSlider:Init(addon.Settings.Get().fewestSteps, 2, mostSteps, mostSteps - 2, {
+    stepsSlider:Init(addon.Settings.Get().fewestSteps, 2, topStop, topStop - 2, {
         [Label.Left] = CreateMinimalSliderFormatter(Label.Left, "Fewest steps"),
-        [Label.Right] = CreateMinimalSliderFormatter(Label.Right, function(value) return tostring(math.floor(value + 0.5)) end),
+        [Label.Right] = CreateMinimalSliderFormatter(Label.Right, function(value)
+            local steps = math.floor(value + 0.5)
+            return steps == tierSetStop and "T0.5" or tostring(steps)
+        end),
     })
     stepsSlider:RegisterCallback(MinimalSliderWithSteppersMixin.Event.OnValueChanged, function(_, value)
         frame.listScroll:SetVerticalScroll(0)
@@ -179,7 +195,8 @@ local function buildFewestSteps()
     stepsSlider.Slider:HookScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
         GameTooltip:SetText("Fewest steps", 1, 1, 1)
-        GameTooltip:AddLine("Series with fewer steps go to the Short tab.\n\nAt 2, all series are in one list.", nil, nil, nil, true)
+        GameTooltip:AddLine("Series with fewer steps go to the Short tab.\n\nAt 2, all series are in one list."
+            .. (tierSetStop and " At T0.5, only the Tier 0.5 set." or ""), nil, nil, nil, true)
         GameTooltip:Show()
     end)
     stepsSlider.Slider:HookScript("OnLeave", function() GameTooltip:Hide() end)

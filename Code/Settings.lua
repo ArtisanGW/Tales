@@ -22,12 +22,22 @@ function Settings_.Get()
     return TalesDB
 end
 
--- The most steps a series this character can do has: the Fewest steps
--- slider's top.
+-- The most steps a series this character can do has, the Tier 0.5 set left
+-- out: the Fewest steps slider's top.
 function Settings_.MostSteps()
     local most = 2
-    for _, series in ipairs(addon.Series.ForPlayer()) do most = math.max(most, #series.steps) end
+    for _, series in ipairs(addon.Series.ForPlayer()) do
+        if not series.tierSet then most = math.max(most, #series.steps) end
+    end
     return most
+end
+
+-- With a Tier 0.5 set for this character, the slider's one more stop past
+-- MostSteps: only the set is long enough for the Tales tab. Else nil.
+function Settings_.TierSetStop()
+    for _, series in ipairs(addon.Series.ForPlayer()) do
+        if series.tierSet then return Settings_.MostSteps() + 1 end
+    end
 end
 
 local function seriesChanged()

@@ -5,7 +5,7 @@ Wowhead's quest series for WoW Forever: a window to browse them, and their steps
 - The window (`/tales`, the minimap button, the map button or the addon compartment): the series you can do, started ones first, then by level.
   - The game's dungeon icon after the name of a series that goes into a dungeon (one of its quests has the game's Dungeon tag).
   - The game's top tabs over the list: Tales, the series of Fewest steps or more, and Short, the others (with My rep on, the faction's tab first). The list's heading names the open tab. With only one tab to show (no short series: Fewest steps 2, or Hide short series on) the tabs are hidden.
-  - Filters: My level, My zone, Hide done, Started, My rep, Dungeons (only the series with the dungeon icon). They are kept.
+  - Filters: My level, My zone, Hide done, Started, My rep, Dungeons (only the series with the dungeon icon, all lengths: Fewest steps goes to 2, back to its value once off). They are kept.
   - My rep: the series that give reputation with the faction you show as an experience bar (the game's Reputation pane), short ones too, get a first tab named after it: Stormwind, Tales, Short.
   - Search: a series' name or any of its quests' names.
   - The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next).
@@ -15,7 +15,8 @@ Wowhead's quest series for WoW Forever: a window to browse them, and their steps
   - On a controller: D-pad, A to pick, B to close (its own focus; Select gives the game back, Select again comes back to the window, also over the map). A on a series moves into the right side, on its map button (no tooltip opens): the D-pad goes down to its item rewards (tooltips) and scrolls; B goes back to the list.
 - The minimap button: click to open or close the window, drag it around the edge. Options > AddOns > Tales hides it.
 - The map button: a square book button outside the map window's top-right corner, beside the Quests count, while the quest log is open. Click to open or close the window; it closes with the map. On a controller, the quest log starts on the focused quest, else the top one; D-pad right from a quest reaches the button.
-- Fewest steps (the game's slider right of the window's search box, 3 by default, up to the longest series your character can do): series with fewer steps are short, in the window's Short tab. 2 puts all series in one list.
+- Fewest steps (the game's slider right of the window's search box, 3 by default, up to the longest series your character can do): series with fewer steps are short, in the window's Short tab. 2 puts all series in one list. Its last stop, T0.5, keeps only the Tier 0.5 set in the Tales tab.
+- The Tier 0.5 set: the Dungeon Set 2 quest line for your class, 29 steps from An Earnest Proposition.
 - Hide short series (Options > AddOns > Tales, off by default): the short series out of the window and the quest log.
 - List art and Page art (Options > AddOns > Tales): the game's art behind the window's list (Communities, the default, Auction house, Categories, Rock, Marble) and steps (Spellbook, the default, Quest, Quest details). The list's art is always dark and the page's light, so the text stays readable; the gold corners and bars come with Communities only.
 - A grey `2/15` after the title of each quest that is a step of a series.
@@ -34,7 +35,11 @@ Only the series your faction and class can do are used. A quest in several serie
 
     luajit tools/build-dungeon-quests.lua "<game>/WTF/Account/<account>/SavedVariables/DevQuestTagProbe.lua"
 
-Quest names: the game's own once it knows them, else Wowhead's English ones. Wowhead's terms (ZAM EULA, sections 4, 8 and 15) don't allow redistributing its data without ZAM's written permission (feedback@wowhead.com): no public release until that's settled.
+`Data/TierSet.lua`, the Tier 0.5 (Dungeon Set 2) quest line that Wowhead's series list doesn't have, one series per class and faction, comes from cmangos' Classic database (GPLv3, cmangos/classic-db `Full_DB`) and QuestieDB's data for the givers; from the Tales folder:
+
+    node tools/build-tier-set.mjs <ClassicDB .sql.gz> "<game>/Interface/AddOns/QuestieDB"
+
+Quest names: the game's own once it knows them, else Wowhead's (or cmangos') English ones. Wowhead's data is used with Wowhead's permission, under GPL-3.0.
 
 ## Tests
 
