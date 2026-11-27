@@ -1,4 +1,4 @@
--- Quest Series with stand-ins for the game.
+-- Tales with stand-ins for the game.
 -- From the repo root: tests/run_both.sh (or luajit tests/run.lua)
 local harness = dofile("tests/stub.lua")
 local failures = 0
@@ -15,16 +15,16 @@ end
 -- The real data loads, and the longest Alliance series starts with quest 95.
 do
     local addon = {}
-    assert(loadfile("Data/SeriesData.lua"))("QuestSeries", addon)
+    assert(loadfile("Data/SeriesData.lua"))("Tales", addon)
     check(#addon.SeriesList > 300, "the generated data holds the series")
     local sven = addon.SeriesList[1]
     check(sven.name == "Sven's Revenge" and #sven.steps == 15 and sven.steps[1][1] == 95, "Sven's Revenge: 15 steps from quest 95")
     check(sven.names[95] == "Sven's Revenge" and sven.zoneID == 10 and sven.minLevel == 20, "a series has its quest names, zone and minimum level")
-    assert(loadfile("Data/QuestRewards.lua"))("QuestSeries", addon)
+    assert(loadfile("Data/QuestRewards.lua"))("Tales", addon)
     local firstStep = addon.QuestRewards[95]
     check(firstStep.xp == 1000 and firstStep.reputation[1][1] == 72 and firstStep.reputation[1][2] == 50,
         "the generated rewards: Sven's Revenge gives 1000 XP and 50 Stormwind reputation")
-    assert(loadfile("Data/QuestGivers.lua"))("QuestSeries", addon)
+    assert(loadfile("Data/QuestGivers.lua"))("Tales", addon)
     local svenGiver = addon.QuestGivers[95]
     check(svenGiver[1] == 1431 and math.abs(svenGiver[2] - 0.0778) < 0.001 and math.abs(svenGiver[3] - 0.3407) < 0.001,
         "the generated givers: Sven Yorgen stands in Duskwood (map 1431) at 7.8, 34.1")
@@ -108,14 +108,14 @@ local function children(frame, found)
     return found
 end
 local function find(test)
-    for _, widget in ipairs(children(QuestSeriesFrame)) do
+    for _, widget in ipairs(children(TalesFrame)) do
         if test(widget) then return widget end
     end
 end
 -- The list's shown rows, top to bottom, as their names.
 local function listedNames()
     local rows = {}
-    for _, widget in ipairs(children(QuestSeriesFrame)) do
+    for _, widget in ipairs(children(TalesFrame)) do
         if widget.kind == "Button" and widget.series and widget:IsVisible() then rows[#rows + 1] = widget end
     end
     table.sort(rows, function(first, second) return first.index < second.index end)
@@ -136,9 +136,9 @@ local function stepText(number)
     return find(function(widget) return widget.kind == "FontString" and widget:IsVisible() and (widget.text or ""):match("^" .. number .. "%. ") end)
 end
 
-SlashCmdList.QUESTSERIES("")
+SlashCmdList.TALES("")
 harness.runTimers()
-check(QuestSeriesFrame:IsShown(), "/qser opens the window")
+check(TalesFrame:IsShown(), "/tale opens the window")
 check(listedNames() == "Short,Long,Logged,Zone", "by default: started series first, then those for your level, by level")
 check(countText() == "4 series", "the window counts the series listed")
 check(row("Short").progress:GetText() == "1/3", "a started series shows its steps done")
@@ -156,10 +156,10 @@ harness.zone = "Duskwood"
 checkbox("My zone"):Click()
 check(listedNames() == "Zone" and countText() == "1 series", "My zone: only series that start where you are")
 checkbox("My zone"):Click()
-check(QuestSeriesDB.filters.myLevel == false and QuestSeriesDB.filters.myZone == false, "the filters are saved")
+check(TalesDB.filters.myLevel == false and TalesDB.filters.myZone == false, "the filters are saved")
 
 -- Search: the series' name or a quest's, in the game's language when it knows it.
-local searchBox = _G.QuestSeriesSearchBox
+local searchBox = _G.TalesSearchBox
 searchBox:SetText("seco"); searchBox.scripts.OnTextChanged(searchBox)
 check(listedNames() == "Long", "search finds a series by one of its quests' names")
 harness.titles[51] = "Zweite Aufgabe"
@@ -247,54 +247,54 @@ row("Long"):Click()
 -- On a controller: A on a series moves the focus into the right side, B
 -- brings it back to the list (the key bar says what B does).
 InputUtil = { IsGamepadUIEnabled = function() return true end }
-QuestSeriesFrame:Hide()
+TalesFrame:Hide()
 addon.Window.Toggle()
 harness.runTimers()
 check(shownText("B: Close") ~= nil, "on a controller, B closes the window")
 row("Long"):Click()
 check(shownText("B: Back") ~= nil, "A on a series moves into the right side, where B goes back")
-QuestSeriesFrame.scripts.OnGamePadButtonDown(QuestSeriesFrame, "PAD2")
-check(QuestSeriesFrame:IsShown() and shownText("B: Close") ~= nil, "B goes back to the list; the window stays")
+TalesFrame.scripts.OnGamePadButtonDown(TalesFrame, "PAD2")
+check(TalesFrame:IsShown() and shownText("B: Close") ~= nil, "B goes back to the list; the window stays")
 InputUtil = nil
 
-check(UISpecialFrames[1] == "QuestSeriesFrame", "Escape closes the window")
-QuestSeries_OnAddonCompartmentClick()
-check(not QuestSeriesFrame:IsShown(), "the addon compartment entry closes it again")
+check(UISpecialFrames[1] == "TalesFrame", "Escape closes the window")
+Tales_OnAddonCompartmentClick()
+check(not TalesFrame:IsShown(), "the addon compartment entry closes it again")
 
 -- The minimap button: on by default, opens and closes the window, stays where it's dragged.
-local minimapButton = _G.QuestSeriesMinimapButton
-check(minimapButton ~= nil and minimapButton:IsShown() and QuestSeriesDB.showMinimapButton == true, "the minimap button shows by default")
+local minimapButton = _G.TalesMinimapButton
+check(minimapButton ~= nil and minimapButton:IsShown() and TalesDB.showMinimapButton == true, "the minimap button shows by default")
 minimapButton.scripts.OnClick(minimapButton)
-check(QuestSeriesFrame:IsShown(), "the minimap button opens the window")
+check(TalesFrame:IsShown(), "the minimap button opens the window")
 minimapButton.scripts.OnClick(minimapButton)
-check(not QuestSeriesFrame:IsShown(), "the minimap button closes it again")
+check(not TalesFrame:IsShown(), "the minimap button closes it again")
 harness.cursor = { 500, 600 }   -- straight above the minimap's center
 minimapButton.scripts.OnDragStart(minimapButton)
 minimapButton.scripts.OnUpdate()
 minimapButton.scripts.OnDragStop(minimapButton)
 local point = minimapButton.point
-check(QuestSeriesDB.minimapAngle == 90 and math.abs(point[4]) < 0.001 and point[5] == 80, "a drag moves it around the edge and keeps where")
-QuestSeriesDB.showMinimapButton = false
+check(TalesDB.minimapAngle == 90 and math.abs(point[4]) < 0.001 and point[5] == 80, "a drag moves it around the edge and keeps where")
+TalesDB.showMinimapButton = false
 addon.MinimapButton.Refresh()
 check(not minimapButton:IsShown(), "the option hides it")
 
 -- The map button: a child of the quest log (the D-pad only reaches the log's
 -- descendants), docked outside the map's top-right corner.
-local mapButton = _G.QuestSeriesMapButton
+local mapButton = _G.TalesMapButton
 check(mapButton.parent == QuestMapFrame and mapButton.point[2] == WorldMapFrame and mapButton.point[1] == "TOPLEFT"
     and mapButton.point[3] == "TOPRIGHT", "the map button is the quest log's child, outside the map's top-right corner")
 WorldMapFrame:Show()
 mapButton.scripts.OnClick(mapButton)
-check(QuestSeriesFrame:IsShown(), "the map button opens the window")
+check(TalesFrame:IsShown(), "the map button opens the window")
 mapButton.scripts.OnClick(mapButton)
-check(not QuestSeriesFrame:IsShown(), "the map button closes it again")
+check(not TalesFrame:IsShown(), "the map button closes it again")
 mapButton.scripts.OnClick(mapButton)
 WorldMapFrame:Hide()
-check(not QuestSeriesFrame:IsShown(), "opened over the map, it closes with the map")
-SlashCmdList.QUESTSERIES("")
+check(not TalesFrame:IsShown(), "opened over the map, it closes with the map")
+SlashCmdList.TALES("")
 WorldMapFrame:Show(); WorldMapFrame:Hide()
-check(QuestSeriesFrame:IsShown(), "opened without the map, it stays when the map closes")
-SlashCmdList.QUESTSERIES("")
+check(TalesFrame:IsShown(), "opened without the map, it stays when the map closes")
+SlashCmdList.TALES("")
 check(mapButton.point[4] == 4 and mapButton.point[5] == -10, "the map button sits 10 px below the map's top")
 
 -- On a controller: the quest log's D-pad starts on the focused quest, else the
@@ -323,18 +323,18 @@ harness.hooks.QuestLogQuests_Update()
 check(harness.buttons[1]["smartNavigationOverride-right"] == mapButton, "after combat the next update adds the jump")
 
 -- Trivial series (2 steps): left out until their option is on, then in the quest log and the window.
-check(QuestSeriesDB.showTrivial == false and addon.Series.Find(61) == nil, "Trivial series are left out by default")
-QuestSeriesDB.showTrivial = true
+check(TalesDB.showTrivial == false and addon.Series.Find(61) == nil, "Trivial series are left out by default")
+TalesDB.showTrivial = true
 addon.Series.Build()
 harness.showLog({ { 61, "Pair two" } })
 check(harness.buttons[1].Text:GetText() == "Pair two |cff9d9d9d2/2|r", "the option tags a Trivial series' steps")
 harness.buttons[1]:Enter()
 check(hasLine("Trivial: step 2/2, 0 done"), "the tooltip says Trivial")
-SlashCmdList.QUESTSERIES("")
+SlashCmdList.TALES("")
 row("Pair"):Click()
 check(find(function(widget) return (widget.text or ""):find("Trivial, 2 steps, level 19", 1, true) end) ~= nil,
     "the window lists it, with its status")
-QuestSeriesDB.showTrivial = false
+TalesDB.showTrivial = false
 addon.Series.Build()
 addon.Window.Refresh()
 check(row("Pair") == nil and addon.Series.Find(61) == nil, "the option off takes them out again")
@@ -346,15 +346,15 @@ local function panelHasTexture(panel, test)
     end
     return false
 end
-local listPanel, detailPanel = QuestSeriesListScroll.parent, QuestSeriesDetailScroll.parent
+local listPanel, detailPanel = TalesListScroll.parent, TalesDetailScroll.parent
 check(not listPanel.Bg.shown and panelHasTexture(listPanel, function(texture) return texture.file == "Interface\\Common\\bluemenu-main" end),
     "the list lies on the communities list's art")
 check(not detailPanel.Bg.shown and panelHasTexture(detailPanel, function(texture) return texture.atlas == "spellbook-background-evergreen-right" end),
     "the steps lie on a spellbook page")
-check(QuestSeriesFrame.title == "Quest Series", "the title bar names the window")
-check(QuestSeriesFrame.heading:GetText() == "Tales" and QuestSeriesFrame.heading.parent == listPanel,
+check(TalesFrame.title == "Tales", "the title bar names the window")
+check(TalesFrame.heading:GetText() == "Tales" and TalesFrame.heading.parent == listPanel,
     "\"Tales\" heads the list")
-if not QuestSeriesFrame:IsShown() then SlashCmdList.QUESTSERIES("") end
+if not TalesFrame:IsShown() then SlashCmdList.TALES("") end
 local pickedRow = find(function(widget) return widget.series and widget:IsVisible() end)
 local pickedName = pickedRow.series.name   -- the click redraws the list: rows change series
 pickedRow:Click()
@@ -362,9 +362,9 @@ local detailTitle = find(function(widget)
     return widget.kind == "FontString" and widget.text == pickedName and not widget.parent.series
 end)
 check(detailTitle.parent == detailPanel, "the right side's title stays put while its steps scroll")
-check(QuestSeriesFrame.heading.underline.atlas == "Options_HorizontalDivider"
+check(TalesFrame.heading.underline.atlas == "Options_HorizontalDivider"
     and detailTitle.underline.atlas == "Options_HorizontalDivider", "both headings have a line under them")
-check(QuestSeriesFrame.heading.font == detailTitle.font, "both headings are the same size")
+check(TalesFrame.heading.font == detailTitle.font, "both headings are the same size")
 check(detailTitle.color == nil, "the right side's title keeps the parchment font's dark color")
 
 print(failures == 0 and "all passed" or (failures .. " failed"))

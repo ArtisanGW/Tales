@@ -1,9 +1,9 @@
--- Quest Series (proof of concept)
+-- Tales (proof of concept)
 -- Wowhead's quest series for WoW Forever: a browse window of the series you
 -- can do, and their steps in the game's quest log.
 -- A vanilla addon: it uses only the game, never another addon. Its own event
--- frame, slash command (/qser), addon compartment entry, minimap and map
--- buttons, Options page and saved variables (QuestSeriesDB). The series lookup
+-- frame, slash command (/tale), addon compartment entry, minimap and map
+-- buttons, Options page and saved variables (TalesDB). The series lookup
 -- is Code/Series.lua, the quest log tags Code/QuestLogTags.lua, the window
 -- Code/Window.lua.
 local ADDON, addon = ...
@@ -13,8 +13,8 @@ events:RegisterEvent("ADDON_LOADED")
 events:RegisterEvent("PLAYER_LOGIN")
 events:SetScript("OnEvent", function(_, event, name)
     if event == "ADDON_LOADED" and name == ADDON then
-        QuestSeriesDB = QuestSeriesDB or {}
-        QuestSeriesDB.filters = QuestSeriesDB.filters or {}
+        TalesDB = TalesDB or {}
+        TalesDB.filters = TalesDB.filters or {}
         addon.Settings.Register()
     elseif event == "PLAYER_LOGIN" then
         addon.Series.Build()
@@ -24,11 +24,11 @@ events:SetScript("OnEvent", function(_, event, name)
     end
 end)
 
-SLASH_QUESTSERIES1 = "/qser"
-SLASH_QUESTSERIES2 = "/questseries"
-SlashCmdList.QUESTSERIES = function() addon.Window.Toggle() end
+SLASH_TALES1 = "/tale"
+SLASH_TALES2 = "/tales"
+SlashCmdList.TALES = function() addon.Window.Toggle() end
 
 -- The toc's AddonCompartmentFunc.
-function QuestSeries_OnAddonCompartmentClick()
+function Tales_OnAddonCompartmentClick()
     addon.Window.Toggle()
 end

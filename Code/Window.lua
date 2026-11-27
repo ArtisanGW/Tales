@@ -30,7 +30,7 @@ local openedOverMap = false
 local searchText = ""
 
 local function saved()
-    return QuestSeriesDB
+    return TalesDB
 end
 
 local function savePosition()
@@ -120,7 +120,7 @@ local function buildFilters()
 end
 
 local function buildSearch()
-    frame.searchBox = CreateFrame("EditBox", "QuestSeriesSearchBox", frame, "SearchBoxTemplate")
+    frame.searchBox = CreateFrame("EditBox", "TalesSearchBox", frame, "SearchBoxTemplate")
     frame.searchBox:SetSize(LIST_WIDTH - 70, 20)
     frame.searchBox:SetPoint("TOPLEFT", frame, "TOPLEFT", 72, -SEARCH_TOP)
     frame.searchBox:HookScript("OnTextChanged", function(self)
@@ -139,7 +139,7 @@ local function buildList()
     -- The list's name, in the game's gold.
     frame.heading = addon.PanelArt.Heading(inset, NORMAL_FONT_COLOR)
     frame.heading:SetText("Tales")
-    frame.listScroll = CreateFrame("ScrollFrame", "QuestSeriesListScroll", inset, "UIPanelScrollFrameTemplate")
+    frame.listScroll = CreateFrame("ScrollFrame", "TalesListScroll", inset, "UIPanelScrollFrameTemplate")
     frame.listScroll:SetPoint("TOPLEFT", LIST_INSET_LEFT, -addon.PanelArt.BELOW_HEADING)
     frame.listScroll:SetPoint("BOTTOMRIGHT", -LIST_INSET_RIGHT, LIST_INSET_BOTTOM)
     frame.listContent = CreateFrame("Frame", nil, frame.listScroll)
@@ -173,7 +173,7 @@ local function firstListRow()
 end
 
 local function build()
-    frame = CreateFrame("Frame", "QuestSeriesFrame", UIParent, "PortraitFrameTemplate")
+    frame = CreateFrame("Frame", "TalesFrame", UIParent, "PortraitFrameTemplate")
     frame:SetSize(WIDTH, HEIGHT)
     frame:SetFrameStrata("HIGH")
     frame:SetToplevel(true)
@@ -184,9 +184,9 @@ local function build()
     frame:SetScript("OnDragStart", function(self) self:StartMoving() end)
     frame:SetScript("OnDragStop", function(self) self:StopMovingOrSizing(); savePosition() end)
     frame:Hide()
-    frame:SetTitle("Quest Series")
+    frame:SetTitle("Tales")
     frame:SetPortraitToAsset("Interface\\Icons\\INV_Misc_Book_07")
-    table.insert(UISpecialFrames, "QuestSeriesFrame")   -- Escape closes it
+    table.insert(UISpecialFrames, "TalesFrame")   -- Escape closes it
     buildFilters()
     buildSearch()
     buildList()

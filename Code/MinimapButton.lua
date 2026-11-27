@@ -1,5 +1,5 @@
 -- A round button on the minimap's edge, in the minimap buttons' usual look:
--- a click opens or closes the browse window (as /qser does); drag it around
+-- a click opens or closes the browse window (as /tale does); drag it around
 -- the edge, where it stays. Built by hand (no minimap-button library); the
 -- AddOns compartment (## AddonCompartmentFunc) opens the window too. The
 -- Options page's "Minimap button" shows or hides it (Settings.lua).
@@ -28,7 +28,7 @@ local function cursorAngle()
 end
 
 local function build()
-    button = CreateFrame("Button", "QuestSeriesMinimapButton", Minimap)
+    button = CreateFrame("Button", "TalesMinimapButton", Minimap)
     button:SetSize(MinimapButton.SIZE, MinimapButton.SIZE)
     button:SetFrameStrata("MEDIUM")
     button:SetFrameLevel(8)
@@ -54,12 +54,12 @@ local function build()
     end)
     button:SetScript("OnDragStop", function(self)
         self:SetScript("OnUpdate", nil)
-        QuestSeriesDB.minimapAngle = cursorAngle()
-        place(QuestSeriesDB.minimapAngle)
+        TalesDB.minimapAngle = cursorAngle()
+        place(TalesDB.minimapAngle)
     end)
     button:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-        GameTooltip:AddLine("Quest Series")
+        GameTooltip:AddLine("Tales")
         GameTooltip:AddLine("Click to open or close.\n\nDrag to move it around the minimap.", 1, 1, 1, true)
         GameTooltip:Show()
     end)
@@ -71,6 +71,6 @@ function MinimapButton.Refresh()
     local shown = addon.Settings.Get().showMinimapButton
     if shown and not button then build() end
     if not button then return end
-    place(tonumber(QuestSeriesDB.minimapAngle) or MinimapButton.DEFAULT_ANGLE)
+    place(tonumber(TalesDB.minimapAngle) or MinimapButton.DEFAULT_ANGLE)
     button:SetShown(shown)
 end

@@ -1,4 +1,4 @@
--- Stand-ins for the game, enough to load Quest Series, open its window and
+-- Stand-ins for the game, enough to load Tales, open its window and
 -- drive its hooks. Widgets keep what the tests read (shown, text, checked,
 -- scripts); any other widget method does nothing.
 local harness = {
@@ -247,14 +247,14 @@ DEFAULT_CHAT_FRAME = { AddMessage = function(_, message) harness.chat[#harness.c
 function harness.login(seriesList, faction, class, questRewards, questGivers)
     harness.faction, harness.class = faction, class
     local addon = {}
-    for line in io.lines("QuestSeries.toc") do
+    for line in io.lines("Tales.toc") do
         line = line:gsub("\r", "")
-        if line:match("%.lua$") then assert(loadfile(line))("QuestSeries", addon) end
+        if line:match("%.lua$") then assert(loadfile(line))("Tales", addon) end
     end
     addon.SeriesList = seriesList
     addon.QuestRewards = questRewards or {}
     addon.QuestGivers = questGivers or {}
-    harness.fire("ADDON_LOADED", "QuestSeries")
+    harness.fire("ADDON_LOADED", "Tales")
     harness.fire("PLAYER_LOGIN")
     return addon
 end

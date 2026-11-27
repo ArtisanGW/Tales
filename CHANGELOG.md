@@ -1,4 +1,8 @@
-# Quest Series
+# Tales
+
+## 0.4.0
+
+- Quest Series is now Tales: its folder is Tales (remove the old QuestSeries folder), its chat command /tale (or /tales); /qser no longer works
 
 ## 0.3.0
 

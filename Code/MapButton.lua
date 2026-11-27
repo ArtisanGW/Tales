@@ -1,6 +1,6 @@
 -- A square button docked outside the map window's top-right corner, beside
 -- the quest log's Quests count: a click opens or closes the browse window, as
--- /qser does. In the action buttons' look.
+-- /tale does. In the action buttons' look.
 -- It is a child of the quest log (QuestMapFrame), so it shows and hides with
 -- it, and the game's controller navigation finds it: with the quest log
 -- focused, the D-pad only moves among the quest log's own descendants (the
@@ -55,7 +55,7 @@ end
 
 function MapButton.Build()
     if not (WorldMapFrame and QuestMapFrame) or QuestMapFrame:IsForbidden() then return end
-    button = CreateFrame("Button", "QuestSeriesMapButton", QuestMapFrame)
+    button = CreateFrame("Button", "TalesMapButton", QuestMapFrame)
     button:SetSize(MapButton.SIZE, MapButton.SIZE)
     button:SetClampedToScreen(true)
     button:SetPoint("TOPLEFT", WorldMapFrame, "TOPRIGHT", 4, -MapButton.TOP_PADDING)
@@ -73,7 +73,7 @@ function MapButton.Build()
     button:SetScript("OnClick", function() addon.Window.Toggle() end)
     button:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:AddLine("Quest Series")
+        GameTooltip:AddLine("Tales")
         GameTooltip:AddLine("Click to open or close.", 1, 1, 1, true)
         GameTooltip:Show()
     end)

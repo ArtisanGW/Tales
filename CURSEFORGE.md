@@ -14,13 +14,13 @@ GNU General Public License version 3 (GPLv3)
 
 # Description
 
-Many quests are one step of a longer story, but the game never says which, or how far along you are. Quest Series shows it: 758 series, the ones your faction and class can do, with each step and where the next one starts.
+Many quests are one step of a longer story, but the game never says which, or how far along you are. Tales shows it: 758 series, the ones your faction and class can do, with each step and where the next one starts.
 
 [![Support me on Ko-fi](https://images.weserv.nl/?url=storage.ko-fi.com/cdn/kofi5.png&h=36)](https://ko-fi.com/artisangw)
 
 **In your quest log:** a grey `2/15` after each quest that is a step of a series. Its tooltip names the series, its status (Trivial to Legendary, in the item quality colors) and the steps you've done.
 
-**The window:** /qser, the minimap button, the book button beside the map's quest log, or the addon compartment.
+**The window:** /tale, the minimap button, the book button beside the map's quest log, or the addon compartment.
 - The series you can do, started ones first, then by level
 - Filters: My level, My zone, Hide done, Started; they are kept
 - Search: a series' name or any of its quests' names
@@ -30,7 +30,7 @@ Many quests are one step of a longer story, but the game never says which, or ho
 
 **On a controller:** the D-pad moves, A picks, B closes. Select switches between the window and the game, over the map too.
 
-**Options > AddOns > Quest Series:**
+**Options > AddOns > Tales:**
 - Minimap button: on by default
 - Trivial series: the series of only 2 steps, off by default
 

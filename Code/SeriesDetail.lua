@@ -105,7 +105,7 @@ end
 -- Builds the pane inside parent (an inset frame) of the given width.
 function SeriesDetail.Build(parent, width)
     pane = parent
-    scroll = CreateFrame("ScrollFrame", "QuestSeriesDetailScroll", pane, "UIPanelScrollFrameTemplate")
+    scroll = CreateFrame("ScrollFrame", "TalesDetailScroll", pane, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", PAGE_INSET_LEFT, -addon.PanelArt.BELOW_HEADING)
     scroll:SetPoint("BOTTOMRIGHT", -26, 4)
     contentWidth = width - PAGE_INSET_LEFT - 26
