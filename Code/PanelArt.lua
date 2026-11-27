@@ -35,9 +35,6 @@ PanelArt.LIST_ART = {
     { name = "Communities", file = BLUE_MENU, coordinates = { 0.00390625, 0.82421875, 0.18554688, 0.58984375 }, ornaments = true },
     { name = "Auction house", atlas = "auctionhouse-background-index" },
     { name = "Categories", atlas = "auctionhouse-background-categories" },
-    { name = "Professions", atlas = "Professions-background-summarylist" },
-    { name = "Character", atlas = "character-panel-background" },
-    { name = "Collections", atlas = "collections-background-tile", tile = true },
     { name = "Rock", file = "Interface\\FrameGeneral\\UI-Background-Rock", tile = true },
     { name = "Marble", file = "Interface\\FrameGeneral\\UI-Background-Marble", tile = true },
 }
@@ -45,9 +42,6 @@ PanelArt.PAGE_ART = {
     { name = "Spellbook", atlas = "spellbook-background-evergreen-right" },
     { name = "Quest", atlas = "QuestBG-Parchment" },
     { name = "Quest details", atlas = "QuestDetailsBackgrounds" },
-    { name = "Quest log", atlas = "QuestLog-main-background" },
-    { name = "Lore", atlas = "campaign-questlog-lorebackground" },
-    { name = "Old quest", file = "Interface\\QuestFrame\\QuestBG" },
 }
 
 -- A texture showing part of a file (left, right, top, bottom), tiled along

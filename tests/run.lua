@@ -489,7 +489,7 @@ local ornament = listPanel.ornaments[1]
 harness.settingChanged("Tales_listArt", 2)
 check(listPanel.art.atlas == "auctionhouse-background-index" and not ornament.shown,
     "another list art: the game's atlas, without the communities list's gold ornaments")
-harness.settingChanged("Tales_listArt", 7)
+harness.settingChanged("Tales_listArt", 4)
 check(listPanel.art.file == "Interface\\FrameGeneral\\UI-Background-Rock", "a tiled file art")
 harness.settingChanged("Tales_pageArt", 2)
 check(detailPanel.art.atlas == "QuestBG-Parchment", "another page art")
