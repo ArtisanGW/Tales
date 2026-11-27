@@ -211,43 +211,65 @@ local function shownText(text)
 end
 check(shownText("Rewards:") ~= nil, "the right side lists the series' rewards")
 check(shownText("- 2,000 XP\n- 150c") ~= nil, "XP and money of all the steps, added up")
-check(shownText("- +500 Stormwind\n- +75 Ironforge\n- |cffff2020-1,500 Bloodsail Buccaneers|r") ~= nil,
+-- The reputation lines, top to bottom: the gain, then " | " and the player's
+-- reputation on the right when there is one.
+local function reputationShown()
+    local rows = {}
+    for _, widget in ipairs(children(TalesFrame)) do
+        if widget.gain and widget:IsVisible() then rows[#rows + 1] = widget end
+    end
+    table.sort(rows, function(first, second) return first.index < second.index end)
+    local lines = {}
+    for _, row in ipairs(rows) do
+        local current = row.current:GetText()
+        lines[#lines + 1] = row.gain:GetText() .. (current ~= "" and " | " .. current or "")
+    end
+    return table.concat(lines, "\n")
+end
+check(reputationShown() == "- +500 Stormwind\n- +75 Ironforge\n- |cffff2020-1,500 Bloodsail Buccaneers|r",
     "reputation by faction, most first, losses in red")
 
 -- A standing the steps left reach: the game's green arrow and that standing in
--- its color. Step 1 is done: only step 2's 250 Stormwind is left.
+-- its color; the player's reputation with each faction on the right. Step 1
+-- is done: only step 2's 250 Stormwind is left.
 local ARROW = "|A:bags-greenarrow:12:12|a"
+local OTHER_LINES = "\n- +75 Ironforge\n- |cffff2020-1,500 Bloodsail Buccaneers|r"
 harness.standings[72] = { reaction = 5, currentStanding = 8750, currentReactionThreshold = 3000, nextReactionThreshold = 9000 }
 addon.Window.Refresh()
-check(shownText("- +500 Stormwind " .. ARROW .. " |cff00991aHonored|r\n- +75 Ironforge\n- |cffff2020-1,500 Bloodsail Buccaneers|r") ~= nil,
-    "the steps left reach Honored: the arrow and Honored after the gain")
+check(reputationShown() == "- +500 Stormwind " .. ARROW .. " |cff00991aHonored|r | 5,750 / 6,000" .. OTHER_LINES,
+    "the steps left reach Honored: the arrow and Honored after the gain, the reputation on the right")
 harness.standings[72].currentStanding = 8700
 addon.Window.Refresh()
-check(shownText("- +500 Stormwind\n- +75 Ironforge\n- |cffff2020-1,500 Bloodsail Buccaneers|r") ~= nil,
-    "only the steps left count: 250 short of Honored, no arrow")
+check(reputationShown() == "- +500 Stormwind | 5,700 / 6,000" .. OTHER_LINES, "only the steps left count: 250 short of Honored, no arrow")
 harness.standings[72] = { reaction = 8, currentStanding = 42000, currentReactionThreshold = 42000, nextReactionThreshold = 42999 }
 addon.Window.Refresh()
-check(shownText("- +500 Stormwind\n- +75 Ironforge\n- |cffff2020-1,500 Bloodsail Buccaneers|r") ~= nil,
-    "Exalted: no standing above it")
--- The watched faction (shown as an experience bar): its bar's numbers, as the Reputation pane.
+check(reputationShown() == "- +500 Stormwind" .. OTHER_LINES, "Exalted: no standing above it, no numbers (as the Reputation pane)")
+
+-- My rep: the series that give reputation with the watched faction (shown as
+-- an experience bar) get a tab named after it, first: Stormwind, Tales, Short.
+local function tabByKey(key) return _G["TalesFrameTab" .. ({ faction = 1, tales = 2, short = 3 })[key]] end
 harness.standings[72] = { reaction = 5, currentStanding = 8750, currentReactionThreshold = 3000,
     nextReactionThreshold = 9000, isWatched = true }
-addon.Window.Refresh()
-check(shownText("- +500 Stormwind 5,750 / 6,000 " .. ARROW .. " |cff00991aHonored|r\n- +75 Ironforge\n- |cffff2020-1,500 Bloodsail Buccaneers|r") ~= nil,
-    "the watched faction's line shows its bar's numbers")
-
--- My rep: only the series that give reputation with the watched faction.
 checkbox("My rep"):Click()
-check(listedNames() == "Short,Long", "My rep: the series giving Stormwind reputation")
+check(tabByKey("faction"):IsShown() and tabByKey("faction").selected and tabByKey("faction"):GetText() == "Stormwind"
+    and TalesFrame.heading:GetText() == "Stormwind", "My rep opens a tab named after the watched faction")
+check(listedNames() == "Short,Long", "it lists the series giving Stormwind reputation, short ones too")
+check(tabByKey("tales").point[2] == tabByKey("faction") and tabByKey("short").point[2] == tabByKey("tales"),
+    "left to right: the faction, Tales, Short")
+tabByKey("tales"):Click()
+check(row("Short") == nil and row("Long") == nil and row("Logged") ~= nil, "Tales keeps the others")
+tabByKey("faction"):Click()
 harness.standings[72].isWatched = false
 harness.fire("UPDATE_FACTION")
 harness.runTimers()
-check(countText() == "0 series" and shownText("No faction shown as experience bar.") ~= nil,
-    "no watched faction: an empty list that says why (redrawn when reputations change)")
+check(tabByKey("faction"):GetText() == "My rep" and countText() == "0 series"
+    and shownText("No faction shown as experience bar.") ~= nil,
+    "no watched faction: the tab is My rep, empty, and says why (redrawn when reputations change)")
 checkbox("My rep"):Click()
-check(TalesDB.filters.myReputation == false and shownText("No faction shown as experience bar.") == nil, "My rep off: the list is back")
+check(TalesDB.filters.myReputation == false and not tabByKey("faction"):IsShown() and tabByKey("tales").selected,
+    "My rep off: the tab goes, back on Tales")
 harness.standings[72] = nil
-addon.Window.Refresh()
+row("Long"):Click()
 local function itemButton(itemID)
     return find(function(widget) return widget.item and widget.item.itemID == itemID and widget:IsVisible() end)
 end
@@ -380,51 +402,52 @@ check(harness.buttons[1]["smartNavigationOverride-right"] == mapButton, "after c
 
 -- Short series (under Fewest steps, 3 by default): in the quest log, and in the
 -- window's Short tab; Hide short series takes them out of both.
-local function tab(index) return _G["TalesFrameTab" .. index] end
+local function tab(key) return _G["TalesFrameTab" .. ({ faction = 1, tales = 2, short = 3 })[key]] end
 check(TalesDB.fewestSteps == 3 and TalesDB.hideShort == false, "by default a series under 3 steps is short, and shown")
 harness.showLog({ { 61, "Pair two" } })
 check(harness.buttons[1].Text:GetText() == "Pair two |cff9d9d9d2/2|r", "a short series' steps get their tag")
 harness.buttons[1]:Enter()
 check(hasLine("Trivial: step 2/2, 0 done"), "the tooltip gives its status")
 SlashCmdList.TALES("")
-check(tab(1):IsShown() and tab(2):IsShown() and tab(1).selected and tab(1).template == "PanelTopTabButtonTemplate",
-    "the window opens on its first tab, the game's top tabs")
+check(tab("tales"):IsShown() and tab("short"):IsShown() and not tab("faction"):IsShown() and tab("tales").selected
+    and tab("tales").template == "PanelTopTabButtonTemplate", "the window opens on its Tales tab, the game's top tabs")
+check(tab("tales").point[2] == TalesFrame and tab("short").point[2] == tab("tales"), "the tabs sit side by side from the left")
 check(row("Pair") == nil and row("Long") ~= nil, "the first tab leaves the short series out")
 check(TalesFrame.list.point[5] == -112 and TalesFrame.detail.point[5] == -112, "both panels sit under the tabs")
-tab(2):Click()
-check(tab(2).selected and listedNames() == "Pair" and countText() == "1 series", "the Short tab lists the short series")
+tab("short"):Click()
+check(tab("short").selected and listedNames() == "Pair" and countText() == "1 series", "the Short tab lists the short series")
 check(TalesFrame.heading:GetText() == "Short", "the list's heading names the open tab")
 row("Pair"):Click()
 check(find(function(widget) return (widget.text or ""):find("Trivial, 2 steps, level 19", 1, true) end) ~= nil,
     "the right side shows the picked short series")
-tab(2).scripts.OnEnter(tab(2))
+tab("short").scripts.OnEnter(tab("short"))
 check((harness.tooltipLines[2] or ""):find("Series under 3 steps.", 1, true) == 1, "the tab's tooltip says which series are short")
 TalesDB.fewestSteps = 4
 addon.Series.Build()
 addon.Window.Refresh()
-check(listedNames() == "Short,Finished,Pair,Zone,Logged,High" and tab(2).selected,
+check(listedNames() == "Short,Finished,Pair,Zone,Logged,High" and tab("short").selected,
     "Fewest steps 4: the 3-step series are short too")
-tab(1):Click()
+tab("tales"):Click()
 check(listedNames() == "Long", "and the first tab keeps the longer ones")
-tab(2):Click()
+tab("short"):Click()
 TalesDB.fewestSteps = 2
 addon.Series.Build()
 addon.Window.Refresh()
-check(not tab(1):IsShown() and not tab(2):IsShown() and row("Pair") ~= nil and row("Long") ~= nil,
+check(not tab("tales"):IsShown() and not tab("short"):IsShown() and row("Pair") ~= nil and row("Long") ~= nil,
     "Fewest steps 2: nothing is short, one list and no tabs")
 check(TalesFrame.list.point[5] == -88 and TalesFrame.detail.point[5] == -88, "without tabs, the panels start higher up")
 TalesDB.fewestSteps = 3
 TalesDB.hideShort = true
 addon.Series.Build()
 addon.Window.Refresh()
-check(addon.Series.Find(61) == nil and not tab(2):IsShown() and row("Pair") == nil and row("Long") ~= nil,
+check(addon.Series.Find(61) == nil and not tab("short"):IsShown() and row("Pair") == nil and row("Long") ~= nil,
     "Hide short series: out of the quest log and the window, no tabs")
 harness.showLog({ { 61, "Pair two" } })
 check(harness.buttons[1].Text:GetText() == "Pair two", "their steps lose the tag")
 TalesDB.hideShort = false
 addon.Series.Build()
 addon.Window.Refresh()
-check(addon.Series.Find(61) ~= nil and tab(2):IsShown() and tab(1).selected, "off again: the Short tab is back")
+check(addon.Series.Find(61) ~= nil and tab("short"):IsShown() and tab("tales").selected, "off again: the Short tab is back")
 
 -- The panels wear the game's menu art: the list the communities list's, the steps a spellbook page.
 local function panelHasTexture(panel, test)

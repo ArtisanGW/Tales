@@ -1,5 +1,6 @@
 -- The browse window: the series you can do, filtered and searched, on the
--- left (the short ones in their own tab); the picked one's steps on the right
+-- left (in tabs: with My rep on, those giving the watched faction's
+-- reputation; the others; the short ones); the picked one's steps on the right
 -- (SeriesDetail.lua).
 -- Built from the game's templates (PortraitFrameTemplate, InsetFrameTemplate,
 -- UICheckButtonTemplate, SearchBoxTemplate, PanelTopTabButtonTemplate,
@@ -22,8 +23,8 @@ local LIST_WIDTH = 340
 -- The header, top to bottom: the filters, the search box.
 local FILTERS_TOP, SEARCH_TOP = 30, 58
 local LIST_TOP = 88
--- The tabs (the short series in the Short tab) sit on the panels' top edge;
--- with no short series they are hidden and the panels start higher up.
+-- The tabs sit on the panels' top edge; with only one tab to show they are
+-- hidden and the panels start higher up.
 local TABS_TOP = 80
 local TAB_HEIGHT = 32
 -- The list panel's heading names the open tab; the rows sit below it
@@ -40,7 +41,7 @@ local DUNGEON_ICON_SIZE, DUNGEON_ICON_GAP = 16, 2
 
 local frame, rowPool, pickedSeries, controllerFocus
 local openedOverMap = false
-local showingShort = false
+local selectedTab = "tales"   -- a Browse.TabOf key
 local searchText = ""
 
 local function saved()
@@ -128,6 +129,8 @@ local function buildFilters()
         checkbox:SetChecked(addon.Browse.FilterOn(saved().filters, filter.key))
         checkbox:SetScript("OnClick", function(self)
             saved().filters[filter.key] = self:GetChecked()
+            -- My rep on opens the faction's tab.
+            if filter.key == "myReputation" then selectedTab = self:GetChecked() and "faction" or "tales" end
             frame.listScroll:SetVerticalScroll(0)
             Window.Refresh()
         end)
@@ -183,18 +186,38 @@ local function buildDetail()
 end
 
 -- The game's top tabs (PanelTopTabButtonTemplate, as in its macro window)
--- over the list: the series of Fewest steps or more, and the short ones.
-local TABS = {
-    { label = "Tales", tip = "Series of %d steps or more." },
-    { label = "Short", tip = "Series under %d steps.\n\nOptions > AddOns > Tales: Fewest steps." },
-}
+-- over the list, left to right: with My rep on, the series that give
+-- reputation with the watched faction, named after it; the series of Fewest
+-- steps or more; the short ones. Each tab is a Browse.TabOf key.
+local TAB_KEYS = { "faction", "tales", "short" }
+
+local function watchedFactionName()
+    local factionID = addon.Series.WatchedFactionID()
+    return factionID and addon.Series.FactionName(factionID)
+end
+
+local function tabLabel(key)
+    if key == "faction" then return watchedFactionName() or "My rep" end
+    return key == "short" and "Short" or "Tales"
+end
+
+local function tabTip(key)
+    local fewestSteps = addon.Settings.Get().fewestSteps
+    if key == "faction" then
+        local factionName = watchedFactionName()
+        return factionName and ("Series that give reputation with %s."):format(factionName)
+            or "No faction shown as experience bar (Reputation pane)."
+    elseif key == "short" then
+        return ("Series under %d steps.\n\nOptions > AddOns > Tales: Fewest steps."):format(fewestSteps)
+    end
+    return ("Series of %d steps or more."):format(fewestSteps)
+end
 
 local function buildTabs()
-    for index, tabInfo in ipairs(TABS) do
+    for index, key in ipairs(TAB_KEYS) do
         local tab = CreateFrame("Button", "TalesFrameTab" .. index, frame, "PanelTopTabButtonTemplate")
-        tab:SetText(tabInfo.label)
         tab:SetScript("OnClick", function()
-            showingShort = index == 2
+            selectedTab = key
             pickedSeries = nil
             frame.listScroll:SetVerticalScroll(0)
             PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB)
@@ -202,24 +225,44 @@ local function buildTabs()
         end)
         tab:HookScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText(tabInfo.label, 1, 1, 1)
-            GameTooltip:AddLine(tabInfo.tip:format(addon.Settings.Get().fewestSteps), nil, nil, nil, true)
+            GameTooltip:SetText(tabLabel(key), 1, 1, 1)
+            GameTooltip:AddLine(tabTip(key), nil, nil, nil, true)
             GameTooltip:Show()
         end)
     end
-    TalesFrameTab1:SetPoint("TOPLEFT", frame, "TOPLEFT", 16, -TABS_TOP)
-    PanelTemplates_SetNumTabs(frame, #TABS)
+    PanelTemplates_SetNumTabs(frame, #TAB_KEYS)
 end
 
--- The tabs while there are short series; the panels under them. The list's
--- heading names the open tab.
-local function showTabs(shown)
-    if not shown then showingShort = false end
-    for index in ipairs(TABS) do _G["TalesFrameTab" .. index]:SetShown(shown) end
-    local selectedTab = showingShort and 2 or 1
-    PanelTemplates_SetTab(frame, selectedTab)
-    frame.heading:SetText(TABS[selectedTab].label)
-    local top = shown and TABS_TOP + TAB_HEIGHT or LIST_TOP
+-- The tabs that have series (Tales always), side by side as the game's
+-- PanelTemplates_AnchorTabs places them, when there are two or more; the
+-- panels under them. The list's heading names the open tab.
+local function showTabs()
+    local tabsWithSeries = addon.Browse.TabsWithSeries(saved().filters)
+    tabsWithSeries.tales = true
+    if addon.Browse.FilterOn(saved().filters, "myReputation") then tabsWithSeries.faction = true end
+    if not tabsWithSeries[selectedTab] then selectedTab = "tales" end
+    local shownCount = 0
+    for _ in pairs(tabsWithSeries) do shownCount = shownCount + 1 end
+    local previousTab
+    for index, key in ipairs(TAB_KEYS) do
+        local tab = _G["TalesFrameTab" .. index]
+        local shown = shownCount > 1 and tabsWithSeries[key] == true
+        tab:SetShown(shown)
+        if shown then
+            tab:SetText(tabLabel(key))
+            PanelTemplates_TabResize(tab, frame.tabPadding, nil, frame.minTabWidth, frame.maxTabWidth)
+            tab:ClearAllPoints()
+            if previousTab then
+                tab:SetPoint("TOPLEFT", previousTab, "TOPRIGHT", 3, 0)
+            else
+                tab:SetPoint("TOPLEFT", frame, "TOPLEFT", 16, -TABS_TOP)
+            end
+            previousTab = tab
+        end
+        if key == selectedTab then PanelTemplates_SetTab(frame, index) end
+    end
+    frame.heading:SetText(tabLabel(selectedTab))
+    local top = shownCount > 1 and TABS_TOP + TAB_HEIGHT or LIST_TOP
     frame.list:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -top)
     frame.detail:SetPoint("TOPLEFT", frame, "TOPLEFT", 8 + LIST_WIDTH + 6, -top)
 end
@@ -278,14 +321,14 @@ end
 
 function Window.Refresh()
     if not frame or not frame:IsShown() then return end
-    showTabs(addon.Series.AnyShort())
-    local entries = addon.Browse.List(saved().filters, searchText, showingShort)
+    showTabs()
+    local entries = addon.Browse.List(saved().filters, searchText, selectedTab)
     if not pickedSeries and entries[1] then pickedSeries = entries[1].series end
     rowPool:ReleaseAll()
     for index, entry in ipairs(entries) do showRow(rowPool:Acquire(), index, entry) end
     frame.listContent:SetHeight(math.max(ROW_HEIGHT, #entries * ROW_HEIGHT))
     frame.empty:SetShown(#entries == 0)
-    local noWatchedFaction = addon.Browse.FilterOn(saved().filters, "myReputation") and not addon.Series.WatchedFactionID()
+    local noWatchedFaction = selectedTab == "faction" and not addon.Series.WatchedFactionID()
     frame.empty:SetText(noWatchedFaction and "No faction shown as experience bar."
         or "No series. Untick a filter.")
     frame.count:SetText(#entries == 1 and "1 series" or (#entries .. " series"))

@@ -2,7 +2,8 @@
 --
 -- The filters are adapted from QuestChain's Browse by Tom (GPL-3.0), for what
 -- our data knows: a series' first quest level, minimum level and zone. My rep
--- is ours: the reputation its quests give with the watched faction.
+-- is ours: it sorts the series into tabs by the reputation they give with the
+-- watched faction (Browse.TabOf).
 local _, addon = ...
 local Browse = {}
 addon.Browse = Browse
@@ -14,7 +15,7 @@ Browse.FILTERS = {
     { key = "hideDone", label = "Hide done", default = true, tip = "Hide the series you've finished." },
     { key = "startedOnly", label = "Started", default = false, tip = "Only the series you've started." },
     { key = "myReputation", label = "My rep", default = false,
-      tip = "Series that give reputation with the faction you show as an experience bar (Reputation pane)." },
+      tip = "The series that give reputation with the faction you show as an experience bar (Reputation pane) get their own tab, named after it." },
 }
 
 -- A filter's saved value, or its default.
@@ -41,15 +42,11 @@ local function matchesSearch(series, searchText)
     return false
 end
 
-local function isWanted(series, info, savedFilters, searchText, playerLevel, playerZone, watchedFactionID)
+local function isWanted(series, info, savedFilters, searchText, playerLevel, playerZone)
     if not matchesSearch(series, searchText) then return false end
     if Browse.FilterOn(savedFilters, "hideDone") and info.finished then return false end
     if Browse.FilterOn(savedFilters, "startedOnly") and not info.started then return false end
     if Browse.FilterOn(savedFilters, "myZone") and addon.Series.ZoneName(series) ~= playerZone then return false end
-    if Browse.FilterOn(savedFilters, "myReputation")
-        and not (watchedFactionID and addon.Series.GivesReputation(series, watchedFactionID)) then
-        return false
-    end
     if Browse.FilterOn(savedFilters, "myLevel") and not info.started
         and (series.minLevel > playerLevel or isGrey(series.level)) then
         return false
@@ -65,9 +62,31 @@ local function inOrder(first, second)
     return first.series.steps[1][1] < second.series.steps[1][1]
 end
 
--- The short series (Series.IsShort) when short, else the others:
+-- The window's tab a series goes in: "short" (Series.IsShort) or "tales";
+-- with My rep on, those that give reputation with the watched faction go to
+-- "faction", whatever their length.
+function Browse.TabOf(series, savedFilters, watchedFactionID)
+    if Browse.FilterOn(savedFilters, "myReputation") and watchedFactionID
+        and addon.Series.GivesReputation(series, watchedFactionID) then
+        return "faction"
+    end
+    return addon.Series.IsShort(series) and "short" or "tales"
+end
+
+-- The tabs that have series, before the other filters and the search:
+-- { faction = true, tales = true, short = true }, each only when it has one.
+function Browse.TabsWithSeries(savedFilters)
+    local watchedFactionID = addon.Series.WatchedFactionID()
+    local tabs = {}
+    for _, series in ipairs(addon.Series.ForPlayer()) do
+        tabs[Browse.TabOf(series, savedFilters, watchedFactionID)] = true
+    end
+    return tabs
+end
+
+-- The series in the tab (Browse.TabOf), filtered and searched:
 -- { { series =, info = (Series.Info) }, ... }
-function Browse.List(savedFilters, searchText, short)
+function Browse.List(savedFilters, searchText, tab)
     local inLog = addon.Series.QuestsInLog()
     local playerLevel = UnitLevel("player")
     local playerZone = GetRealZoneText()
@@ -76,8 +95,8 @@ function Browse.List(savedFilters, searchText, short)
     local entries = {}
     for _, series in ipairs(addon.Series.ForPlayer()) do
         local info = addon.Series.Info(series, inLog)
-        if addon.Series.IsShort(series) == short
-            and isWanted(series, info, savedFilters, searchText, playerLevel, playerZone, watchedFactionID) then
+        if Browse.TabOf(series, savedFilters, watchedFactionID) == tab
+            and isWanted(series, info, savedFilters, searchText, playerLevel, playerZone) then
             entries[#entries + 1] = { series = series, info = info }
         end
     end

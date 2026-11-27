@@ -58,14 +58,6 @@ function Series.ForPlayer()
     return seriesForPlayer
 end
 
--- One of them is short: the window has its Short tab.
-function Series.AnyShort()
-    for _, series in ipairs(seriesForPlayer) do
-        if Series.IsShort(series) then return true end
-    end
-    return false
-end
-
 local function isQuestDone(questID)
     return C_QuestLog.IsQuestFlaggedCompleted(questID)
 end
@@ -221,14 +213,15 @@ end
 local EXALTED = 8
 
 -- The player's standing with the faction, from the game: reaction (1 Hated
--- to 8 Exalted), the reputation into it (value) and its bar's size, as the
--- game's Reputation pane shows them; nil when the game has none.
+-- to 8 Exalted; capped at Exalted), the reputation into it (value) and its
+-- bar's size, as the game's Reputation pane shows them; nil when the game
+-- has none.
 function Series.Standing(factionID)
     local faction = C_Reputation.GetFactionDataByID(factionID)
     if not (faction and faction.reaction and faction.nextReactionThreshold) then return nil end
     return {
         reaction = faction.reaction,
-        isWatched = faction.isWatched,
+        capped = faction.reaction >= EXALTED,
         value = faction.currentStanding - faction.currentReactionThreshold,
         size = faction.nextReactionThreshold - faction.currentReactionThreshold,
     }
@@ -237,7 +230,7 @@ end
 -- The next standing up (its reaction) when gain reaches it, else nil. Only
 -- the next one: a gain past it still names that one.
 function Series.StandingReached(standing, gain)
-    if not standing or standing.reaction >= EXALTED or gain <= 0 then return nil end
+    if not standing or standing.capped or gain <= 0 then return nil end
     if standing.value + gain >= standing.size then return standing.reaction + 1 end
 end
 

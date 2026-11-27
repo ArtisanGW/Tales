@@ -6,8 +6,8 @@
 - The game's dungeon icon after the name of each series that goes into a dungeon
 - The short series have their own Short tab in the window, and their steps get the 2/15 tag in the quest log: shown by default
 - An Options button in the window opens Options > AddOns > Tales
-- My rep filter: the series that give reputation with the faction you show as an experience bar
-- Reputation: a green arrow and the next standing when the steps left would reach it; the bar's numbers for the faction you show as an experience bar
+- My rep: the series that give reputation with the faction you show as an experience bar get their own tab, named after it, before Tales and Short
+- Reputation: a green arrow and the next standing when the steps left would reach it; your reputation with each faction on the right
 - Options > AddOns > Tales: Fewest steps (3 by default) sets which series are short; Hide short series takes them out of the window and the quest log. Both replace the Trivial series option
 
 ## 0.3.0

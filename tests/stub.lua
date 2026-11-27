@@ -100,6 +100,7 @@ function Widget:GetRight() return 30 end
 UISpecialFrames = {}
 -- The game's tab helpers: which tab is picked, and the tabs' look for it.
 PanelTemplates_SetNumTabs = function(frame, numTabs) frame.numTabs = numTabs end
+PanelTemplates_TabResize = function() end
 PanelTemplates_SetTab = function(frame, selectedTab)
     frame.selectedTab = selectedTab
     for index = 1, frame.numTabs do _G[frame.globalName .. "Tab" .. index].selected = index == selectedTab end
