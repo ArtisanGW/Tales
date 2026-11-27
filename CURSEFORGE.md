@@ -37,7 +37,7 @@ Many quests are one step of a longer story, but the game never says which, or ho
 
 **Options > AddOns > Tales:**
 - Minimap button: on by default
-- Fewest steps: series with fewer steps go to the Short tab, 3 by default
+- Fewest steps: series with fewer steps go to the Short tab, 3 by default; also in the window, right of the search box
 - Hide short series: takes them out of the window and the quest log, off by default
 
 The series and their rewards come from Wowhead's quest series, the quest givers' places from QuestieDB's data. Quest names are the game's own once it knows them.

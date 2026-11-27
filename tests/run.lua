@@ -421,7 +421,7 @@ row("Pair"):Click()
 check(find(function(widget) return (widget.text or ""):find("Trivial, 2 steps, level 19", 1, true) end) ~= nil,
     "the right side shows the picked short series")
 tab("short").scripts.OnEnter(tab("short"))
-check((harness.tooltipLines[2] or ""):find("Series under 3 steps.", 1, true) == 1, "the tab's tooltip says which series are short")
+check((harness.tooltipLines[2] or ""):find("Series under 3 steps (Fewest steps).", 1, true) == 1, "the tab's tooltip says which series are short")
 TalesDB.fewestSteps = 4
 addon.Series.Build()
 addon.Window.Refresh()
@@ -448,6 +448,24 @@ TalesDB.hideShort = false
 addon.Series.Build()
 addon.Window.Refresh()
 check(addon.Series.Find(61) ~= nil and tab("short"):IsShown() and tab("tales").selected, "off again: the Short tab is back")
+
+-- Fewest steps in the window: the game's slider with steppers, right of the
+-- search box, the same setting as the Options page's.
+local stepsSlider = TalesFrame.fewestSteps
+check(stepsSlider.template == "MinimalSliderWithSteppersTemplate" and stepsSlider.LeftText:GetText() == "Fewest steps"
+    and stepsSlider.RightText:GetText() == "3", "the window's Fewest steps slider shows the setting: 3")
+check(stepsSlider.minValue == 2 and stepsSlider.maxValue == addon.Settings.MostSteps(), "it goes from 2 to the longest series")
+stepsSlider.Forward:Click()
+check(TalesDB.fewestSteps == 4 and stepsSlider.RightText:GetText() == "4" and listedNames() == "Long",
+    "its right arrow: Fewest steps 4, the Tales tab keeps the longer series only")
+tab("short"):Click()
+check(row("Short") ~= nil and row("Pair") ~= nil, "and the 3-step series join the Short tab")
+tab("tales"):Click()
+stepsSlider.Back:Click()
+stepsSlider.Back:Click()
+check(TalesDB.fewestSteps == 2 and not tab("short"):IsShown() and row("Pair") ~= nil, "at 2: one list, no tabs")
+Settings.SetValue("Tales_fewestSteps", 3)
+check(stepsSlider.RightText:GetText() == "3" and tab("short"):IsShown(), "changed on the Options page: the window's slider follows")
 
 -- The panels wear the game's menu art: the list the communities list's, the steps a spellbook page.
 local function panelHasTexture(panel, test)

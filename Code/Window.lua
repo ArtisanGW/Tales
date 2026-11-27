@@ -1,9 +1,10 @@
 -- The browse window: the series you can do, filtered and searched, on the
--- left (in tabs: with My rep on, those giving the watched faction's
+-- left (Fewest steps, right of the search box, sets which are short; in tabs: with My rep on, those giving the watched faction's
 -- reputation; the others; the short ones); the picked one's steps on the right
 -- (SeriesDetail.lua).
 -- Built from the game's templates (PortraitFrameTemplate, InsetFrameTemplate,
--- UICheckButtonTemplate, SearchBoxTemplate, PanelTopTabButtonTemplate,
+-- UICheckButtonTemplate, SearchBoxTemplate, MinimalSliderWithSteppersTemplate,
+-- PanelTopTabButtonTemplate,
 -- UIPanelScrollFrameTemplate), its
 -- panels dressed in the game's menu art (PanelArt.lua), and
 -- shown with a plain Show(), never ShowUIPanel, so it stays out of the game's
@@ -20,8 +21,9 @@ addon.Window = Window
 
 local WIDTH, HEIGHT = 700, 544
 local LIST_WIDTH = 340
--- The header, top to bottom: the filters, the search box.
+-- The header, top to bottom: the filters, the search box (Fewest steps on its right).
 local FILTERS_TOP, SEARCH_TOP = 30, 58
+local FEWEST_STEPS_WIDTH, FEWEST_STEPS_RIGHT = 200, 34
 local LIST_TOP = 88
 -- The tabs sit on the panels' top edge; with only one tab to show they are
 -- hidden and the panels start higher up.
@@ -156,6 +158,34 @@ local function buildSearch()
     end)
 end
 
+-- The Options page's Fewest steps (Settings.lua), as the game's slider with
+-- steppers: the controller's A presses its arrows.
+local function buildFewestSteps()
+    local stepsSlider = CreateFrame("Frame", nil, frame, "MinimalSliderWithSteppersTemplate")
+    stepsSlider:SetSize(FEWEST_STEPS_WIDTH, 20)
+    stepsSlider:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -FEWEST_STEPS_RIGHT, -SEARCH_TOP)
+    stepsSlider.LeftText:SetFontObject("GameFontHighlightSmall")
+    stepsSlider.RightText:SetFontObject("GameFontHighlightSmall")
+    local mostSteps = addon.Settings.MostSteps()
+    local Label = MinimalSliderWithSteppersMixin.Label
+    stepsSlider:Init(addon.Settings.Get().fewestSteps, 2, mostSteps, mostSteps - 2, {
+        [Label.Left] = CreateMinimalSliderFormatter(Label.Left, "Fewest steps"),
+        [Label.Right] = CreateMinimalSliderFormatter(Label.Right, function(value) return tostring(math.floor(value + 0.5)) end),
+    })
+    stepsSlider:RegisterCallback(MinimalSliderWithSteppersMixin.Event.OnValueChanged, function(_, value)
+        frame.listScroll:SetVerticalScroll(0)
+        addon.Settings.SetFewestSteps(math.floor(value + 0.5))
+    end, stepsSlider)
+    stepsSlider.Slider:HookScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+        GameTooltip:SetText("Fewest steps", 1, 1, 1)
+        GameTooltip:AddLine(addon.Settings.FEWEST_STEPS_TIP, nil, nil, nil, true)
+        GameTooltip:Show()
+    end)
+    stepsSlider.Slider:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    frame.fewestSteps = stepsSlider
+end
+
 local function buildList()
     local inset = CreateFrame("Frame", nil, frame, "InsetFrameTemplate")
     inset:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 8, 30)
@@ -208,7 +238,7 @@ local function tabTip(key)
         return factionName and ("Series that give reputation with %s."):format(factionName)
             or "No faction shown as experience bar (Reputation pane)."
     elseif key == "short" then
-        return ("Series under %d steps.\n\nOptions > AddOns > Tales: Fewest steps."):format(fewestSteps)
+        return ("Series under %d steps (Fewest steps)."):format(fewestSteps)
     end
     return ("Series of %d steps or more."):format(fewestSteps)
 end
@@ -308,6 +338,7 @@ local function build()
     buildFilters()
     buildSearch()
     buildList()
+    buildFewestSteps()
     buildDetail()
     buildTabs()
     buildOptionsButton()
@@ -321,6 +352,9 @@ end
 
 function Window.Refresh()
     if not frame or not frame:IsShown() then return end
+    -- Changed on the Options page: the window's slider follows.
+    local fewestSteps = addon.Settings.Get().fewestSteps
+    if math.floor(frame.fewestSteps.Slider:GetValue() + 0.5) ~= fewestSteps then frame.fewestSteps:SetValue(fewestSteps) end
     showTabs()
     local entries = addon.Browse.List(saved().filters, searchText, selectedTab)
     if not pickedSeries and entries[1] then pickedSeries = entries[1].series end

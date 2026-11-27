@@ -64,6 +64,7 @@ CreateFrame = function(kind, name, parent, template)
     frame.template = template
     if template == "UICheckButtonTemplate" then frame.Text = frame:CreateFontString() end
     if template == "InsetFrameTemplate" then frame.Bg = frame:CreateTexture() end
+    if template == "MinimalSliderWithSteppersTemplate" then harness.sliderWithSteppers(frame) end
     if name then _G[name] = frame; frame.globalName = name end
     frames[#frames + 1] = frame
     return frame
@@ -261,15 +262,56 @@ hooksecurefunc = function(target, name, hook)
     local previous = target[name]
     target[name] = previous and function(...) previous(...); hook(...) end or hook
 end
--- The game's Settings API: enough to register the Options page, and which page opens.
+-- The game's slider with steppers: its labels, its value, and its arrows,
+-- which move it a step and tell the callback.
+MinimalSliderWithSteppersMixin = {
+    Label = { Left = 1, Right = 2 },
+    Event = { OnValueChanged = "OnValueChanged" },
+}
+CreateMinimalSliderFormatter = function(_, value)
+    if type(value) == "function" then return value end
+    return function() return value end
+end
+function harness.sliderWithSteppers(frame)
+    frame.LeftText, frame.RightText = frame:CreateFontString(), frame:CreateFontString()
+    frame.Labels = { frame.LeftText, frame.RightText }
+    frame.Slider = CreateFrame("Slider", nil, frame)
+    frame.Back, frame.Forward = CreateFrame("Button", nil, frame), CreateFrame("Button", nil, frame)
+    local function setValue(value, notify)
+        frame.Slider.value = math.max(frame.minValue, math.min(frame.maxValue, value))
+        for labelID, formatter in pairs(frame.formatters) do frame.Labels[labelID]:SetText(formatter(frame.Slider.value)) end
+        if notify and frame.onValueChanged then frame.onValueChanged(frame.callbackOwner, frame.Slider.value) end
+    end
+    function frame.Slider:GetValue() return self.value end
+    function frame:Init(value, minValue, maxValue, _, formatters)
+        frame.minValue, frame.maxValue, frame.formatters = minValue, maxValue, formatters
+        setValue(value, false)
+    end
+    function frame:SetValue(value) setValue(value, true) end
+    function frame:RegisterCallback(_, callback, owner) frame.onValueChanged, frame.callbackOwner = callback, owner end
+    frame.Back:SetScript("OnClick", function() setValue(frame.Slider.value - 1, true) end)
+    frame.Forward:SetScript("OnClick", function() setValue(frame.Slider.value + 1, true) end)
+end
+-- The game's Settings API: enough to register the Options page, change a
+-- setting (its callback runs) and which page opens.
+local settingsByVariable, settingCallbacks = {}, {}
 Settings = {
     VarType = { Boolean = "boolean", Number = "number" },
     RegisterVerticalLayoutCategory = function(name) return { GetID = function() return name end } end,
-    RegisterAddOnSetting = function() return {} end,
+    RegisterAddOnSetting = function(_, variable, variableKey, variableTable)
+        settingsByVariable[variable] = { key = variableKey, table = variableTable }
+        return {}
+    end,
     CreateCheckbox = function() end,
     CreateSliderOptions = function() return {} end,
     CreateSlider = function() end,
-    SetOnValueChangedCallback = function() end,
+    SetOnValueChangedCallback = function(variable, callback) settingCallbacks[variable] = callback end,
+    SetValue = function(variable, value)
+        local setting = settingsByVariable[variable]
+        if setting.table[setting.key] == value then return end
+        setting.table[setting.key] = value
+        settingCallbacks[variable]()
+    end,
     RegisterAddOnCategory = function() end,
     OpenToCategory = function(categoryID) harness.openedOptions = categoryID end,
 }
