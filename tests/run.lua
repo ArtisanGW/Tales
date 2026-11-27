@@ -352,6 +352,7 @@ check(row("Pair") == nil and row("Long") ~= nil, "the first tab leaves the short
 check(TalesFrame.list.point[5] == -112 and TalesFrame.detail.point[5] == -112, "both panels sit under the tabs")
 tab(2):Click()
 check(tab(2).selected and listedNames() == "Pair" and countText() == "1 series", "the Short tab lists the short series")
+check(TalesFrame.heading:GetText() == "Short", "the list's heading names the open tab")
 row("Pair"):Click()
 check(find(function(widget) return (widget.text or ""):find("Trivial, 2 steps, level 19", 1, true) end) ~= nil,
     "the right side shows the picked short series")

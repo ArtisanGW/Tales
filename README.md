@@ -4,7 +4,7 @@ Wowhead's quest series for WoW Forever: a window to browse them, and their steps
 
 - The window (`/tales`, the minimap button, the map button or the addon compartment): the series you can do, started ones first, then by level.
   - The game's dungeon icon after the name of a series that goes into a dungeon (one of its quests has the game's Dungeon tag).
-  - Two of the game's top tabs over the list: Tales, the series of Fewest steps or more, and Short, the others. With no short series (Fewest steps 2, or Hide short series on) the tabs are hidden.
+  - Two of the game's top tabs over the list: Tales, the series of Fewest steps or more, and Short, the others. The list's heading names the open tab. With no short series (Fewest steps 2, or Hide short series on) the tabs are hidden.
   - Filters: My level, My zone, Hide done, Started. They are kept.
   - Search: a series' name or any of its quests' names.
   - The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next).

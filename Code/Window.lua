@@ -25,7 +25,7 @@ local LIST_TOP = 88
 -- with no short series they are hidden and the panels start higher up.
 local TABS_TOP = 80
 local TAB_HEIGHT = 32
--- The list panel's heading is the window's name; the rows sit below it
+-- The list panel's heading names the open tab; the rows sit below it
 -- (PanelArt.BELOW_HEADING), inside the panel's gold bars
 -- (PanelArt.CommunitiesList), and the scroll bar takes the right side.
 local LIST_INSET_LEFT, LIST_INSET_RIGHT, LIST_INSET_BOTTOM = 14, 36, 10
@@ -160,7 +160,6 @@ local function buildList()
     addon.PanelArt.CommunitiesList(inset)
     -- The list's name, in the game's gold.
     frame.heading = addon.PanelArt.Heading(inset, NORMAL_FONT_COLOR)
-    frame.heading:SetText("Tales")
     frame.listScroll = CreateFrame("ScrollFrame", "TalesListScroll", inset, "UIPanelScrollFrameTemplate")
     frame.listScroll:SetPoint("TOPLEFT", LIST_INSET_LEFT, -addon.PanelArt.BELOW_HEADING)
     frame.listScroll:SetPoint("BOTTOMRIGHT", -LIST_INSET_RIGHT, LIST_INSET_BOTTOM)
@@ -212,11 +211,14 @@ local function buildTabs()
     PanelTemplates_SetNumTabs(frame, #TABS)
 end
 
--- The tabs while there are short series; the panels under them.
+-- The tabs while there are short series; the panels under them. The list's
+-- heading names the open tab.
 local function showTabs(shown)
     if not shown then showingShort = false end
     for index in ipairs(TABS) do _G["TalesFrameTab" .. index]:SetShown(shown) end
-    PanelTemplates_SetTab(frame, showingShort and 2 or 1)
+    local selectedTab = showingShort and 2 or 1
+    PanelTemplates_SetTab(frame, selectedTab)
+    frame.heading:SetText(TABS[selectedTab].label)
     local top = shown and TABS_TOP + TAB_HEIGHT or LIST_TOP
     frame.list:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -top)
     frame.detail:SetPoint("TOPLEFT", frame, "TOPLEFT", 8 + LIST_WIDTH + 6, -top)
