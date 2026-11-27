@@ -41,6 +41,8 @@ do
         "it starts with An Earnest Proposition; the four Components of Importance are one step")
     check(addon.QuestRewards[8912].items[1][1] > 0 and addon.QuestGivers[8912] ~= nil and addon.QuestRewards[95].xp == 1000,
         "its quests' rewards and givers join the others', which stay as they were")
+    check(addon.DungeonQuests[8966] and addon.DungeonQuests[166] and not addon.DungeonQuests[8922],
+        "its dungeon quests join the others: The Left Piece of Lord Valthalak's Amulet is one, A Supernatural Device isn't")
 end
 
 local function series(name, status, faction, classes, level, minLevel, zoneID, steps)
