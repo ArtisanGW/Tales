@@ -450,7 +450,7 @@ addon.Window.Refresh()
 check(addon.Series.Find(61) ~= nil and tab("short"):IsShown() and tab("tales").selected, "off again: the Short tab is back")
 
 -- Fewest steps in the window: the game's slider with steppers, right of the
--- search box, the same setting as the Options page's.
+-- search box; the Options page no longer has it.
 local stepsSlider = TalesFrame.fewestSteps
 check(stepsSlider.template == "MinimalSliderWithSteppersTemplate" and stepsSlider.LeftText:GetText() == "Fewest steps"
     and stepsSlider.RightText:GetText() == "3", "the window's Fewest steps slider shows the setting: 3")
@@ -464,8 +464,8 @@ tab("tales"):Click()
 stepsSlider.Back:Click()
 stepsSlider.Back:Click()
 check(TalesDB.fewestSteps == 2 and not tab("short"):IsShown() and row("Pair") ~= nil, "at 2: one list, no tabs")
-Settings.SetValue("Tales_fewestSteps", 3)
-check(stepsSlider.RightText:GetText() == "3" and tab("short"):IsShown(), "changed on the Options page: the window's slider follows")
+stepsSlider.Forward:Click()
+check(TalesDB.fewestSteps == 3 and tab("short"):IsShown(), "back to 3: the Short tab is back")
 
 -- The panels wear the game's menu art: the list the communities list's, the steps a spellbook page.
 local function panelHasTexture(panel, test)

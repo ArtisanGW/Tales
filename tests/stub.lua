@@ -287,31 +287,17 @@ function harness.sliderWithSteppers(frame)
         frame.minValue, frame.maxValue, frame.formatters = minValue, maxValue, formatters
         setValue(value, false)
     end
-    function frame:SetValue(value) setValue(value, true) end
     function frame:RegisterCallback(_, callback, owner) frame.onValueChanged, frame.callbackOwner = callback, owner end
     frame.Back:SetScript("OnClick", function() setValue(frame.Slider.value - 1, true) end)
     frame.Forward:SetScript("OnClick", function() setValue(frame.Slider.value + 1, true) end)
 end
--- The game's Settings API: enough to register the Options page, change a
--- setting (its callback runs) and which page opens.
-local settingsByVariable, settingCallbacks = {}, {}
+-- The game's Settings API: enough to register the Options page, and which page opens.
 Settings = {
     VarType = { Boolean = "boolean", Number = "number" },
     RegisterVerticalLayoutCategory = function(name) return { GetID = function() return name end } end,
-    RegisterAddOnSetting = function(_, variable, variableKey, variableTable)
-        settingsByVariable[variable] = { key = variableKey, table = variableTable }
-        return {}
-    end,
+    RegisterAddOnSetting = function() return {} end,
     CreateCheckbox = function() end,
-    CreateSliderOptions = function() return {} end,
-    CreateSlider = function() end,
-    SetOnValueChangedCallback = function(variable, callback) settingCallbacks[variable] = callback end,
-    SetValue = function(variable, value)
-        local setting = settingsByVariable[variable]
-        if setting.table[setting.key] == value then return end
-        setting.table[setting.key] = value
-        settingCallbacks[variable]()
-    end,
+    SetOnValueChangedCallback = function() end,
     RegisterAddOnCategory = function() end,
     OpenToCategory = function(categoryID) harness.openedOptions = categoryID end,
 }

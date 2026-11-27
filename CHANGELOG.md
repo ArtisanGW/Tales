@@ -8,8 +8,7 @@
 - An Options button in the window opens Options > AddOns > Tales
 - My rep: the series that give reputation with the faction you show as an experience bar get their own tab, named after it, before Tales and Short
 - Reputation: a green arrow and the next standing when the steps left would reach it; your reputation with each faction on the right
-- Options > AddOns > Tales: Fewest steps (3 by default) sets which series are short; Hide short series takes them out of the window and the quest log. Both replace the Trivial series option
-- Fewest steps is also in the window, right of the search box: set it to 6 and the Tales tab lists the series of 6 steps or more
+- Fewest steps, right of the window's search box (3 by default), sets which series are short: at 6, the Tales tab lists the series of 6 steps or more. Options > AddOns > Tales: Hide short series takes them out of the window and the quest log. Both replace the Trivial series option
 
 ## 0.3.0
 

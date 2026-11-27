@@ -158,8 +158,8 @@ local function buildSearch()
     end)
 end
 
--- The Options page's Fewest steps (Settings.lua), as the game's slider with
--- steppers: the controller's A presses its arrows.
+-- Fewest steps (saved with the settings, Settings.lua), as the game's slider
+-- with steppers: the controller's A presses its arrows.
 local function buildFewestSteps()
     local stepsSlider = CreateFrame("Frame", nil, frame, "MinimalSliderWithSteppersTemplate")
     stepsSlider:SetSize(FEWEST_STEPS_WIDTH, 20)
@@ -179,7 +179,7 @@ local function buildFewestSteps()
     stepsSlider.Slider:HookScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
         GameTooltip:SetText("Fewest steps", 1, 1, 1)
-        GameTooltip:AddLine(addon.Settings.FEWEST_STEPS_TIP, nil, nil, nil, true)
+        GameTooltip:AddLine("Series with fewer steps go to the Short tab.\n\nAt 2, all series are in one list.", nil, nil, nil, true)
         GameTooltip:Show()
     end)
     stepsSlider.Slider:HookScript("OnLeave", function() GameTooltip:Hide() end)
@@ -352,9 +352,6 @@ end
 
 function Window.Refresh()
     if not frame or not frame:IsShown() then return end
-    -- Changed on the Options page: the window's slider follows.
-    local fewestSteps = addon.Settings.Get().fewestSteps
-    if math.floor(frame.fewestSteps.Slider:GetValue() + 0.5) ~= fewestSteps then frame.fewestSteps:SetValue(fewestSteps) end
     showTabs()
     local entries = addon.Browse.List(saved().filters, searchText, selectedTab)
     if not pickedSeries and entries[1] then pickedSeries = entries[1].series end
