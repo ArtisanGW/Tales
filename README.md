@@ -22,7 +22,7 @@ Only the series your faction and class can do are used. A quest in several serie
 
 `Data/SeriesData.lua`, `Data/QuestRewards.lua` and `Data/QuestGivers.lua` (where each quest's giver stands, from QuestieDB's data, GPLv3: `_Dev/forever-quest-givers.csv`) are generated from Story Mode's `_Dev/forever-quest-series.csv` (758 Wowhead series of 2 or more steps) and `_Dev/forever-quest-rewards.csv` (each of their quests' XP, money, items, choices and reputation, from Wowhead's quest list):
 
-    node tools/build-data.mjs ../StoryMode.worktrees/new-quest-lines/_Dev/forever-quest-series.csv ../StoryMode.worktrees/new-quest-lines/_Dev/forever-quest-rewards.csv ../StoryMode.worktrees/new-quest-lines/_Dev/forever-quest-givers.csv
+    node tools/build-data.mjs ../StoryMode/_Dev/forever-quest-series.csv ../StoryMode/_Dev/forever-quest-rewards.csv ../StoryMode/_Dev/forever-quest-givers.csv
 
 Quest names: the game's own once it knows them, else Wowhead's English ones. Wowhead's data is for this private proof of concept; check Wowhead's terms before publishing it.
 
