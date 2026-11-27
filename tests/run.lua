@@ -31,6 +31,18 @@ do
     assert(loadfile("Data/DungeonQuests.lua"))("Tales", addon)
     check(addon.DungeonQuests[166] and not addon.DungeonQuests[95],
         "the generated dungeon quests: The Defias Brotherhood (Deadmines) is one, Sven's Revenge isn't")
+    local seriesCount = #addon.SeriesList
+    assert(loadfile("Data/TierSet.lua"))("Tales", addon)
+    local tierSet = addon.SeriesList[seriesCount + 1]
+    check(#addon.SeriesList == seriesCount + 16 and tierSet.tierSet and tierSet.name == "Tier 0.5 set"
+        and tierSet.faction == "Alliance" and tierSet.classes[1] == "WARRIOR" and #tierSet.steps == 29,
+        "the Tier 0.5 set joins the series: 16 of them, the Alliance warriors' first, 29 steps")
+    check(tierSet.names[tierSet.steps[1][1]] == "An Earnest Proposition" and #tierSet.steps[20] == 4,
+        "it starts with An Earnest Proposition; the four Components of Importance are one step")
+    check(addon.QuestRewards[8912].items[1][1] > 0 and addon.QuestGivers[8912] ~= nil and addon.QuestRewards[95].xp == 1000,
+        "its quests' rewards and givers join the others', which stay as they were")
+    check(addon.DungeonQuests[8966] and addon.DungeonQuests[166] and not addon.DungeonQuests[8922],
+        "its dungeon quests join the others: The Left Piece of Lord Valthalak's Amulet is one, A Supernatural Device isn't")
 end
 
 local function series(name, status, faction, classes, level, minLevel, zoneID, steps)
@@ -44,7 +56,7 @@ end
 local SERIES = {
     series("Short", "routine", "Both", {}, 10, 8, 12, { { 1 }, { 2 }, { 3 } }),
     series("Long", "epic", "Alliance", {}, 20, 18, 12, { { 1 }, { 4 }, { 5, 6 }, { 7 } }),
-    series("Horde only", "immersive", "Horde", {}, 30, 28, 12, { { 8 }, { 9 }, { 10 } }),
+    series("Horde only", "immersive", "Horde", {}, 30, 28, 12, { { 8 }, { 9 }, { 10 }, { 14 }, { 15 }, { 16 } }),
     series("Mage only", "immersive", "Both", { "MAGE" }, 30, 28, -161, { { 11 }, { 12 }, { 13 } }),
     series("Logged", "routine", "Both", {}, 25, 22, 12, { { 20 }, { 21 }, { 22 } }),
     series("High", "routine", "Both", {}, 30, 28, 12, { { 30 }, { 31 }, { 32 } }),
@@ -52,6 +64,9 @@ local SERIES = {
     series("Zone", "immersive", "Both", {}, 21, 19, 10, { { 50 }, { 51 }, { 52 } }),
     series("Pair", "trivial", "Both", {}, 19, 17, 12, { { 60 }, { 61 } }),
 }
+local tierSet = series("Tier 0.5 set", "legendary", "Alliance", { "WARRIOR" }, 60, 58, 12, { { 70 }, { 71 }, { 72 }, { 73 }, { 74 }, { 75 } })
+tierSet.tierSet = true
+SERIES[#SERIES + 1] = tierSet
 SERIES[2].names[4] = "Second"
 harness.areaNames = { [10] = "Duskwood", [12] = "Elwynn Forest" }
 
@@ -160,7 +175,7 @@ SERIES[2].name = "Long"
 addon.Window.Refresh()
 
 checkbox("My level"):Click()
-check(listedNames() == "Short,Long,Logged,Zone,High", "My level off: series above your level show too")
+check(listedNames() == "Short,Long,Logged,Zone,High,Tier 0.5 set", "My level off: series above your level show too")
 check(row("High").progress:GetText():find("Level 28", 1, true) ~= nil, "a series you can't start yet shows its level")
 checkbox("Hide done"):Click()
 check(row("Finished").progress:GetText():find("Done", 1, true) ~= nil, "Hide done off: finished series show as done")
@@ -171,6 +186,16 @@ harness.zone = "Duskwood"
 checkbox("My zone"):Click()
 check(listedNames() == "Zone" and countText() == "1 series", "My zone: only series that start where you are")
 checkbox("My zone"):Click()
+TalesFrame.fewestSteps:SetValue(4)
+checkbox("Dungeons"):Click()
+check(listedNames() == "Long" and countText() == "1 series" and TalesDB.fewestSteps == 2
+    and TalesFrame.fewestSteps.RightText:GetText() == "2", "Dungeons: only series with a quest the game tags Dungeon, Fewest steps at 2")
+TalesFrame.fewestSteps.Forward:Click()
+check(TalesDB.fewestSteps == 3, "the slider still moves with Dungeons on")
+checkbox("Dungeons"):Click()
+check(TalesDB.fewestSteps == 4 and TalesFrame.fewestSteps.RightText:GetText() == "4" and TalesDB.fewestStepsBeforeDungeons == nil,
+    "Dungeons off: Fewest steps back to what it was")
+TalesFrame.fewestSteps:SetValue(3)
 check(TalesDB.filters.myLevel == false and TalesDB.filters.myZone == false, "the filters are saved")
 
 -- Search: the series' name or a quest's, in the game's language when it knows it.
@@ -428,7 +453,7 @@ addon.Window.Refresh()
 check(listedNames() == "Short,Finished,Pair,Zone,Logged,High" and tab("short").selected,
     "Fewest steps 4: the 3-step series are short too")
 tab("tales"):Click()
-check(listedNames() == "Long", "and the first tab keeps the longer ones")
+check(listedNames() == "Long,Tier 0.5 set", "and the first tab keeps the longer ones")
 tab("short"):Click()
 TalesDB.fewestSteps = 2
 addon.Series.Build()
@@ -454,9 +479,11 @@ check(addon.Series.Find(61) ~= nil and tab("short"):IsShown() and tab("tales").s
 local stepsSlider = TalesFrame.fewestSteps
 check(stepsSlider.template == "MinimalSliderWithSteppersTemplate" and stepsSlider.LeftText:GetText() == "Fewest steps"
     and stepsSlider.RightText:GetText() == "3", "the window's Fewest steps slider shows the setting: 3")
-check(stepsSlider.minValue == 2 and stepsSlider.maxValue == addon.Settings.MostSteps(), "it goes from 2 to the longest series")
+check(addon.Settings.MostSteps() == 4, "the longest series this character can do: the 6-step Horde one and the Tier 0.5 set don't count")
+check(stepsSlider.minValue == 2 and stepsSlider.maxValue == 5 and addon.Settings.TierSetStop() == 5,
+    "it goes from 2 to the longest series, and one more stop for the Tier 0.5 set")
 stepsSlider.Forward:Click()
-check(TalesDB.fewestSteps == 4 and stepsSlider.RightText:GetText() == "4" and listedNames() == "Long",
+check(TalesDB.fewestSteps == 4 and stepsSlider.RightText:GetText() == "4" and listedNames() == "Long,Tier 0.5 set",
     "its right arrow: Fewest steps 4, the Tales tab keeps the longer series only")
 tab("short"):Click()
 check(row("Short") ~= nil and row("Pair") ~= nil, "and the 3-step series join the Short tab")
@@ -466,6 +493,12 @@ stepsSlider.Back:Click()
 check(TalesDB.fewestSteps == 2 and not tab("short"):IsShown() and row("Pair") ~= nil, "at 2: one list, no tabs")
 stepsSlider.Forward:Click()
 check(TalesDB.fewestSteps == 3 and tab("short"):IsShown(), "back to 3: the Short tab is back")
+stepsSlider.Forward:Click()
+stepsSlider.Forward:Click()
+check(TalesDB.fewestSteps == 5 and stepsSlider.RightText:GetText() == "T0.5" and listedNames() == "Tier 0.5 set",
+    "its last stop, T0.5: the Tales tab holds only the Tier 0.5 set")
+stepsSlider.Back:Click()
+stepsSlider.Back:Click()
 
 -- The panels wear the game's menu art: the list the communities list's, the steps a spellbook page.
 local function panelHasTexture(panel, test)

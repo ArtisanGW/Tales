@@ -5,9 +5,10 @@
 First release.
 
 - The Tales window (/tales, the minimap button, the map button or the addon compartment): the quest series you can do, started ones first, then by level
-- Filters: My level, My zone, Hide done, Started, My rep; search a series' name or any of its quests' names
+- Filters: My level, My zone, Hide done, Started, My rep, Dungeons (all lengths: Fewest steps goes to 2 until it's off); search a series' name or any of its quests' names
 - The game's dungeon icon after the name of each series that goes into a dungeon
 - The short series in their own Short tab; Fewest steps, right of the search box (3 by default), sets which are short: at 6, the Tales tab lists the series of 6 steps or more
+- The Tier 0.5 set: the Dungeon Set 2 quest line for your class; Fewest steps' last stop, T0.5, shows only it
 - My rep: the series that give reputation with the faction you show as an experience bar get their own tab, named after it
 - The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next)
 - A button to the next step: Focus quest when it's in your log, else a map pin on its quest giver
