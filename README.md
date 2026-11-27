@@ -1,4 +1,4 @@
-# Tales (proof of concept)
+# Tales
 
 Wowhead's quest series for WoW Forever: a window to browse them, and their steps in the game's own quest log.
 
@@ -34,7 +34,7 @@ Only the series your faction and class can do are used. A quest in several serie
 
     luajit tools/build-dungeon-quests.lua "<game>/WTF/Account/<account>/SavedVariables/DevQuestTagProbe.lua"
 
-Quest names: the game's own once it knows them, else Wowhead's English ones. Wowhead's data is for this private proof of concept; check Wowhead's terms before publishing it.
+Quest names: the game's own once it knows them, else Wowhead's English ones. Wowhead's terms (ZAM EULA, sections 4, 8 and 15) don't allow redistributing its data without ZAM's written permission (feedback@wowhead.com): no public release until that's settled.
 
 ## Tests
 

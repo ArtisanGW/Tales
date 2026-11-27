@@ -1,4 +1,4 @@
--- Tales (proof of concept)
+-- Tales
 -- Wowhead's quest series for WoW Forever: a browse window of the series you
 -- can do, and their steps in the game's quest log.
 -- A vanilla addon: it uses only the game, never another addon. Its own event

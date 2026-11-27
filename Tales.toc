@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Tales
-## Notes: Proof of concept: Wowhead's quest series. A window to browse the series you can do, and a "2/15" tag after each step in the quest log. Opens from the minimap button, the map button or /tales.
+## Notes: Wowhead's quest series. A window to browse the series you can do, and a "2/15" tag after each step in the quest log. Opens from the minimap button, the map button or /tales.
 ## Author: Artisan
 ## Version: @project-version@
 ## Category: Quests
