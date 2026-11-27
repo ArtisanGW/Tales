@@ -276,6 +276,12 @@ check(UISpecialFrames[1] == "TalesFrame", "Escape closes the window")
 Tales_OnAddonCompartmentClick()
 check(not TalesFrame:IsShown(), "the addon compartment entry closes it again")
 
+-- The Options button: closes the window, opens Options > AddOns > Tales.
+SlashCmdList.TALES("")
+local optionsButton = find(function(widget) return widget.template == "UIPanelButtonTemplate" and widget.text == "Options" end)
+optionsButton:Click()
+check(not TalesFrame:IsShown() and harness.openedOptions == "Tales", "the Options button closes the window and opens its Options page")
+
 -- The minimap button: on by default, opens and closes the window, stays where it's dragged.
 local minimapButton = _G.TalesMinimapButton
 check(minimapButton ~= nil and minimapButton:IsShown() and TalesDB.showMinimapButton == true, "the minimap button shows by default")

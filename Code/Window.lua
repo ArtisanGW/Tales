@@ -11,7 +11,8 @@
 -- map button (no tooltip opens); the D-pad goes down to the item rewards and
 -- scrolls; B brings it back to the list.
 -- It can be dragged by its title; where it was left is kept. Opened while the
--- map is open, it closes with the map.
+-- map is open, it closes with the map. Its Options button opens Options >
+-- AddOns > Tales.
 local _, addon = ...
 local Window = {}
 addon.Window = Window
@@ -224,6 +225,19 @@ local function showTabs(shown)
     frame.detail:SetPoint("TOPLEFT", frame, "TOPLEFT", 8 + LIST_WIDTH + 6, -top)
 end
 
+-- Bottom right, as the game's Exit in its macro window. It closes the window
+-- first: open, its controller focus would keep the buttons from the Options.
+local function buildOptionsButton()
+    local button = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+    button:SetSize(80, 22)
+    button:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -5, 4)
+    button:SetText("Options")
+    button:SetScript("OnClick", function()
+        frame:Hide()
+        addon.Settings.Open()
+    end)
+end
+
 -- The D-pad's first stop: the picked series' row, else the list's top row.
 local function firstListRow()
     local topRow
@@ -254,6 +268,7 @@ local function build()
     buildList()
     buildDetail()
     buildTabs()
+    buildOptionsButton()
     controllerFocus = addon.ControllerFocus.New(frame, { firstControl = firstListRow, areas = { frame.detail } })
     if WorldMapFrame and not WorldMapFrame:IsForbidden() then
         WorldMapFrame:HookScript("OnHide", function()

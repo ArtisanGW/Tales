@@ -5,6 +5,7 @@
 - Quest Series is now Tales: its folder is Tales (remove the old QuestSeries folder), its chat command /tales; /qser no longer works
 - The game's dungeon icon after the name of each series that goes into a dungeon
 - The short series have their own Short tab in the window, and their steps get the 2/15 tag in the quest log: shown by default
+- An Options button in the window opens Options > AddOns > Tales
 - Options > AddOns > Tales: Fewest steps (3 by default) sets which series are short; Hide short series takes them out of the window and the quest log. Both replace the Trivial series option
 
 ## 0.3.0

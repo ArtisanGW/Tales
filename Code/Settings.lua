@@ -1,5 +1,6 @@
 -- The Options page (Options > AddOns > Tales): plain settings only, so
--- the page stays controller-safe.
+-- the page stays controller-safe. The window's Options button opens it
+-- (Settings_.Open).
 --   showMinimapButton: the minimap button (MinimapButton.lua; on).
 --   fewestSteps: series with fewer steps are short, in the window's Short tab (Series.lua, Window.lua; 3).
 --   hideShort: the short series out of the window and the quest log (Series.lua; off).
@@ -8,6 +9,8 @@ local Settings_ = {
     DEFAULTS = { showMinimapButton = true, fewestSteps = 3, hideShort = false },
 }
 addon.Settings = Settings_
+
+local category
 
 function Settings_.Get()
     for key, defaultValue in pairs(Settings_.DEFAULTS) do
@@ -30,7 +33,7 @@ end
 
 function Settings_.Register()
     if not (Settings and Settings.RegisterVerticalLayoutCategory and Settings.RegisterAddOnSetting) then return end
-    local category = Settings.RegisterVerticalLayoutCategory("Tales")
+    category = Settings.RegisterVerticalLayoutCategory("Tales")
     local minimapSetting = Settings.RegisterAddOnSetting(category, "Tales_showMinimapButton", "showMinimapButton", Settings_.Get(),
         Settings.VarType.Boolean, "Minimap button", Settings_.DEFAULTS.showMinimapButton)
     Settings.CreateCheckbox(category, minimapSetting, "A button on the minimap's edge that opens the Tales window.\n\nOff, /tales or the AddOns menu opens it.")
@@ -53,4 +56,9 @@ function Settings_.Register()
     Settings.CreateCheckbox(category, hideSetting, "Takes the series under Fewest steps out of the Tales window and the quest log.")
     Settings.SetOnValueChangedCallback("Tales_hideShort", seriesChanged)
     Settings.RegisterAddOnCategory(category)
+end
+
+-- Opens Options > AddOns > Tales.
+function Settings_.Open()
+    if category then Settings.OpenToCategory(category:GetID()) end
 end

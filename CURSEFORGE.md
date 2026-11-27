@@ -29,6 +29,7 @@ Many quests are one step of a longer story, but the game never says which, or ho
 - The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next)
 - A button to the next step: Focus quest when it's in your log, else a map pin on its quest giver
 - What the whole series gives: XP, money, items (Shift-click links, Ctrl-click tries on) and reputation by faction
+- An Options button: opens Options > AddOns > Tales
 
 **On a controller:** the D-pad moves, A picks, B closes. Select switches between the window and the game, over the map too.
 

@@ -243,6 +243,18 @@ hooksecurefunc = function(target, name, hook)
     local previous = target[name]
     target[name] = previous and function(...) previous(...); hook(...) end or hook
 end
+-- The game's Settings API: enough to register the Options page, and which page opens.
+Settings = {
+    VarType = { Boolean = "boolean", Number = "number" },
+    RegisterVerticalLayoutCategory = function(name) return { GetID = function() return name end } end,
+    RegisterAddOnSetting = function() return {} end,
+    CreateCheckbox = function() end,
+    CreateSliderOptions = function() return {} end,
+    CreateSlider = function() end,
+    SetOnValueChangedCallback = function() end,
+    RegisterAddOnCategory = function() end,
+    OpenToCategory = function(categoryID) harness.openedOptions = categoryID end,
+}
 UnitFactionGroup = function() return harness.faction end
 UnitClass = function() return "Warrior", harness.class end
 UnitLevel = function() return harness.level end
