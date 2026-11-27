@@ -352,8 +352,8 @@ check(not listPanel.Bg.shown and panelHasTexture(listPanel, function(texture) re
 check(not detailPanel.Bg.shown and panelHasTexture(detailPanel, function(texture) return texture.atlas == "spellbook-background-evergreen-right" end),
     "the steps lie on a spellbook page")
 check(QuestSeriesFrame.title == "Quest Series", "the title bar names the window")
-check(QuestSeriesFrame.heading:GetText() == "Quest Series" and QuestSeriesFrame.heading.parent == listPanel,
-    "the window's name heads the list")
+check(QuestSeriesFrame.heading:GetText() == "Tales" and QuestSeriesFrame.heading.parent == listPanel,
+    "\"Tales\" heads the list")
 if not QuestSeriesFrame:IsShown() then SlashCmdList.QUESTSERIES("") end
 local pickedRow = find(function(widget) return widget.series and widget:IsVisible() end)
 local pickedName = pickedRow.series.name   -- the click redraws the list: rows change series
