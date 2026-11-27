@@ -1,10 +1,14 @@
 -- The window's two panels in the look of the game's own menus:
--- - the series list as the communities list: Blizzard_Communities'
+-- - the series list as the communities list by default: Blizzard_Communities'
 --   CommunitiesListFrameTemplate, drawn here from the same files and texture
 --   coordinates (Interface\Common\bluemenu-*) because that template only
 --   loads with the Communities window. A navy background, gold filigree at
---   the top and bottom, gold corners and bars around it;
--- - the steps on a spellbook page (spellbook-background-evergreen-right).
+--   the top and bottom, gold corners and bars around it (its ornaments);
+-- - the steps on a spellbook page (spellbook-background-evergreen-right) by default.
+-- Options > AddOns > Tales picks each panel's art from the game's own
+-- (PanelArt.LIST_ART, PanelArt.PAGE_ART). The list's art is always dark (its
+-- text is light) and the page's always light (its text is dark ink); the
+-- gold ornaments go with the communities list's art only.
 -- Each panel is an InsetFrameTemplate of ours: its dark background gives way
 -- to the art, its thin border stays.
 -- Each panel has a heading that stays put while the panel scrolls; both
@@ -25,6 +29,27 @@ PanelArt.BELOW_HEADING = 46
 -- The heading's line keeps this far from the panel's sides.
 PanelArt.HEADING_INSET = 20
 
+-- The art each panel can wear, the first by default: an atlas, or a file
+-- (with texture coordinates); tile repeats it instead of stretching it.
+PanelArt.LIST_ART = {
+    { name = "Communities", file = BLUE_MENU, coordinates = { 0.00390625, 0.82421875, 0.18554688, 0.58984375 }, ornaments = true },
+    { name = "Auction house", atlas = "auctionhouse-background-index" },
+    { name = "Categories", atlas = "auctionhouse-background-categories" },
+    { name = "Professions", atlas = "Professions-background-summarylist" },
+    { name = "Character", atlas = "character-panel-background" },
+    { name = "Collections", atlas = "collections-background-tile", tile = true },
+    { name = "Rock", file = "Interface\\FrameGeneral\\UI-Background-Rock", tile = true },
+    { name = "Marble", file = "Interface\\FrameGeneral\\UI-Background-Marble", tile = true },
+}
+PanelArt.PAGE_ART = {
+    { name = "Spellbook", atlas = "spellbook-background-evergreen-right" },
+    { name = "Quest", atlas = "QuestBG-Parchment" },
+    { name = "Quest details", atlas = "QuestDetailsBackgrounds" },
+    { name = "Quest log", atlas = "QuestLog-main-background" },
+    { name = "Lore", atlas = "campaign-questlog-lorebackground" },
+    { name = "Old quest", file = "Interface\\QuestFrame\\QuestBG" },
+}
+
 -- A texture showing part of a file (left, right, top, bottom), tiled along
 -- "horizontal" or "vertical" when tile says so.
 local function piece(parent, layer, subLevel, file, coordinates, tile)
@@ -43,11 +68,13 @@ local function corner(border, coordinates, point, x, y)
     return texture
 end
 
-function PanelArt.CommunitiesList(panel)
+-- The list panel's art: its background (panel.art) and the communities
+-- list's ornaments (panel.ornaments), shown by PanelArt.Show.
+function PanelArt.List(panel)
     panel.Bg:Hide()
-    local background = piece(panel, "BACKGROUND", 0, BLUE_MENU, { 0.00390625, 0.82421875, 0.18554688, 0.58984375 })
-    background:SetPoint("TOPLEFT", 2, 0)
-    background:SetPoint("BOTTOMRIGHT", -2, 0)
+    panel.art = panel:CreateTexture(nil, "BACKGROUND", nil, 0)
+    panel.art:SetPoint("TOPLEFT", 2, 0)
+    panel.art:SetPoint("BOTTOMRIGHT", -2, 0)
     local topFiligree = piece(panel, "BACKGROUND", 1, BLUE_MENU, { 0.00390625, 0.72656250, 0.12988281, 0.18359375 })
     topFiligree:SetSize(FILIGREE_WIDTH, FILIGREE_HEIGHT)
     topFiligree:SetPoint("TOPLEFT", 14, -6)
@@ -80,6 +107,7 @@ function PanelArt.CommunitiesList(panel)
     bottomBar:SetHeight(BAR_SIZE)
     bottomBar:SetPoint("BOTTOMLEFT", bottomLeft, "BOTTOMRIGHT")
     bottomBar:SetPoint("BOTTOMRIGHT", bottomRight, "BOTTOMLEFT")
+    panel.ornaments = { topFiligree, bottomFiligree, border }
 end
 
 -- A heading, centered, in the game's quest title font (Morpheus) in color
@@ -98,9 +126,23 @@ function PanelArt.Heading(panel, color)
     return heading
 end
 
-function PanelArt.SpellbookPage(panel)
+-- The steps panel's art (panel.art), shown by PanelArt.Show.
+function PanelArt.Page(panel)
     panel.Bg:Hide()
-    local page = panel:CreateTexture(nil, "BACKGROUND")
-    page:SetAtlas("spellbook-background-evergreen-right")
-    page:SetAllPoints()
+    panel.art = panel:CreateTexture(nil, "BACKGROUND")
+    panel.art:SetAllPoints()
+end
+
+-- Puts art (a LIST_ART or PAGE_ART entry) on a panel made by List or Page.
+function PanelArt.Show(panel, art)
+    if art.atlas then
+        panel.art:SetAtlas(art.atlas)
+    else
+        panel.art:SetTexture(art.file, art.tile and "REPEAT" or nil, art.tile and "REPEAT" or nil)
+        local coordinates = art.coordinates or { 0, 1, 0, 1 }
+        panel.art:SetTexCoord(coordinates[1], coordinates[2], coordinates[3], coordinates[4])
+    end
+    panel.art:SetHorizTile(art.tile == true)
+    panel.art:SetVertTile(art.tile == true)
+    for _, ornament in ipairs(panel.ornaments or {}) do ornament:SetShown(art.ornaments == true) end
 end

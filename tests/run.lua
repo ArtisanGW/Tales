@@ -479,6 +479,25 @@ check(not listPanel.Bg.shown and panelHasTexture(listPanel, function(texture) re
     "the list lies on the communities list's art")
 check(not detailPanel.Bg.shown and panelHasTexture(detailPanel, function(texture) return texture.atlas == "spellbook-background-evergreen-right" end),
     "the steps lie on a spellbook page")
+-- Options > AddOns > Tales: List art and Page art, sliders over the game's art.
+local listArtSlider, pageArtSlider = harness.sliders["List art"], harness.sliders["Page art"]
+check(listArtSlider.minValue == 1 and listArtSlider.maxValue == #addon.PanelArt.LIST_ART
+    and listArtSlider.formatter(1) == "Communities" and pageArtSlider.formatter(1) == "Spellbook",
+    "List art and Page art: sliders named after the art, the current look first")
+check(TalesDB.listArt == 1 and TalesDB.pageArt == 1, "by default, the communities list and the spellbook page")
+local ornament = listPanel.ornaments[1]
+harness.settingChanged("Tales_listArt", 2)
+check(listPanel.art.atlas == "auctionhouse-background-index" and not ornament.shown,
+    "another list art: the game's atlas, without the communities list's gold ornaments")
+harness.settingChanged("Tales_listArt", 7)
+check(listPanel.art.file == "Interface\\FrameGeneral\\UI-Background-Rock", "a tiled file art")
+harness.settingChanged("Tales_pageArt", 2)
+check(detailPanel.art.atlas == "QuestBG-Parchment", "another page art")
+harness.settingChanged("Tales_listArt", 99)
+check(listPanel.art.file == "Interface\\Common\\bluemenu-main" and ornament.shown, "an index out of the list: the first art, ornaments back")
+harness.settingChanged("Tales_listArt", 1)
+harness.settingChanged("Tales_pageArt", 1)
+check(detailPanel.art.atlas == "spellbook-background-evergreen-right", "back to the spellbook page")
 check(TalesFrame.title == "Tales", "the title bar names the window")
 check(TalesFrame.heading:GetText() == "Tales" and TalesFrame.heading.parent == listPanel,
     "\"Tales\" heads the list")

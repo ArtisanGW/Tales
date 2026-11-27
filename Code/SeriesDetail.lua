@@ -6,7 +6,7 @@
 -- when the steps left reach it, and, on its right, the player's reputation
 -- with the faction. It scrolls when a long series doesn't fit.
 -- Its text is in the game's dark fonts for parchment: it lies on a
--- spellbook page (PanelArt.lua).
+-- spellbook page by default (PanelArt.lua).
 --
 -- The step icons are QuestChain's (by Tom, GPL-3.0).
 local _, addon = ...

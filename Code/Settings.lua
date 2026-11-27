@@ -5,9 +5,11 @@
 --   fewestSteps: series with fewer steps are short, in the window's Short tab (Series.lua; 3); set by the
 --     window's Fewest steps slider only (Window.lua, Settings_.SetFewestSteps).
 --   hideShort: the short series out of the window and the quest log (Series.lua; off).
+--   listArt, pageArt: the art behind the window's list and steps, a PanelArt.LIST_ART
+--     and PAGE_ART index (Window.ShowArt; 1, the communities list and the spellbook page).
 local _, addon = ...
 local Settings_ = {
-    DEFAULTS = { showMinimapButton = true, fewestSteps = 3, hideShort = false },
+    DEFAULTS = { showMinimapButton = true, fewestSteps = 3, hideShort = false, listArt = 1, pageArt = 1 },
 }
 addon.Settings = Settings_
 
@@ -44,6 +46,19 @@ function Settings_.Register()
         Settings.VarType.Boolean, "Hide short series", Settings_.DEFAULTS.hideShort)
     Settings.CreateCheckbox(category, hideSetting, "Takes the series under the Tales window's Fewest steps out of the window and the quest log.")
     Settings.SetOnValueChangedCallback("Tales_hideShort", seriesChanged)
+
+    local function artSlider(key, label, artList, tip)
+        local setting = Settings.RegisterAddOnSetting(category, "Tales_" .. key, key, Settings_.Get(),
+            Settings.VarType.Number, label, Settings_.DEFAULTS[key])
+        local sliderOptions = Settings.CreateSliderOptions(1, #artList, 1)
+        sliderOptions:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, function(value)
+            return artList[math.floor(value + 0.5)].name
+        end)
+        Settings.CreateSlider(category, setting, sliderOptions, tip)
+        Settings.SetOnValueChangedCallback("Tales_" .. key, function() addon.Window.ShowArt() end)
+    end
+    artSlider("listArt", "List art", addon.PanelArt.LIST_ART, "The game's art behind the Tales window's list.")
+    artSlider("pageArt", "Page art", addon.PanelArt.PAGE_ART, "The game's art behind the Tales window's steps.")
     Settings.RegisterAddOnCategory(category)
 end
 

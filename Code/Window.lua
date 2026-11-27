@@ -31,7 +31,7 @@ local TABS_TOP = 80
 local TAB_HEIGHT = 32
 -- The list panel's heading names the open tab; the rows sit below it
 -- (PanelArt.BELOW_HEADING), inside the panel's gold bars
--- (PanelArt.CommunitiesList), and the scroll bar takes the right side.
+-- (PanelArt.List), and the scroll bar takes the right side.
 local LIST_INSET_LEFT, LIST_INSET_RIGHT, LIST_INSET_BOTTOM = 14, 36, 10
 local ROW_HEIGHT = 20
 local ROW_WIDTH = LIST_WIDTH - LIST_INSET_LEFT - LIST_INSET_RIGHT
@@ -191,7 +191,7 @@ local function buildList()
     inset:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 8, 30)
     inset:SetWidth(LIST_WIDTH)
     frame.list = inset
-    addon.PanelArt.CommunitiesList(inset)
+    addon.PanelArt.List(inset)
     -- The list's name, in the game's gold.
     frame.heading = addon.PanelArt.Heading(inset, NORMAL_FONT_COLOR)
     frame.listScroll = CreateFrame("ScrollFrame", "TalesListScroll", inset, "UIPanelScrollFrameTemplate")
@@ -210,7 +210,7 @@ end
 local function buildDetail()
     local inset = CreateFrame("Frame", nil, frame, "InsetFrameTemplate")
     inset:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -8, 30)
-    addon.PanelArt.SpellbookPage(inset)
+    addon.PanelArt.Page(inset)
     frame.detail = inset
     addon.SeriesDetail.Build(inset, WIDTH - LIST_WIDTH - 22)
 end
@@ -342,12 +342,24 @@ local function build()
     buildDetail()
     buildTabs()
     buildOptionsButton()
+    Window.ShowArt()
     controllerFocus = addon.ControllerFocus.New(frame, { firstControl = firstListRow, areas = { frame.detail } })
     if WorldMapFrame and not WorldMapFrame:IsForbidden() then
         WorldMapFrame:HookScript("OnHide", function()
             if openedOverMap then frame:Hide() end
         end)
     end
+end
+
+-- The panels' art picked in Options > AddOns > Tales (an index out of the
+-- list, from an older version, falls back to the first).
+function Window.ShowArt()
+    if not frame then return end
+    local settings = addon.Settings.Get()
+    local listArt = addon.PanelArt.LIST_ART[math.floor(settings.listArt + 0.5)] or addon.PanelArt.LIST_ART[1]
+    local pageArt = addon.PanelArt.PAGE_ART[math.floor(settings.pageArt + 0.5)] or addon.PanelArt.PAGE_ART[1]
+    addon.PanelArt.Show(frame.list, listArt)
+    addon.PanelArt.Show(frame.detail, pageArt)
 end
 
 function Window.Refresh()

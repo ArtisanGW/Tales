@@ -34,9 +34,9 @@ function Widget:SetWidth(width) self.width = width end
 function Widget:SetEnabled(enabled) self.disabled = not enabled end
 function Widget:IsEnabled() return not self.disabled end
 function Widget:GetStringHeight() local _, breaks = (self.text or ""):gsub("\n", ""); return (breaks + 1) * 12 end
-function Widget:SetTexture(file) self.file = file end
+function Widget:SetTexture(file) self.file, self.atlas = file, nil end
 function Widget:GetFrameLevel() return 1 end
-function Widget:SetAtlas(atlas) self.atlas = atlas end
+function Widget:SetAtlas(atlas) self.atlas, self.file = atlas, nil end
 function Widget:SetTextColor(red, green, blue) self.color = { r = red, g = green, b = blue } end
 function Widget:SetScript(name, handler) self.scripts[name] = handler end
 function Widget:GetScript(name) return self.scripts[name] end
@@ -291,13 +291,30 @@ function harness.sliderWithSteppers(frame)
     frame.Back:SetScript("OnClick", function() setValue(frame.Slider.value - 1, true) end)
     frame.Forward:SetScript("OnClick", function() setValue(frame.Slider.value + 1, true) end)
 end
--- The game's Settings API: enough to register the Options page, and which page opens.
+-- The game's Settings API: enough to register the Options page, its sliders
+-- (harness.sliders, by label: range and value label), each setting's callback
+-- (harness.settingChanged(variable, value) sets it and runs it), and which page opens.
+harness.sliders, harness.settingCallbacks, harness.settingTables = {}, {}, {}
+function harness.settingChanged(variable, value)
+    local setting = harness.settingTables[variable]
+    setting.table[setting.key] = value
+    harness.settingCallbacks[variable]()
+end
 Settings = {
     VarType = { Boolean = "boolean", Number = "number" },
     RegisterVerticalLayoutCategory = function(name) return { GetID = function() return name end } end,
-    RegisterAddOnSetting = function() return {} end,
+    RegisterAddOnSetting = function(_, variable, variableKey, variableTable, _, label)
+        harness.settingTables[variable] = { key = variableKey, table = variableTable }
+        return { label = label }
+    end,
     CreateCheckbox = function() end,
-    SetOnValueChangedCallback = function() end,
+    CreateSliderOptions = function(minValue, maxValue)
+        local options = { minValue = minValue, maxValue = maxValue }
+        function options:SetLabelFormatter(_, formatter) self.formatter = formatter end
+        return options
+    end,
+    CreateSlider = function(_, setting, options) harness.sliders[setting.label] = options end,
+    SetOnValueChangedCallback = function(variable, callback) harness.settingCallbacks[variable] = callback end,
     RegisterAddOnCategory = function() end,
     OpenToCategory = function(categoryID) harness.openedOptions = categoryID end,
 }
