@@ -1,0 +1,14 @@
+# Quest Series
+
+## 0.3.0
+
+First release.
+
+- The Quest Series window (/qser, the minimap button, the map button or the addon compartment): the quest series you can do, started ones first, then by level
+- Filters: My level, My zone, Hide done, Started; search a series' name or any of its quests' names
+- The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next)
+- A button to the next step: Focus quest when it's in your log, else a map pin on its quest giver
+- What the whole series gives: XP, money, items (Shift-click links, Ctrl-click tries on) and reputation
+- In the quest log: a grey 2/15 after each quest that is a step of a series; its tooltip names the series and the steps done
+- On a controller: D-pad, A to pick, B to close, Select to switch between the window and the game
+- Options > AddOns > Quest Series: the minimap button, and the series of only 2 steps (off by default)

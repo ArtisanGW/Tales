@@ -2,10 +2,10 @@
 ## Title: Quest Series
 ## Notes: Proof of concept: Wowhead's quest series. A window to browse the series you can do, and a "2/15" tag after each step in the quest log. Opens from the minimap button, the map button or /qser.
 ## Author: Artisan
-## Version: 0.2.0
+## Version: @project-version@
 ## Category: Quests
 ## SavedVariables: QuestSeriesDB
-## IconTexture: Interface\Icons\INV_Misc_Book_07
+## IconTexture: Interface\AddOns\QuestSeries\Media\icon-64.png
 ## AddonCompartmentFunc: QuestSeries_OnAddonCompartmentClick
 ## X-License: GPL-3.0
 

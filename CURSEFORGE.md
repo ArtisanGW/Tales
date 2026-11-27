@@ -1,0 +1,39 @@
+<!-- The project description for CurseForge, kept here to paste: not in the release zip (.pkgmeta). -->
+
+# Summary
+
+Follow quest series step by step: a window of the series you can do, and a 2/15 tag on each step in your quest log.
+
+# Categories
+
+- Quests & Leveling
+
+# License
+
+GNU General Public License version 3 (GPLv3)
+
+# Description
+
+Many quests are one step of a longer story, but the game never says which, or how far along you are. Quest Series shows it: 758 series, the ones your faction and class can do, with each step and where the next one starts.
+
+[![Support me on Ko-fi](https://images.weserv.nl/?url=storage.ko-fi.com/cdn/kofi5.png&h=36)](https://ko-fi.com/artisangw)
+
+**In your quest log:** a grey `2/15` after each quest that is a step of a series. Its tooltip names the series, its status (Trivial to Legendary, in the item quality colors) and the steps you've done.
+
+**The window:** /qser, the minimap button, the book button beside the map's quest log, or the addon compartment.
+- The series you can do, started ones first, then by level
+- Filters: My level, My zone, Hide done, Started; they are kept
+- Search: a series' name or any of its quests' names
+- The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next)
+- A button to the next step: Focus quest when it's in your log, else a map pin on its quest giver
+- What the whole series gives: XP, money, items (Shift-click links, Ctrl-click tries on) and reputation by faction
+
+**On a controller:** the D-pad moves, A picks, B closes. Select switches between the window and the game, over the map too.
+
+**Options > AddOns > Quest Series:**
+- Minimap button: on by default
+- Trivial series: the series of only 2 steps, off by default
+
+The series and their rewards come from Wowhead's quest series, the quest givers' places from QuestieDB's data. Quest names are the game's own once it knows them.
+
+The code is free to copy under the GPL-3.0: credit it and share your changes the same way. Parts are adapted from QuestChain by Tom (GPL-3.0).

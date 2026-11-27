@@ -1,0 +1,19 @@
+# What the BigWigs packager puts in the release zip (.github/workflows/release.yml).
+# Files starting with a dot (.github, .pkgmeta) are left out on their own.
+package-as: QuestSeries
+
+# Comments only on their own line: the packager reads anything after an item as part of it.
+ignore:
+  - tests
+  # builds Data/ from the CSV lists (README.md)
+  - tools
+  # the CurseForge page text, pasted there by hand
+  - CURSEFORGE.md
+  # the icon's source and its CurseForge size; the game uses Media/icon-64.png
+  - Media/icon.svg
+  - Media/icon-400.png
+
+# The changelog shown with each release: written by hand, not built from commit messages.
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown

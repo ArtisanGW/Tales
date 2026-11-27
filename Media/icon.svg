@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Quest Series: a winding quest trail, step by step. Two steps done (teal, a check), the step you're on
+       (yellow, the game's quest "!"), and the next one (pink), reached by a dotted way still to walk.
+       Palette as Alt Courier's icon: navy, teal, pastel pink and yellow. -->
+  <rect x="0" y="0" width="512" height="512" fill="#15202E"/>
+  <g transform="translate(-2 -6)">
+
+  <!-- the trail, drawn from step center to step center; the steps hide its ends -->
+  <g fill="none" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 96 300 C 112 390 176 422 206 392 C 244 352 248 300 318 280" stroke="#5BE0C8"/>
+    <path d="M 318 280 C 410 252 366 160 424 128" stroke="#F4A7B9" stroke-dasharray="0 28" stroke-dashoffset="7"/>
+  </g>
+
+  <!-- the steps, filled with the background so the trail behind them is hidden -->
+  <g stroke-width="16" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(96 300)">
+      <circle r="42" fill="#15202E" stroke="#5BE0C8"/>
+      <polyline points="-17,2 -5,14 18,-11" fill="none" stroke="#5BE0C8"/>
+    </g>
+    <g transform="translate(206 392)">
+      <circle r="42" fill="#15202E" stroke="#5BE0C8"/>
+      <polyline points="-17,2 -5,14 18,-11" fill="none" stroke="#5BE0C8"/>
+    </g>
+    <g transform="translate(318 280)">
+      <circle r="56" fill="#15202E" stroke="#F6D98B"/>
+      <path d="M 0 -28 V 6" fill="none" stroke="#F6D98B" stroke-width="18"/>
+      <circle cy="29" r="10" fill="#F6D98B" stroke="none"/>
+    </g>
+    <g transform="translate(424 128)">
+      <circle r="42" fill="#15202E" stroke="#F4A7B9"/>
+    </g>
+  </g>
+  </g>
+</svg>
