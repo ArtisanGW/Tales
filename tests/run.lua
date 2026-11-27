@@ -226,24 +226,24 @@ local function reputationShown()
     end
     return table.concat(lines, "\n")
 end
-check(reputationShown() == "- +500 Stormwind\n- +75 Ironforge\n- |cffff2020-1,500 Bloodsail Buccaneers|r",
+check(reputationShown() == "+500 Stormwind\n+75 Ironforge\n|cffff2020-1,500 Bloodsail Buccaneers|r",
     "reputation by faction, most first, losses in red")
 
 -- A standing the steps left reach: the game's green arrow and that standing in
 -- its color; the player's reputation with each faction on the right. Step 1
 -- is done: only step 2's 250 Stormwind is left.
 local ARROW = "|A:bags-greenarrow:12:12|a"
-local OTHER_LINES = "\n- +75 Ironforge\n- |cffff2020-1,500 Bloodsail Buccaneers|r"
+local OTHER_LINES = "\n+75 Ironforge\n|cffff2020-1,500 Bloodsail Buccaneers|r"
 harness.standings[72] = { reaction = 5, currentStanding = 8750, currentReactionThreshold = 3000, nextReactionThreshold = 9000 }
 addon.Window.Refresh()
-check(reputationShown() == "- +500 Stormwind " .. ARROW .. " |cff00991aHonored|r | 5,750 / 6,000" .. OTHER_LINES,
+check(reputationShown() == "+500 Stormwind " .. ARROW .. " |cff00991aHonored|r | 5,750 / 6,000" .. OTHER_LINES,
     "the steps left reach Honored: the arrow and Honored after the gain, the reputation on the right")
 harness.standings[72].currentStanding = 8700
 addon.Window.Refresh()
-check(reputationShown() == "- +500 Stormwind | 5,700 / 6,000" .. OTHER_LINES, "only the steps left count: 250 short of Honored, no arrow")
+check(reputationShown() == "+500 Stormwind | 5,700 / 6,000" .. OTHER_LINES, "only the steps left count: 250 short of Honored, no arrow")
 harness.standings[72] = { reaction = 8, currentStanding = 42000, currentReactionThreshold = 42000, nextReactionThreshold = 42999 }
 addon.Window.Refresh()
-check(reputationShown() == "- +500 Stormwind" .. OTHER_LINES, "Exalted: no standing above it, no numbers (as the Reputation pane)")
+check(reputationShown() == "+500 Stormwind" .. OTHER_LINES, "Exalted: no standing above it, no numbers (as the Reputation pane)")
 
 -- My rep: the series that give reputation with the watched faction (shown as
 -- an experience bar) get a tab named after it, first: Stormwind, Tales, Short.

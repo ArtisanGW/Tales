@@ -217,7 +217,7 @@ local function showReputation(reputation, anchor)
         row.index = index
         row:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -LINE_GAP - (index - 1) * REPUTATION_ROW_HEIGHT)
         row:SetPoint("RIGHT", content, "RIGHT", -4, 0)
-        row.gain:SetText("- " .. gainText(gain, standing))
+        row.gain:SetText(gainText(gain, standing))
         row.current:SetText(currentText(standing))
         row:Show()
     end
