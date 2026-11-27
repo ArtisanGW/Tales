@@ -29,12 +29,14 @@ function Widget:SetText(text) self.text = text end
 function Widget:SetTitle(title) self.title = title end
 function Widget:GetText() return self.text end
 function Widget:GetStringWidth() return #(self.text or "") * 6 end
+function Widget:GetUnboundedStringWidth() return #(self.text or "") * 6 end
+function Widget:SetWidth(width) self.width = width end
 function Widget:SetEnabled(enabled) self.disabled = not enabled end
 function Widget:IsEnabled() return not self.disabled end
 function Widget:GetStringHeight() local _, breaks = (self.text or ""):gsub("\n", ""); return (breaks + 1) * 12 end
-function Widget:SetTexture(file) self.file = file end
+function Widget:SetTexture(file) self.file, self.atlas = file, nil end
 function Widget:GetFrameLevel() return 1 end
-function Widget:SetAtlas(atlas) self.atlas = atlas end
+function Widget:SetAtlas(atlas) self.atlas, self.file = atlas, nil end
 function Widget:SetTextColor(red, green, blue) self.color = { r = red, g = green, b = blue } end
 function Widget:SetScript(name, handler) self.scripts[name] = handler end
 function Widget:GetScript(name) return self.scripts[name] end
@@ -62,7 +64,8 @@ CreateFrame = function(kind, name, parent, template)
     frame.template = template
     if template == "UICheckButtonTemplate" then frame.Text = frame:CreateFontString() end
     if template == "InsetFrameTemplate" then frame.Bg = frame:CreateTexture() end
-    if name then _G[name] = frame end
+    if template == "MinimalSliderWithSteppersTemplate" then harness.sliderWithSteppers(frame) end
+    if name then _G[name] = frame; frame.globalName = name end
     frames[#frames + 1] = frame
     return frame
 end
@@ -96,6 +99,13 @@ GetScreenWidth = function() return 1600 end
 function Widget:GetLeft() return 0 end
 function Widget:GetRight() return 30 end
 UISpecialFrames = {}
+-- The game's tab helpers: which tab is picked, and the tabs' look for it.
+PanelTemplates_SetNumTabs = function(frame, numTabs) frame.numTabs = numTabs end
+PanelTemplates_TabResize = function() end
+PanelTemplates_SetTab = function(frame, selectedTab)
+    frame.selectedTab = selectedTab
+    for index = 1, frame.numTabs do _G[frame.globalName .. "Tab" .. index].selected = index == selectedTab end
+end
 Minimap = widget("Frame")
 function Minimap:GetWidth() return 140 end
 function Minimap:GetEffectiveScale() return 1 end
@@ -187,10 +197,26 @@ GameTooltip = {
     Hide = function() end,
     SetItemByID = function(_, itemID) harness.tooltipLines = { "Item " .. itemID } end,
 }
-harness.factionNames = {}
+-- A faction's name, and the player's standing with it when a test sets one
+-- (harness.standings: reaction, currentStanding, currentReactionThreshold,
+-- nextReactionThreshold, isWatched).
+harness.factionNames, harness.standings = {}, {}
 C_Reputation = { GetFactionDataByID = function(factionID)
-    return harness.factionNames[factionID] and { name = harness.factionNames[factionID] }
+    if not harness.factionNames[factionID] then return nil end
+    local faction = { name = harness.factionNames[factionID] }
+    for key, value in pairs(harness.standings[factionID] or {}) do faction[key] = value end
+    return faction
 end }
+REPUTATION_PROGRESS_FORMAT = "%s / %s"
+FACTION_STANDING_LABEL5, FACTION_STANDING_LABEL6 = "Friendly", "Honored"
+GetText = function(token) return _G[token] end
+UnitSex = function() return 2 end
+CreateAtlasMarkup = function(atlas, width, height) return ("|A:%s:%d:%d|a"):format(atlas, width, height) end
+local function factionColor(code)
+    return { WrapTextInColorCode = function(_, text) return "|cff" .. code .. text .. "|r" end }
+end
+FACTION_BAR_COLORS = {}
+for reaction = 1, 8 do FACTION_BAR_COLORS[reaction] = factionColor(reaction >= 5 and "00991a" or "ff0000") end
 C_Item = {
     GetItemIconByID = function(itemID) return "icon" .. itemID end,
     GetItemInfo = function(itemID) return "Item " .. itemID, "item:" .. itemID end,
@@ -206,6 +232,7 @@ FormatLargeNumber = function(amount)
         if changed == 0 then return text end
     end
 end
+BreakUpLargeNumbers = FormatLargeNumber
 GetMoneyString = function(money) return money .. "c" end
 RED_FONT_COLOR = { WrapTextInColorCode = function(_, text) return "|cffff2020" .. text .. "|r" end }
 ITEM_QUALITY_COLORS = {}
@@ -235,6 +262,62 @@ hooksecurefunc = function(target, name, hook)
     local previous = target[name]
     target[name] = previous and function(...) previous(...); hook(...) end or hook
 end
+-- The game's slider with steppers: its labels, its value, and its arrows,
+-- which move it a step and tell the callback.
+MinimalSliderWithSteppersMixin = {
+    Label = { Left = 1, Right = 2 },
+    Event = { OnValueChanged = "OnValueChanged" },
+}
+CreateMinimalSliderFormatter = function(_, value)
+    if type(value) == "function" then return value end
+    return function() return value end
+end
+function harness.sliderWithSteppers(frame)
+    frame.LeftText, frame.RightText = frame:CreateFontString(), frame:CreateFontString()
+    frame.Labels = { frame.LeftText, frame.RightText }
+    frame.Slider = CreateFrame("Slider", nil, frame)
+    frame.Back, frame.Forward = CreateFrame("Button", nil, frame), CreateFrame("Button", nil, frame)
+    local function setValue(value, notify)
+        frame.Slider.value = math.max(frame.minValue, math.min(frame.maxValue, value))
+        for labelID, formatter in pairs(frame.formatters) do frame.Labels[labelID]:SetText(formatter(frame.Slider.value)) end
+        if notify and frame.onValueChanged then frame.onValueChanged(frame.callbackOwner, frame.Slider.value) end
+    end
+    function frame.Slider:GetValue() return self.value end
+    function frame:Init(value, minValue, maxValue, _, formatters)
+        frame.minValue, frame.maxValue, frame.formatters = minValue, maxValue, formatters
+        setValue(value, false)
+    end
+    function frame:RegisterCallback(_, callback, owner) frame.onValueChanged, frame.callbackOwner = callback, owner end
+    frame.Back:SetScript("OnClick", function() setValue(frame.Slider.value - 1, true) end)
+    frame.Forward:SetScript("OnClick", function() setValue(frame.Slider.value + 1, true) end)
+end
+-- The game's Settings API: enough to register the Options page, its sliders
+-- (harness.sliders, by label: range and value label), each setting's callback
+-- (harness.settingChanged(variable, value) sets it and runs it), and which page opens.
+harness.sliders, harness.settingCallbacks, harness.settingTables = {}, {}, {}
+function harness.settingChanged(variable, value)
+    local setting = harness.settingTables[variable]
+    setting.table[setting.key] = value
+    harness.settingCallbacks[variable]()
+end
+Settings = {
+    VarType = { Boolean = "boolean", Number = "number" },
+    RegisterVerticalLayoutCategory = function(name) return { GetID = function() return name end } end,
+    RegisterAddOnSetting = function(_, variable, variableKey, variableTable, _, label)
+        harness.settingTables[variable] = { key = variableKey, table = variableTable }
+        return { label = label }
+    end,
+    CreateCheckbox = function() end,
+    CreateSliderOptions = function(minValue, maxValue)
+        local options = { minValue = minValue, maxValue = maxValue }
+        function options:SetLabelFormatter(_, formatter) self.formatter = formatter end
+        return options
+    end,
+    CreateSlider = function(_, setting, options) harness.sliders[setting.label] = options end,
+    SetOnValueChangedCallback = function(variable, callback) harness.settingCallbacks[variable] = callback end,
+    RegisterAddOnCategory = function() end,
+    OpenToCategory = function(categoryID) harness.openedOptions = categoryID end,
+}
 UnitFactionGroup = function() return harness.faction end
 UnitClass = function() return "Warrior", harness.class end
 UnitLevel = function() return harness.level end
@@ -243,8 +326,8 @@ SlashCmdList = {}
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, message) harness.chat[#harness.chat + 1] = message end }
 
 -- Loads the addon's files in .toc order with the given series (and quest
--- rewards), then logs in.
-function harness.login(seriesList, faction, class, questRewards, questGivers)
+-- rewards, givers and dungeon quests), then logs in.
+function harness.login(seriesList, faction, class, questRewards, questGivers, dungeonQuests)
     harness.faction, harness.class = faction, class
     local addon = {}
     for line in io.lines("Tales.toc") do
@@ -254,6 +337,7 @@ function harness.login(seriesList, faction, class, questRewards, questGivers)
     addon.SeriesList = seriesList
     addon.QuestRewards = questRewards or {}
     addon.QuestGivers = questGivers or {}
+    addon.DungeonQuests = dungeonQuests or {}
     harness.fire("ADDON_LOADED", "Tales")
     harness.fire("PLAYER_LOGIN")
     return addon

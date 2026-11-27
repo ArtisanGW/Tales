@@ -20,19 +20,25 @@ Many quests are one step of a longer story, but the game never says which, or ho
 
 **In your quest log:** a grey `2/15` after each quest that is a step of a series. Its tooltip names the series, its status (Trivial to Legendary, in the item quality colors) and the steps you've done.
 
-**The window:** /tale, the minimap button, the book button beside the map's quest log, or the addon compartment.
+**The window:** /tales, the minimap button, the book button beside the map's quest log, or the addon compartment.
 - The series you can do, started ones first, then by level
-- Filters: My level, My zone, Hide done, Started; they are kept
+- The game's dungeon icon after each series that goes into a dungeon
+- The short series in their own Short tab; Fewest steps (3 by default) sets which are short
+- Filters: My level, My zone, Hide done, Started, My rep; they are kept
+- My rep: the series that give reputation with the faction you show as an experience bar get their own tab, named after it
 - Search: a series' name or any of its quests' names
 - The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next)
 - A button to the next step: Focus quest when it's in your log, else a map pin on its quest giver
 - What the whole series gives: XP, money, items (Shift-click links, Ctrl-click tries on) and reputation by faction
+- A green arrow and the next standing when the steps left would reach it; your reputation with each faction on the right
+- An Options button: opens Options > AddOns > Tales
 
 **On a controller:** the D-pad moves, A picks, B closes. Select switches between the window and the game, over the map too.
 
 **Options > AddOns > Tales:**
 - Minimap button: on by default
-- Trivial series: the series of only 2 steps, off by default
+- Hide short series: takes them out of the window and the quest log, off by default
+- List art and Page art: the game's art behind the list and the steps
 
 The series and their rewards come from Wowhead's quest series, the quest givers' places from QuestieDB's data. Quest names are the game's own once it knows them.
 

@@ -28,6 +28,9 @@ do
     local svenGiver = addon.QuestGivers[95]
     check(svenGiver[1] == 1431 and math.abs(svenGiver[2] - 0.0778) < 0.001 and math.abs(svenGiver[3] - 0.3407) < 0.001,
         "the generated givers: Sven Yorgen stands in Duskwood (map 1431) at 7.8, 34.1")
+    assert(loadfile("Data/DungeonQuests.lua"))("Tales", addon)
+    check(addon.DungeonQuests[166] and not addon.DungeonQuests[95],
+        "the generated dungeon quests: The Defias Brotherhood (Deadmines) is one, Sven's Revenge isn't")
 end
 
 local function series(name, status, faction, classes, level, minLevel, zoneID, steps)
@@ -59,7 +62,10 @@ local QUEST_REWARDS = {
 }
 harness.factionNames = { [72] = "Stormwind", [47] = "Ironforge", [87] = "Bloodsail Buccaneers" }
 local QUEST_GIVERS = { [50] = { 1429, 0.3, 0.5 } }
-local addon = harness.login(SERIES, "Alliance", "WARRIOR", QUEST_REWARDS, QUEST_GIVERS)
+local DUNGEON_QUESTS = { [5] = true }
+TalesDB = { showTrivial = false }   -- saved by an earlier version
+local addon = harness.login(SERIES, "Alliance", "WARRIOR", QUEST_REWARDS, QUEST_GIVERS, DUNGEON_QUESTS)
+check(TalesDB.showTrivial == nil, "the old Trivial series option is cleared")
 
 -- Lookups: other faction's and class's series are left out; a shared quest goes to the longest series.
 check(addon.Series.Find(8) == nil, "a Horde series is left out for an Alliance character")
@@ -138,11 +144,20 @@ end
 
 SlashCmdList.TALES("")
 harness.runTimers()
-check(TalesFrame:IsShown(), "/tale opens the window")
+check(TalesFrame:IsShown(), "/tales opens the window")
 check(listedNames() == "Short,Long,Logged,Zone", "by default: started series first, then those for your level, by level")
 check(countText() == "4 series", "the window counts the series listed")
 check(row("Short").progress:GetText() == "1/3", "a started series shows its steps done")
 check(row("Zone").progress:GetText():find("3 steps", 1, true) ~= nil, "a series not started shows its length")
+check(row("Long").dungeonIcon:IsShown() and row("Long").dungeonIcon.atlas == "Dungeon" and not row("Short").dungeonIcon:IsShown(),
+    "a series with a quest the game tags Dungeon gets the game's dungeon icon, the others none")
+check(row("Long").name.width == #"Long" * 6, "the name is as wide as its text: the icon sits right after it")
+SERIES[2].name = string.rep("x", 40)
+addon.Window.Refresh()
+check(row(SERIES[2].name).name.width == 190 - 18 and row("Short").name.width == #"Short" * 6,
+    "a long name shrinks to leave the dungeon icon its room")
+SERIES[2].name = "Long"
+addon.Window.Refresh()
 
 checkbox("My level"):Click()
 check(listedNames() == "Short,Long,Logged,Zone,High", "My level off: series above your level show too")
@@ -196,8 +211,65 @@ local function shownText(text)
 end
 check(shownText("Rewards:") ~= nil, "the right side lists the series' rewards")
 check(shownText("- 2,000 XP\n- 150c") ~= nil, "XP and money of all the steps, added up")
-check(shownText("- +500 Stormwind\n- +75 Ironforge\n- |cffff2020-1,500 Bloodsail Buccaneers|r") ~= nil,
+-- The reputation lines, top to bottom: the gain, then " | " and the player's
+-- reputation on the right when there is one.
+local function reputationShown()
+    local rows = {}
+    for _, widget in ipairs(children(TalesFrame)) do
+        if widget.gain and widget:IsVisible() then rows[#rows + 1] = widget end
+    end
+    table.sort(rows, function(first, second) return first.index < second.index end)
+    local lines = {}
+    for _, row in ipairs(rows) do
+        local current = row.current:GetText()
+        lines[#lines + 1] = row.gain:GetText() .. (current ~= "" and " | " .. current or "")
+    end
+    return table.concat(lines, "\n")
+end
+check(reputationShown() == "+500 Stormwind\n+75 Ironforge\n|cffff2020-1,500 Bloodsail Buccaneers|r",
     "reputation by faction, most first, losses in red")
+
+-- A standing the steps left reach: the game's green arrow and that standing in
+-- its color; the player's reputation with each faction on the right. Step 1
+-- is done: only step 2's 250 Stormwind is left.
+local ARROW = "|A:bags-greenarrow:12:12|a"
+local OTHER_LINES = "\n+75 Ironforge\n|cffff2020-1,500 Bloodsail Buccaneers|r"
+harness.standings[72] = { reaction = 5, currentStanding = 8750, currentReactionThreshold = 3000, nextReactionThreshold = 9000 }
+addon.Window.Refresh()
+check(reputationShown() == "+500 Stormwind " .. ARROW .. " |cff00991aHonored|r | 5,750 / 6,000" .. OTHER_LINES,
+    "the steps left reach Honored: the arrow and Honored after the gain, the reputation on the right")
+harness.standings[72].currentStanding = 8700
+addon.Window.Refresh()
+check(reputationShown() == "+500 Stormwind | 5,700 / 6,000" .. OTHER_LINES, "only the steps left count: 250 short of Honored, no arrow")
+harness.standings[72] = { reaction = 8, currentStanding = 42000, currentReactionThreshold = 42000, nextReactionThreshold = 42999 }
+addon.Window.Refresh()
+check(reputationShown() == "+500 Stormwind" .. OTHER_LINES, "Exalted: no standing above it, no numbers (as the Reputation pane)")
+
+-- My rep: the series that give reputation with the watched faction (shown as
+-- an experience bar) get a tab named after it, first: Stormwind, Tales, Short.
+local function tabByKey(key) return _G["TalesFrameTab" .. ({ faction = 1, tales = 2, short = 3 })[key]] end
+harness.standings[72] = { reaction = 5, currentStanding = 8750, currentReactionThreshold = 3000,
+    nextReactionThreshold = 9000, isWatched = true }
+checkbox("My rep"):Click()
+check(tabByKey("faction"):IsShown() and tabByKey("faction").selected and tabByKey("faction"):GetText() == "Stormwind"
+    and TalesFrame.heading:GetText() == "Stormwind", "My rep opens a tab named after the watched faction")
+check(listedNames() == "Short,Long", "it lists the series giving Stormwind reputation, short ones too")
+check(tabByKey("tales").point[2] == tabByKey("faction") and tabByKey("short").point[2] == tabByKey("tales"),
+    "left to right: the faction, Tales, Short")
+tabByKey("tales"):Click()
+check(row("Short") == nil and row("Long") == nil and row("Logged") ~= nil, "Tales keeps the others")
+tabByKey("faction"):Click()
+harness.standings[72].isWatched = false
+harness.fire("UPDATE_FACTION")
+harness.runTimers()
+check(tabByKey("faction"):GetText() == "My rep" and countText() == "0 series"
+    and shownText("No faction shown as experience bar.") ~= nil,
+    "no watched faction: the tab is My rep, empty, and says why (redrawn when reputations change)")
+checkbox("My rep"):Click()
+check(TalesDB.filters.myReputation == false and not tabByKey("faction"):IsShown() and tabByKey("tales").selected,
+    "My rep off: the tab goes, back on Tales")
+harness.standings[72] = nil
+row("Long"):Click()
 local function itemButton(itemID)
     return find(function(widget) return widget.item and widget.item.itemID == itemID and widget:IsVisible() end)
 end
@@ -261,6 +333,12 @@ check(UISpecialFrames[1] == "TalesFrame", "Escape closes the window")
 Tales_OnAddonCompartmentClick()
 check(not TalesFrame:IsShown(), "the addon compartment entry closes it again")
 
+-- The Options button: closes the window, opens Options > AddOns > Tales.
+SlashCmdList.TALES("")
+local optionsButton = find(function(widget) return widget.template == "UIPanelButtonTemplate" and widget.text == "Options" end)
+optionsButton:Click()
+check(not TalesFrame:IsShown() and harness.openedOptions == "Tales", "the Options button closes the window and opens its Options page")
+
 -- The minimap button: on by default, opens and closes the window, stays where it's dragged.
 local minimapButton = _G.TalesMinimapButton
 check(minimapButton ~= nil and minimapButton:IsShown() and TalesDB.showMinimapButton == true, "the minimap button shows by default")
@@ -322,22 +400,72 @@ harness.inCombat = false
 harness.hooks.QuestLogQuests_Update()
 check(harness.buttons[1]["smartNavigationOverride-right"] == mapButton, "after combat the next update adds the jump")
 
--- Trivial series (2 steps): left out until their option is on, then in the quest log and the window.
-check(TalesDB.showTrivial == false and addon.Series.Find(61) == nil, "Trivial series are left out by default")
-TalesDB.showTrivial = true
-addon.Series.Build()
+-- Short series (under Fewest steps, 3 by default): in the quest log, and in the
+-- window's Short tab; Hide short series takes them out of both.
+local function tab(key) return _G["TalesFrameTab" .. ({ faction = 1, tales = 2, short = 3 })[key]] end
+check(TalesDB.fewestSteps == 3 and TalesDB.hideShort == false, "by default a series under 3 steps is short, and shown")
 harness.showLog({ { 61, "Pair two" } })
-check(harness.buttons[1].Text:GetText() == "Pair two |cff9d9d9d2/2|r", "the option tags a Trivial series' steps")
+check(harness.buttons[1].Text:GetText() == "Pair two |cff9d9d9d2/2|r", "a short series' steps get their tag")
 harness.buttons[1]:Enter()
-check(hasLine("Trivial: step 2/2, 0 done"), "the tooltip says Trivial")
+check(hasLine("Trivial: step 2/2, 0 done"), "the tooltip gives its status")
 SlashCmdList.TALES("")
+check(tab("tales"):IsShown() and tab("short"):IsShown() and not tab("faction"):IsShown() and tab("tales").selected
+    and tab("tales").template == "PanelTopTabButtonTemplate", "the window opens on its Tales tab, the game's top tabs")
+check(tab("tales").point[2] == TalesFrame and tab("short").point[2] == tab("tales"), "the tabs sit side by side from the left")
+check(row("Pair") == nil and row("Long") ~= nil, "the first tab leaves the short series out")
+check(TalesFrame.list.point[5] == -112 and TalesFrame.detail.point[5] == -112, "both panels sit under the tabs")
+tab("short"):Click()
+check(tab("short").selected and listedNames() == "Pair" and countText() == "1 series", "the Short tab lists the short series")
+check(TalesFrame.heading:GetText() == "Short", "the list's heading names the open tab")
 row("Pair"):Click()
 check(find(function(widget) return (widget.text or ""):find("Trivial, 2 steps, level 19", 1, true) end) ~= nil,
-    "the window lists it, with its status")
-TalesDB.showTrivial = false
+    "the right side shows the picked short series")
+tab("short").scripts.OnEnter(tab("short"))
+check((harness.tooltipLines[2] or ""):find("Series under 3 steps (Fewest steps).", 1, true) == 1, "the tab's tooltip says which series are short")
+TalesDB.fewestSteps = 4
 addon.Series.Build()
 addon.Window.Refresh()
-check(row("Pair") == nil and addon.Series.Find(61) == nil, "the option off takes them out again")
+check(listedNames() == "Short,Finished,Pair,Zone,Logged,High" and tab("short").selected,
+    "Fewest steps 4: the 3-step series are short too")
+tab("tales"):Click()
+check(listedNames() == "Long", "and the first tab keeps the longer ones")
+tab("short"):Click()
+TalesDB.fewestSteps = 2
+addon.Series.Build()
+addon.Window.Refresh()
+check(not tab("tales"):IsShown() and not tab("short"):IsShown() and row("Pair") ~= nil and row("Long") ~= nil,
+    "Fewest steps 2: nothing is short, one list and no tabs")
+check(TalesFrame.list.point[5] == -88 and TalesFrame.detail.point[5] == -88, "without tabs, the panels start higher up")
+TalesDB.fewestSteps = 3
+TalesDB.hideShort = true
+addon.Series.Build()
+addon.Window.Refresh()
+check(addon.Series.Find(61) == nil and not tab("short"):IsShown() and row("Pair") == nil and row("Long") ~= nil,
+    "Hide short series: out of the quest log and the window, no tabs")
+harness.showLog({ { 61, "Pair two" } })
+check(harness.buttons[1].Text:GetText() == "Pair two", "their steps lose the tag")
+TalesDB.hideShort = false
+addon.Series.Build()
+addon.Window.Refresh()
+check(addon.Series.Find(61) ~= nil and tab("short"):IsShown() and tab("tales").selected, "off again: the Short tab is back")
+
+-- Fewest steps in the window: the game's slider with steppers, right of the
+-- search box; the Options page no longer has it.
+local stepsSlider = TalesFrame.fewestSteps
+check(stepsSlider.template == "MinimalSliderWithSteppersTemplate" and stepsSlider.LeftText:GetText() == "Fewest steps"
+    and stepsSlider.RightText:GetText() == "3", "the window's Fewest steps slider shows the setting: 3")
+check(stepsSlider.minValue == 2 and stepsSlider.maxValue == addon.Settings.MostSteps(), "it goes from 2 to the longest series")
+stepsSlider.Forward:Click()
+check(TalesDB.fewestSteps == 4 and stepsSlider.RightText:GetText() == "4" and listedNames() == "Long",
+    "its right arrow: Fewest steps 4, the Tales tab keeps the longer series only")
+tab("short"):Click()
+check(row("Short") ~= nil and row("Pair") ~= nil, "and the 3-step series join the Short tab")
+tab("tales"):Click()
+stepsSlider.Back:Click()
+stepsSlider.Back:Click()
+check(TalesDB.fewestSteps == 2 and not tab("short"):IsShown() and row("Pair") ~= nil, "at 2: one list, no tabs")
+stepsSlider.Forward:Click()
+check(TalesDB.fewestSteps == 3 and tab("short"):IsShown(), "back to 3: the Short tab is back")
 
 -- The panels wear the game's menu art: the list the communities list's, the steps a spellbook page.
 local function panelHasTexture(panel, test)
@@ -351,6 +479,25 @@ check(not listPanel.Bg.shown and panelHasTexture(listPanel, function(texture) re
     "the list lies on the communities list's art")
 check(not detailPanel.Bg.shown and panelHasTexture(detailPanel, function(texture) return texture.atlas == "spellbook-background-evergreen-right" end),
     "the steps lie on a spellbook page")
+-- Options > AddOns > Tales: List art and Page art, sliders over the game's art.
+local listArtSlider, pageArtSlider = harness.sliders["List art"], harness.sliders["Page art"]
+check(listArtSlider.minValue == 1 and listArtSlider.maxValue == #addon.PanelArt.LIST_ART
+    and listArtSlider.formatter(1) == "Communities" and pageArtSlider.formatter(1) == "Spellbook",
+    "List art and Page art: sliders named after the art, the current look first")
+check(TalesDB.listArt == 1 and TalesDB.pageArt == 1, "by default, the communities list and the spellbook page")
+local ornament = listPanel.ornaments[1]
+harness.settingChanged("Tales_listArt", 2)
+check(listPanel.art.atlas == "auctionhouse-background-index" and not ornament.shown,
+    "another list art: the game's atlas, without the communities list's gold ornaments")
+harness.settingChanged("Tales_listArt", 4)
+check(listPanel.art.file == "Interface\\FrameGeneral\\UI-Background-Rock", "a tiled file art")
+harness.settingChanged("Tales_pageArt", 2)
+check(detailPanel.art.atlas == "QuestBG-Parchment", "another page art")
+harness.settingChanged("Tales_listArt", 99)
+check(listPanel.art.file == "Interface\\Common\\bluemenu-main" and ornament.shown, "an index out of the list: the first art, ornaments back")
+harness.settingChanged("Tales_listArt", 1)
+harness.settingChanged("Tales_pageArt", 1)
+check(detailPanel.art.atlas == "spellbook-background-evergreen-right", "back to the spellbook page")
 check(TalesFrame.title == "Tales", "the title bar names the window")
 check(TalesFrame.heading:GetText() == "Tales" and TalesFrame.heading.parent == listPanel,
     "\"Tales\" heads the list")

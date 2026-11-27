@@ -1,10 +1,12 @@
 -- The window's right side: the picked series, each of its steps with the
 -- game's quest icons for where the player is, a button to the next step (the
 -- game's map pin on its quest giver, or its quest focused when it's in the
--- log), then the series' rewards and reputation gains (Series.Rewards). It
--- scrolls when a long series doesn't fit.
+-- log), then the series' rewards and reputation gains (Series.Rewards). A
+-- reputation line shows the game's green upgrade arrow and the next standing
+-- when the steps left reach it, and, on its right, the player's reputation
+-- with the faction. It scrolls when a long series doesn't fit.
 -- Its text is in the game's dark fonts for parchment: it lies on a
--- spellbook page (PanelArt.lua).
+-- spellbook page by default (PanelArt.lua).
 --
 -- The step icons are QuestChain's (by Tom, GPL-3.0).
 local _, addon = ...
@@ -32,6 +34,9 @@ local STATE_ICON = {
     next = "Interface\\GossipFrame\\AvailableQuestIcon",
 }
 local STATE_LABEL = { done = "Done", turnin = "Turn in", inlog = "In log", next = "Next" }
+local LEVEL_UP_ARROW = "bags-greenarrow"   -- the game's arrow on an upgrade in the bags
+local LEVEL_UP_ARROW_SIZE = 12
+local REPUTATION_ROW_HEIGHT = 14
 
 local pane, scroll, content, contentWidth, itemPool, shownSeries
 
@@ -129,7 +134,7 @@ function SeriesDetail.Build(parent, width)
     content.rewardsTitle = sectionTitle("Rewards:")
     content.rewardsLines = sectionLines()
     content.reputationTitle = sectionTitle("Reputation:")
-    content.reputationLines = sectionLines()
+    content.reputationRows = {}
     itemPool = CreateFramePool("Button", content, nil, nil, false, buildItemButton)
 
     pane.empty = pane:CreateFontString(nil, "ARTWORK", "GameFontDisable")
@@ -162,15 +167,61 @@ local function rewardText(rewards)
     return table.concat(lines, "\n")
 end
 
-local function reputationText(rewards)
-    local lines = {}
-    for _, gain in ipairs(rewards.reputation) do
-        -- The game's FormatLargeNumber puts a comma after a minus sign: the sign goes separately.
-        local text = ("%s%s %s"):format(gain.amount < 0 and "-" or "+", FormatLargeNumber(math.abs(gain.amount)),
-            addon.Series.FactionName(gain.factionID))
-        lines[#lines + 1] = "- " .. (gain.amount < 0 and RED_FONT_COLOR:WrapTextInColorCode(text) or text)
+-- "+500 Stormwind", then the arrow and the next standing in its color when
+-- the steps left reach it. A loss is in red.
+local function gainText(gain, standing)
+    -- The game's FormatLargeNumber puts a comma after a minus sign: the sign goes separately.
+    local text = ("%s%s %s"):format(gain.amount < 0 and "-" or "+", FormatLargeNumber(math.abs(gain.amount)),
+        addon.Series.FactionName(gain.factionID))
+    if gain.amount < 0 then return RED_FONT_COLOR:WrapTextInColorCode(text) end
+    local reached = addon.Series.StandingReached(standing, gain.amountLeft)
+    if reached then
+        local standingName = GetText("FACTION_STANDING_LABEL" .. reached, UnitSex("player"))
+        text = text .. " " .. CreateAtlasMarkup(LEVEL_UP_ARROW, LEVEL_UP_ARROW_SIZE, LEVEL_UP_ARROW_SIZE)
+            .. " " .. FACTION_BAR_COLORS[reached]:WrapTextInColorCode(standingName)
     end
-    return table.concat(lines, "\n")
+    return text
+end
+
+-- The player's reputation with the faction, as the game's Reputation pane
+-- shows it ("5,750 / 6,000"); none at Exalted, as there.
+local function currentText(standing)
+    if not standing or standing.capped then return "" end
+    return REPUTATION_PROGRESS_FORMAT:format(BreakUpLargeNumbers(standing.value), BreakUpLargeNumbers(standing.size))
+end
+
+-- A reputation line: the gain on the left, the player's reputation on the right.
+local function reputationRow(index)
+    local row = content.reputationRows[index]
+    if row then return row end
+    row = CreateFrame("Frame", nil, content)
+    row:SetHeight(REPUTATION_ROW_HEIGHT)
+    row.current = row:CreateFontString(nil, "ARTWORK", "GameFontBlackSmall")
+    row.current:SetPoint("RIGHT")
+    row.current:SetJustifyH("RIGHT")
+    row.gain = row:CreateFontString(nil, "ARTWORK", "GameFontBlackSmall")
+    row.gain:SetPoint("LEFT")
+    row.gain:SetPoint("RIGHT", row.current, "LEFT", -6, 0)
+    row.gain:SetJustifyH("LEFT")
+    row.gain:SetWordWrap(false)
+    content.reputationRows[index] = row
+    return row
+end
+
+-- The reputation lines under the anchor; returns their height.
+local function showReputation(reputation, anchor)
+    for _, row in ipairs(content.reputationRows) do row:Hide() end
+    for index, gain in ipairs(reputation) do
+        local row = reputationRow(index)
+        local standing = addon.Series.Standing(gain.factionID)
+        row.index = index
+        row:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -LINE_GAP - (index - 1) * REPUTATION_ROW_HEIGHT)
+        row:SetPoint("RIGHT", content, "RIGHT", -4, 0)
+        row.gain:SetText(gainText(gain, standing))
+        row.current:SetText(currentText(standing))
+        row:Show()
+    end
+    return LINE_GAP + #reputation * REPUTATION_ROW_HEIGHT
 end
 
 -- Places the item buttons in rows under anchor; returns the rows' height.
@@ -213,14 +264,14 @@ function SeriesDetail.MapButton()
 end
 
 -- Rewards and reputation under the anchor; returns their height.
-local function showRewards(series, anchorAbove)
-    local rewards = addon.Series.Rewards(series)
-    local rewardLines, reputationLines = rewardText(rewards), reputationText(rewards)
+local function showRewards(series, inLog, anchorAbove)
+    local rewards = addon.Series.Rewards(series, inLog)
+    local rewardLines = rewardText(rewards)
+    local hasReputation = #rewards.reputation > 0
     local hasRewards = rewardLines ~= "" or #rewards.items > 0
     content.rewardsTitle:SetShown(hasRewards)
     content.rewardsLines:SetShown(hasRewards)
-    content.reputationTitle:SetShown(reputationLines ~= "")
-    content.reputationLines:SetShown(reputationLines ~= "")
+    content.reputationTitle:SetShown(hasReputation)
     itemPool:ReleaseAll()
 
     local height, anchor = 0, anchorAbove
@@ -235,10 +286,9 @@ local function showRewards(series, anchorAbove)
     else
         content.reputationTitle:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -SECTION_GAP)
     end
-    if reputationLines ~= "" then
-        content.reputationLines:SetPoint("TOPLEFT", content.reputationTitle, "BOTTOMLEFT", 0, -LINE_GAP)
-        content.reputationLines:SetText(reputationLines)
-        height = height + SECTION_GAP + content.reputationTitle:GetStringHeight() + LINE_GAP + content.reputationLines:GetStringHeight()
+    local reputationHeight = showReputation(rewards.reputation, content.reputationTitle)
+    if hasReputation then
+        height = height + SECTION_GAP + content.reputationTitle:GetStringHeight() + reputationHeight
     end
     return height
 end
@@ -270,6 +320,6 @@ function SeriesDetail.Show(series)
     local height = content.description:GetStringHeight()
         + SECTION_GAP + #series.steps * STEP_HEIGHT
     local anchor, buttonHeight = showMapButton(series, info, inLog, content.steps[#series.steps])
-    height = height + buttonHeight + showRewards(series, anchor)
+    height = height + buttonHeight + showRewards(series, inLog, anchor)
     content:SetHeight(height + 6)
 end

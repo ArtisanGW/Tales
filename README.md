@@ -2,16 +2,22 @@
 
 Wowhead's quest series for WoW Forever: a window to browse them, and their steps in the game's own quest log.
 
-- The window (`/tale`, the minimap button, the map button or the addon compartment): the series you can do, started ones first, then by level.
-  - Filters: My level, My zone, Hide done, Started. They are kept.
+- The window (`/tales`, the minimap button, the map button or the addon compartment): the series you can do, started ones first, then by level.
+  - The game's dungeon icon after the name of a series that goes into a dungeon (one of its quests has the game's Dungeon tag).
+  - The game's top tabs over the list: Tales, the series of Fewest steps or more, and Short, the others (with My rep on, the faction's tab first). The list's heading names the open tab. With only one tab to show (no short series: Fewest steps 2, or Hide short series on) the tabs are hidden.
+  - Filters: My level, My zone, Hide done, Started, My rep. They are kept.
+  - My rep: the series that give reputation with the faction you show as an experience bar (the game's Reputation pane), short ones too, get a first tab named after it: Stormwind, Tales, Short.
   - Search: a series' name or any of its quests' names.
   - The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next).
   - Under the steps, a button to the next step: Focus quest when it's in your log (the game's focused quest), else Map pin, the game's map pin on its quest giver, tracked (it replaces your own pin). Off when the giver has no place (a quest started by an item, or in an instance).
-  - Under the steps, what the whole series gives, from Wowhead's quest list: XP, money, the item rewards and choices (the game's item tooltip, with the step; Shift-click links, Ctrl-click tries on), and the reputation gains and losses by faction.
+  - Under the steps, what the whole series gives, from Wowhead's quest list: XP, money, the item rewards and choices (the game's item tooltip, with the step; Shift-click links, Ctrl-click tries on), and the reputation gains and losses by faction. When the steps left reach the next standing, the game's green upgrade arrow and that standing in its color follow the gain (only the next one; the game's bonuses, such as the humans' Diplomacy, aren't counted). On the right of each line, your reputation with the faction, as the Reputation pane shows it (5,750 / 6,000; none at Exalted).
+  - An Options button, bottom right: closes the window and opens Options > AddOns > Tales.
   - On a controller: D-pad, A to pick, B to close (its own focus; Select gives the game back, Select again comes back to the window, also over the map). A on a series moves into the right side, on its map button (no tooltip opens): the D-pad goes down to its item rewards (tooltips) and scrolls; B goes back to the list.
 - The minimap button: click to open or close the window, drag it around the edge. Options > AddOns > Tales hides it.
 - The map button: a square book button outside the map window's top-right corner, beside the Quests count, while the quest log is open. Click to open or close the window; it closes with the map. On a controller, the quest log starts on the focused quest, else the top one; D-pad right from a quest reaches the button.
-- Trivial series (Options > AddOns > Tales, off by default): also the series of only 2 steps, in the window and the quest log.
+- Fewest steps (the game's slider right of the window's search box, 3 by default): series with fewer steps are short, in the window's Short tab. 2 puts all series in one list.
+- Hide short series (Options > AddOns > Tales, off by default): the short series out of the window and the quest log.
+- List art and Page art (Options > AddOns > Tales): the game's art behind the window's list (Communities, the default, Auction house, Categories, Rock, Marble) and steps (Spellbook, the default, Quest, Quest details). The list's art is always dark and the page's light, so the text stays readable; the gold corners and bars come with Communities only.
 - A grey `2/15` after the title of each quest that is a step of a series.
 - The title's tooltip names the series, its status (Trivial, Routine, Immersive, Epic, Legendary, in the item quality colors), the step and how many steps are done.
 
@@ -23,6 +29,10 @@ Only the series your faction and class can do are used. A quest in several serie
 `Data/SeriesData.lua`, `Data/QuestRewards.lua` and `Data/QuestGivers.lua` (where each quest's giver stands, from QuestieDB's data, GPLv3: `_Dev/forever-quest-givers.csv`) are generated from Story Mode's `_Dev/forever-quest-series.csv` (758 Wowhead series of 2 or more steps) and `_Dev/forever-quest-rewards.csv` (each of their quests' XP, money, items, choices and reputation, from Wowhead's quest list):
 
     node tools/build-data.mjs ../StoryMode/_Dev/forever-quest-series.csv ../StoryMode/_Dev/forever-quest-rewards.csv ../StoryMode/_Dev/forever-quest-givers.csv
+
+`Data/DungeonQuests.lua` holds the series quests the game tags Dungeon. The game knows few quests' tags until each is loaded, so the devAddons scan DevQuestTagProbe reads them all in game (its `QuestIDs.lua` lists the series quests); after its reload:
+
+    luajit tools/build-dungeon-quests.lua "<game>/WTF/Account/<account>/SavedVariables/DevQuestTagProbe.lua"
 
 Quest names: the game's own once it knows them, else Wowhead's English ones. Wowhead's data is for this private proof of concept; check Wowhead's terms before publishing it.
 
