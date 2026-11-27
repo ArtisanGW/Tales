@@ -11,7 +11,7 @@ mkdir -p Media/Screenshots
 
 # One line per rectangle: name, screenshot time (MMDDYY_HHMMSS), then the
 # crop in pixels: width height x y (from the top left).
-luajit -e '
+luajit - "$SAVED" <<'LUA' | while read -r name time width height x y; do
 dofile(arg[1])
 local tour = DevQuestTagProbeDB and DevQuestTagProbeDB.talesTour
 if not tour then io.stderr:write("no talesTour in the saved variables\n") os.exit(1) end
@@ -23,7 +23,8 @@ for _, shot in ipairs(tour.shots) do
         local height = math.min(tour.screenHeight, math.ceil((768 - rect.bottom) * ratio)) - y
         print(name, shot.time, width, height, x, y)
     end
-end' "$SAVED" | while read -r name time width height x y; do
+end
+LUA
     # The game saves at the frame's end: the file can be a second later.
     file=""
     for offset in 0 1 2; do
