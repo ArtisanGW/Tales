@@ -1,6 +1,6 @@
 -- A square button docked outside the map window's top-right corner, beside
 -- the quest log's Quests count: a click opens or closes the browse window, as
--- /tale does. In the action buttons' look.
+-- /tales does. In the action buttons' look.
 -- It is a child of the quest log (QuestMapFrame), so it shows and hides with
 -- it, and the game's controller navigation finds it: with the quest log
 -- focused, the D-pad only moves among the quest log's own descendants (the

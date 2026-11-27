@@ -2,7 +2,7 @@
 
 Wowhead's quest series for WoW Forever: a window to browse them, and their steps in the game's own quest log.
 
-- The window (`/tale`, the minimap button, the map button or the addon compartment): the series you can do, started ones first, then by level.
+- The window (`/tales`, the minimap button, the map button or the addon compartment): the series you can do, started ones first, then by level.
   - The game's dungeon icon after the name of a series that goes into a dungeon (one of its quests has the game's Dungeon tag).
   - Filters: My level, My zone, Hide done, Started. They are kept.
   - Search: a series' name or any of its quests' names.

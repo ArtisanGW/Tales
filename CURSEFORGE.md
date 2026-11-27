@@ -20,7 +20,7 @@ Many quests are one step of a longer story, but the game never says which, or ho
 
 **In your quest log:** a grey `2/15` after each quest that is a step of a series. Its tooltip names the series, its status (Trivial to Legendary, in the item quality colors) and the steps you've done.
 
-**The window:** /tale, the minimap button, the book button beside the map's quest log, or the addon compartment.
+**The window:** /tales, the minimap button, the book button beside the map's quest log, or the addon compartment.
 - The series you can do, started ones first, then by level
 - The game's dungeon icon after each series that goes into a dungeon
 - Filters: My level, My zone, Hide done, Started; they are kept

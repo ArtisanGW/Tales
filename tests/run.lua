@@ -142,7 +142,7 @@ end
 
 SlashCmdList.TALES("")
 harness.runTimers()
-check(TalesFrame:IsShown(), "/tale opens the window")
+check(TalesFrame:IsShown(), "/tales opens the window")
 check(listedNames() == "Short,Long,Logged,Zone", "by default: started series first, then those for your level, by level")
 check(countText() == "4 series", "the window counts the series listed")
 check(row("Short").progress:GetText() == "1/3", "a started series shows its steps done")

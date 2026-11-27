@@ -20,7 +20,7 @@ function Settings_.Register()
     local category = Settings.RegisterVerticalLayoutCategory("Tales")
     local minimapSetting = Settings.RegisterAddOnSetting(category, "Tales_showMinimapButton", "showMinimapButton", Settings_.Get(),
         Settings.VarType.Boolean, "Minimap button", Settings_.DEFAULTS.showMinimapButton)
-    Settings.CreateCheckbox(category, minimapSetting, "A button on the minimap's edge that opens the Tales window.\n\nOff, /tale or the AddOns menu opens it.")
+    Settings.CreateCheckbox(category, minimapSetting, "A button on the minimap's edge that opens the Tales window.\n\nOff, /tales or the AddOns menu opens it.")
     Settings.SetOnValueChangedCallback("Tales_showMinimapButton", function() addon.MinimapButton.Refresh() end)
     local trivialSetting = Settings.RegisterAddOnSetting(category, "Tales_showTrivial", "showTrivial", Settings_.Get(),
         Settings.VarType.Boolean, "Trivial series", Settings_.DEFAULTS.showTrivial)

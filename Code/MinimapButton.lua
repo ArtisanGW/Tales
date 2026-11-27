@@ -1,5 +1,5 @@
 -- A round button on the minimap's edge, in the minimap buttons' usual look:
--- a click opens or closes the browse window (as /tale does); drag it around
+-- a click opens or closes the browse window (as /tales does); drag it around
 -- the edge, where it stays. Built by hand (no minimap-button library); the
 -- AddOns compartment (## AddonCompartmentFunc) opens the window too. The
 -- Options page's "Minimap button" shows or hides it (Settings.lua).

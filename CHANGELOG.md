@@ -2,7 +2,7 @@
 
 ## 0.4.0
 
-- Quest Series is now Tales: its folder is Tales (remove the old QuestSeries folder), its chat command /tale (or /tales); /qser no longer works
+- Quest Series is now Tales: its folder is Tales (remove the old QuestSeries folder), its chat command /tales; /qser no longer works
 - The game's dungeon icon after the name of each series that goes into a dungeon
 
 ## 0.3.0
