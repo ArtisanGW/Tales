@@ -22,10 +22,11 @@ function Settings_.Get()
     return TalesDB
 end
 
--- The most steps a series has: the Fewest steps slider's top.
+-- The most steps a series this character can do has: the Fewest steps
+-- slider's top.
 function Settings_.MostSteps()
     local most = 2
-    for _, series in ipairs(addon.SeriesList) do most = math.max(most, #series.steps) end
+    for _, series in ipairs(addon.Series.ForPlayer()) do most = math.max(most, #series.steps) end
     return most
 end
 

@@ -16,6 +16,7 @@ Browse.FILTERS = {
     { key = "startedOnly", label = "Started", default = false, tip = "Only the series you've started." },
     { key = "myReputation", label = "My rep", default = false,
       tip = "The series that give reputation with the faction you show as an experience bar (Reputation pane) get their own tab, named after it." },
+    { key = "dungeonsOnly", label = "Dungeons", default = false, tip = "Only the series that go into a dungeon (the game's dungeon icon)." },
 }
 
 -- A filter's saved value, or its default.
@@ -46,6 +47,7 @@ local function isWanted(series, info, savedFilters, searchText, playerLevel, pla
     if not matchesSearch(series, searchText) then return false end
     if Browse.FilterOn(savedFilters, "hideDone") and info.finished then return false end
     if Browse.FilterOn(savedFilters, "startedOnly") and not info.started then return false end
+    if Browse.FilterOn(savedFilters, "dungeonsOnly") and not addon.Series.IsDungeon(series) then return false end
     if Browse.FilterOn(savedFilters, "myZone") and addon.Series.ZoneName(series) ~= playerZone then return false end
     if Browse.FilterOn(savedFilters, "myLevel") and not info.started
         and (series.minLevel > playerLevel or isGrey(series.level)) then

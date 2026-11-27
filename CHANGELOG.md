@@ -5,7 +5,7 @@
 First release.
 
 - The Tales window (/tales, the minimap button, the map button or the addon compartment): the quest series you can do, started ones first, then by level
-- Filters: My level, My zone, Hide done, Started, My rep; search a series' name or any of its quests' names
+- Filters: My level, My zone, Hide done, Started, My rep, Dungeons; search a series' name or any of its quests' names
 - The game's dungeon icon after the name of each series that goes into a dungeon
 - The short series in their own Short tab; Fewest steps, right of the search box (3 by default), sets which are short: at 6, the Tales tab lists the series of 6 steps or more
 - My rep: the series that give reputation with the faction you show as an experience bar get their own tab, named after it

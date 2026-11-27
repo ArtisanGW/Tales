@@ -44,7 +44,7 @@ end
 local SERIES = {
     series("Short", "routine", "Both", {}, 10, 8, 12, { { 1 }, { 2 }, { 3 } }),
     series("Long", "epic", "Alliance", {}, 20, 18, 12, { { 1 }, { 4 }, { 5, 6 }, { 7 } }),
-    series("Horde only", "immersive", "Horde", {}, 30, 28, 12, { { 8 }, { 9 }, { 10 } }),
+    series("Horde only", "immersive", "Horde", {}, 30, 28, 12, { { 8 }, { 9 }, { 10 }, { 14 }, { 15 }, { 16 } }),
     series("Mage only", "immersive", "Both", { "MAGE" }, 30, 28, -161, { { 11 }, { 12 }, { 13 } }),
     series("Logged", "routine", "Both", {}, 25, 22, 12, { { 20 }, { 21 }, { 22 } }),
     series("High", "routine", "Both", {}, 30, 28, 12, { { 30 }, { 31 }, { 32 } }),
@@ -171,6 +171,9 @@ harness.zone = "Duskwood"
 checkbox("My zone"):Click()
 check(listedNames() == "Zone" and countText() == "1 series", "My zone: only series that start where you are")
 checkbox("My zone"):Click()
+checkbox("Dungeons"):Click()
+check(listedNames() == "Long" and countText() == "1 series", "Dungeons: only series with a quest the game tags Dungeon")
+checkbox("Dungeons"):Click()
 check(TalesDB.filters.myLevel == false and TalesDB.filters.myZone == false, "the filters are saved")
 
 -- Search: the series' name or a quest's, in the game's language when it knows it.
@@ -455,6 +458,7 @@ local stepsSlider = TalesFrame.fewestSteps
 check(stepsSlider.template == "MinimalSliderWithSteppersTemplate" and stepsSlider.LeftText:GetText() == "Fewest steps"
     and stepsSlider.RightText:GetText() == "3", "the window's Fewest steps slider shows the setting: 3")
 check(stepsSlider.minValue == 2 and stepsSlider.maxValue == addon.Settings.MostSteps(), "it goes from 2 to the longest series")
+check(addon.Settings.MostSteps() == 4, "the longest series this character can do: the 6-step Horde one doesn't count")
 stepsSlider.Forward:Click()
 check(TalesDB.fewestSteps == 4 and stepsSlider.RightText:GetText() == "4" and listedNames() == "Long",
     "its right arrow: Fewest steps 4, the Tales tab keeps the longer series only")

@@ -5,7 +5,7 @@ Wowhead's quest series for WoW Forever: a window to browse them, and their steps
 - The window (`/tales`, the minimap button, the map button or the addon compartment): the series you can do, started ones first, then by level.
   - The game's dungeon icon after the name of a series that goes into a dungeon (one of its quests has the game's Dungeon tag).
   - The game's top tabs over the list: Tales, the series of Fewest steps or more, and Short, the others (with My rep on, the faction's tab first). The list's heading names the open tab. With only one tab to show (no short series: Fewest steps 2, or Hide short series on) the tabs are hidden.
-  - Filters: My level, My zone, Hide done, Started, My rep. They are kept.
+  - Filters: My level, My zone, Hide done, Started, My rep, Dungeons (only the series with the dungeon icon). They are kept.
   - My rep: the series that give reputation with the faction you show as an experience bar (the game's Reputation pane), short ones too, get a first tab named after it: Stormwind, Tales, Short.
   - Search: a series' name or any of its quests' names.
   - The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next).
@@ -15,7 +15,7 @@ Wowhead's quest series for WoW Forever: a window to browse them, and their steps
   - On a controller: D-pad, A to pick, B to close (its own focus; Select gives the game back, Select again comes back to the window, also over the map). A on a series moves into the right side, on its map button (no tooltip opens): the D-pad goes down to its item rewards (tooltips) and scrolls; B goes back to the list.
 - The minimap button: click to open or close the window, drag it around the edge. Options > AddOns > Tales hides it.
 - The map button: a square book button outside the map window's top-right corner, beside the Quests count, while the quest log is open. Click to open or close the window; it closes with the map. On a controller, the quest log starts on the focused quest, else the top one; D-pad right from a quest reaches the button.
-- Fewest steps (the game's slider right of the window's search box, 3 by default): series with fewer steps are short, in the window's Short tab. 2 puts all series in one list.
+- Fewest steps (the game's slider right of the window's search box, 3 by default, up to the longest series your character can do): series with fewer steps are short, in the window's Short tab. 2 puts all series in one list.
 - Hide short series (Options > AddOns > Tales, off by default): the short series out of the window and the quest log.
 - List art and Page art (Options > AddOns > Tales): the game's art behind the window's list (Communities, the default, Auction house, Categories, Rock, Marble) and steps (Spellbook, the default, Quest, Quest details). The list's art is always dark and the page's light, so the text stays readable; the gold corners and bars come with Communities only.
 - A grey `2/15` after the title of each quest that is a step of a series.
