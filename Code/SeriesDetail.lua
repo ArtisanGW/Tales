@@ -14,7 +14,6 @@ local SeriesDetail = {}
 addon.SeriesDetail = SeriesDetail
 
 local STEP_HEIGHT = 20
-local MOST_STEPS = 15   -- the longest series in the data
 local ITEM_SIZE = 30
 local ITEM_GAP = 4
 local SECTION_GAP = 10
@@ -125,8 +124,7 @@ function SeriesDetail.Build(parent, width)
     content.description:SetPoint("RIGHT", -4, 0)
     content.description:SetJustifyH("LEFT")
     content.description:SetSpacing(2)
-    content.steps = {}
-    for index = 1, MOST_STEPS do content.steps[index] = buildStepRow(index) end
+    content.steps = {}   -- built as the series shown need them (SeriesDetail.Show)
     -- No tooltip: the controller's focus lands on it first (Window.lua).
     content.mapButton = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
     content.mapButton:SetSize(MAP_BUTTON_WIDTH, MAP_BUTTON_HEIGHT)
@@ -315,6 +313,7 @@ function SeriesDetail.Show(series)
     if zone ~= "" then lines[#lines + 1] = "Starts in " .. zone end
     lines[#lines + 1] = ("%d/%d done"):format(info.stepsDone, #series.steps)
     content.description:SetText(table.concat(lines, "\n"))
+    for stepNumber = #content.steps + 1, #series.steps do content.steps[stepNumber] = buildStepRow(stepNumber) end
     for stepNumber = 1, #series.steps do showStep(content.steps[stepNumber], series, stepNumber, info, inLog) end
 
     local height = content.description:GetStringHeight()

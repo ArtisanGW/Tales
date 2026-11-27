@@ -1,5 +1,9 @@
 # Tales
 
+## 1.0.1
+
+- The Tier 0.5 set shows all 29 steps, its rewards under them: past the 15th step, the rewards drew over the steps
+
 ## 1.0.0
 
 First release.

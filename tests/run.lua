@@ -64,7 +64,9 @@ local SERIES = {
     series("Zone", "immersive", "Both", {}, 21, 19, 10, { { 50 }, { 51 }, { 52 } }),
     series("Pair", "trivial", "Both", {}, 19, 17, 12, { { 60 }, { 61 } }),
 }
-local tierSet = series("Tier 0.5 set", "legendary", "Alliance", { "WARRIOR" }, 60, 58, 12, { { 70 }, { 71 }, { 72 }, { 73 }, { 74 }, { 75 } })
+local tierSteps = {}
+for questID = 70, 89 do tierSteps[#tierSteps + 1] = { questID } end
+local tierSet = series("Tier 0.5 set", "legendary", "Alliance", { "WARRIOR" }, 60, 58, 12, tierSteps)
 tierSet.tierSet = true
 SERIES[#SERIES + 1] = tierSet
 SERIES[2].names[4] = "Second"
@@ -497,6 +499,8 @@ stepsSlider.Forward:Click()
 stepsSlider.Forward:Click()
 check(TalesDB.fewestSteps == 5 and stepsSlider.RightText:GetText() == "T0.5" and listedNames() == "Tier 0.5 set",
     "its last stop, T0.5: the Tales tab holds only the Tier 0.5 set")
+row("Tier 0.5 set"):Click()
+check(stepText(20) ~= nil and stepText(20):IsVisible(), "a series longer than any before shows all its steps: the 20th has its row")
 stepsSlider.Back:Click()
 stepsSlider.Back:Click()
 
