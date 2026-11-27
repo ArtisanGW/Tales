@@ -1,7 +1,8 @@
 -- The window's list: the player's series, filtered, searched and in order.
 --
 -- The filters are adapted from QuestChain's Browse by Tom (GPL-3.0), for what
--- our data knows: a series' first quest level, minimum level and zone.
+-- our data knows: a series' first quest level, minimum level and zone. My rep
+-- is ours: the reputation its quests give with the watched faction.
 local _, addon = ...
 local Browse = {}
 addon.Browse = Browse
@@ -12,6 +13,8 @@ Browse.FILTERS = {
     { key = "myZone", label = "My zone", default = false, tip = "Series that start in the zone you're in." },
     { key = "hideDone", label = "Hide done", default = true, tip = "Hide the series you've finished." },
     { key = "startedOnly", label = "Started", default = false, tip = "Only the series you've started." },
+    { key = "myReputation", label = "My rep", default = false,
+      tip = "Series that give reputation with the faction you show as an experience bar (Reputation pane)." },
 }
 
 -- A filter's saved value, or its default.
@@ -38,11 +41,15 @@ local function matchesSearch(series, searchText)
     return false
 end
 
-local function isWanted(series, info, savedFilters, searchText, playerLevel, playerZone)
+local function isWanted(series, info, savedFilters, searchText, playerLevel, playerZone, watchedFactionID)
     if not matchesSearch(series, searchText) then return false end
     if Browse.FilterOn(savedFilters, "hideDone") and info.finished then return false end
     if Browse.FilterOn(savedFilters, "startedOnly") and not info.started then return false end
     if Browse.FilterOn(savedFilters, "myZone") and addon.Series.ZoneName(series) ~= playerZone then return false end
+    if Browse.FilterOn(savedFilters, "myReputation")
+        and not (watchedFactionID and addon.Series.GivesReputation(series, watchedFactionID)) then
+        return false
+    end
     if Browse.FilterOn(savedFilters, "myLevel") and not info.started
         and (series.minLevel > playerLevel or isGrey(series.level)) then
         return false
@@ -64,12 +71,13 @@ function Browse.List(savedFilters, searchText, short)
     local inLog = addon.Series.QuestsInLog()
     local playerLevel = UnitLevel("player")
     local playerZone = GetRealZoneText()
+    local watchedFactionID = addon.Series.WatchedFactionID()
     searchText = searchText:lower()
     local entries = {}
     for _, series in ipairs(addon.Series.ForPlayer()) do
         local info = addon.Series.Info(series, inLog)
         if addon.Series.IsShort(series) == short
-            and isWanted(series, info, savedFilters, searchText, playerLevel, playerZone) then
+            and isWanted(series, info, savedFilters, searchText, playerLevel, playerZone, watchedFactionID) then
             entries[#entries + 1] = { series = series, info = info }
         end
     end

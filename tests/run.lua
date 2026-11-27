@@ -213,6 +213,41 @@ check(shownText("Rewards:") ~= nil, "the right side lists the series' rewards")
 check(shownText("- 2,000 XP\n- 150c") ~= nil, "XP and money of all the steps, added up")
 check(shownText("- +500 Stormwind\n- +75 Ironforge\n- |cffff2020-1,500 Bloodsail Buccaneers|r") ~= nil,
     "reputation by faction, most first, losses in red")
+
+-- A standing the steps left reach: the game's green arrow and that standing in
+-- its color. Step 1 is done: only step 2's 250 Stormwind is left.
+local ARROW = "|A:bags-greenarrow:12:12|a"
+harness.standings[72] = { reaction = 5, currentStanding = 8750, currentReactionThreshold = 3000, nextReactionThreshold = 9000 }
+addon.Window.Refresh()
+check(shownText("- +500 Stormwind " .. ARROW .. " |cff00991aHonored|r\n- +75 Ironforge\n- |cffff2020-1,500 Bloodsail Buccaneers|r") ~= nil,
+    "the steps left reach Honored: the arrow and Honored after the gain")
+harness.standings[72].currentStanding = 8700
+addon.Window.Refresh()
+check(shownText("- +500 Stormwind\n- +75 Ironforge\n- |cffff2020-1,500 Bloodsail Buccaneers|r") ~= nil,
+    "only the steps left count: 250 short of Honored, no arrow")
+harness.standings[72] = { reaction = 8, currentStanding = 42000, currentReactionThreshold = 42000, nextReactionThreshold = 42999 }
+addon.Window.Refresh()
+check(shownText("- +500 Stormwind\n- +75 Ironforge\n- |cffff2020-1,500 Bloodsail Buccaneers|r") ~= nil,
+    "Exalted: no standing above it")
+-- The watched faction (shown as an experience bar): its bar's numbers, as the Reputation pane.
+harness.standings[72] = { reaction = 5, currentStanding = 8750, currentReactionThreshold = 3000,
+    nextReactionThreshold = 9000, isWatched = true }
+addon.Window.Refresh()
+check(shownText("- +500 Stormwind 5,750 / 6,000 " .. ARROW .. " |cff00991aHonored|r\n- +75 Ironforge\n- |cffff2020-1,500 Bloodsail Buccaneers|r") ~= nil,
+    "the watched faction's line shows its bar's numbers")
+
+-- My rep: only the series that give reputation with the watched faction.
+checkbox("My rep"):Click()
+check(listedNames() == "Short,Long", "My rep: the series giving Stormwind reputation")
+harness.standings[72].isWatched = false
+harness.fire("UPDATE_FACTION")
+harness.runTimers()
+check(countText() == "0 series" and shownText("No faction shown as experience bar.") ~= nil,
+    "no watched faction: an empty list that says why (redrawn when reputations change)")
+checkbox("My rep"):Click()
+check(TalesDB.filters.myReputation == false and shownText("No faction shown as experience bar.") == nil, "My rep off: the list is back")
+harness.standings[72] = nil
+addon.Window.Refresh()
 local function itemButton(itemID)
     return find(function(widget) return widget.item and widget.item.itemID == itemID and widget:IsVisible() end)
 end

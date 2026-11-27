@@ -1,8 +1,11 @@
 -- The window's right side: the picked series, each of its steps with the
 -- game's quest icons for where the player is, a button to the next step (the
 -- game's map pin on its quest giver, or its quest focused when it's in the
--- log), then the series' rewards and reputation gains (Series.Rewards). It
--- scrolls when a long series doesn't fit.
+-- log), then the series' rewards and reputation gains (Series.Rewards). A
+-- reputation line shows the game's green upgrade arrow and the next standing
+-- when the steps left reach it, and the watched faction's line (the one shown
+-- as an experience bar) its bar's numbers. It scrolls when a long series
+-- doesn't fit.
 -- Its text is in the game's dark fonts for parchment: it lies on a
 -- spellbook page (PanelArt.lua).
 --
@@ -32,6 +35,8 @@ local STATE_ICON = {
     next = "Interface\\GossipFrame\\AvailableQuestIcon",
 }
 local STATE_LABEL = { done = "Done", turnin = "Turn in", inlog = "In log", next = "Next" }
+local LEVEL_UP_ARROW = "bags-greenarrow"   -- the game's arrow on an upgrade in the bags
+local LEVEL_UP_ARROW_SIZE = 12
 
 local pane, scroll, content, contentWidth, itemPool, shownSeries
 
@@ -162,14 +167,30 @@ local function rewardText(rewards)
     return table.concat(lines, "\n")
 end
 
+-- "+500 Stormwind", the watched faction's bar after it ("2,100 / 6,000",
+-- as the game's Reputation pane), then the arrow and the next standing in
+-- its color when the steps left reach it. A loss is in red.
+local function reputationLine(gain)
+    -- The game's FormatLargeNumber puts a comma after a minus sign: the sign goes separately.
+    local text = ("%s%s %s"):format(gain.amount < 0 and "-" or "+", FormatLargeNumber(math.abs(gain.amount)),
+        addon.Series.FactionName(gain.factionID))
+    if gain.amount < 0 then return RED_FONT_COLOR:WrapTextInColorCode(text) end
+    local standing = addon.Series.Standing(gain.factionID)
+    if standing and standing.isWatched then
+        text = text .. " " .. REPUTATION_PROGRESS_FORMAT:format(BreakUpLargeNumbers(standing.value), BreakUpLargeNumbers(standing.size))
+    end
+    local reached = addon.Series.StandingReached(standing, gain.amountLeft)
+    if reached then
+        local standingName = GetText("FACTION_STANDING_LABEL" .. reached, UnitSex("player"))
+        text = text .. " " .. CreateAtlasMarkup(LEVEL_UP_ARROW, LEVEL_UP_ARROW_SIZE, LEVEL_UP_ARROW_SIZE)
+            .. " " .. FACTION_BAR_COLORS[reached]:WrapTextInColorCode(standingName)
+    end
+    return text
+end
+
 local function reputationText(rewards)
     local lines = {}
-    for _, gain in ipairs(rewards.reputation) do
-        -- The game's FormatLargeNumber puts a comma after a minus sign: the sign goes separately.
-        local text = ("%s%s %s"):format(gain.amount < 0 and "-" or "+", FormatLargeNumber(math.abs(gain.amount)),
-            addon.Series.FactionName(gain.factionID))
-        lines[#lines + 1] = "- " .. (gain.amount < 0 and RED_FONT_COLOR:WrapTextInColorCode(text) or text)
-    end
+    for _, gain in ipairs(rewards.reputation) do lines[#lines + 1] = "- " .. reputationLine(gain) end
     return table.concat(lines, "\n")
 end
 
@@ -213,8 +234,8 @@ function SeriesDetail.MapButton()
 end
 
 -- Rewards and reputation under the anchor; returns their height.
-local function showRewards(series, anchorAbove)
-    local rewards = addon.Series.Rewards(series)
+local function showRewards(series, inLog, anchorAbove)
+    local rewards = addon.Series.Rewards(series, inLog)
     local rewardLines, reputationLines = rewardText(rewards), reputationText(rewards)
     local hasRewards = rewardLines ~= "" or #rewards.items > 0
     content.rewardsTitle:SetShown(hasRewards)
@@ -270,6 +291,6 @@ function SeriesDetail.Show(series)
     local height = content.description:GetStringHeight()
         + SECTION_GAP + #series.steps * STEP_HEIGHT
     local anchor, buttonHeight = showMapButton(series, info, inLog, content.steps[#series.steps])
-    height = height + buttonHeight + showRewards(series, anchor)
+    height = height + buttonHeight + showRewards(series, inLog, anchor)
     content:SetHeight(height + 6)
 end

@@ -134,17 +134,25 @@ function Series.StatusColor(series)
     return ITEM_QUALITY_COLORS[STATUS_QUALITY[series.status]]
 end
 
--- A series' rewards, from Wowhead's list (addon.QuestRewards): the XP and
--- money of all its steps, each item with its step (choices: how many the step
--- offers to pick from), and the reputation by faction, most first. A step
--- with several quests counts the first one the list has.
-function Series.Rewards(series)
+-- A step's rewards in Wowhead's list (addon.QuestRewards): a step with
+-- several quests counts the first one the list has.
+local function stepRewards(step)
+    for _, questID in ipairs(step) do
+        if addon.QuestRewards[questID] then return addon.QuestRewards[questID] end
+    end
+end
+
+-- A series' rewards: the XP and money of all its steps, each item with its
+-- step (choices: how many the step offers to pick from), and the reputation
+-- by faction, most first, with what the steps not done yet still give
+-- (amountLeft).
+function Series.Rewards(series, inLog)
     local rewards = { xp = 0, money = 0, items = {}, reputation = {} }
-    local reputationByFaction = {}
+    local reputationByFaction, reputationLeftByFaction = {}, {}
     for stepNumber, step in ipairs(series.steps) do
-        local quest
-        for _, questID in ipairs(step) do quest = quest or addon.QuestRewards[questID] end
+        local quest = stepRewards(step)
         if quest then
+            local stepDone = Series.StepState(step, inLog) == "done"
             rewards.xp = rewards.xp + (quest.xp or 0)
             rewards.money = rewards.money + (quest.money or 0)
             for _, item in ipairs(quest.items or {}) do
@@ -154,18 +162,83 @@ function Series.Rewards(series)
                 rewards.items[#rewards.items + 1] = { itemID = item[1], count = item[2], step = stepNumber, choices = #quest.choices }
             end
             for _, gain in ipairs(quest.reputation or {}) do
-                reputationByFaction[gain[1]] = (reputationByFaction[gain[1]] or 0) + gain[2]
+                local factionID, amount = gain[1], gain[2]
+                reputationByFaction[factionID] = (reputationByFaction[factionID] or 0) + amount
+                if not stepDone then
+                    reputationLeftByFaction[factionID] = (reputationLeftByFaction[factionID] or 0) + amount
+                end
             end
         end
     end
     for factionID, amount in pairs(reputationByFaction) do
-        rewards.reputation[#rewards.reputation + 1] = { factionID = factionID, amount = amount }
+        rewards.reputation[#rewards.reputation + 1] =
+            { factionID = factionID, amount = amount, amountLeft = reputationLeftByFaction[factionID] or 0 }
     end
     table.sort(rewards.reputation, function(first, second)
         if first.amount ~= second.amount then return first.amount > second.amount end
         return first.factionID < second.factionID
     end)
     return rewards
+end
+
+-- One of its steps gives reputation with the faction.
+function Series.GivesReputation(series, factionID)
+    for _, step in ipairs(series.steps) do
+        local quest = stepRewards(step)
+        for _, gain in ipairs(quest and quest.reputation or {}) do
+            if gain[1] == factionID and gain[2] > 0 then return true end
+        end
+    end
+    return false
+end
+
+-- The factions the quest rewards give reputation with, listed once.
+local rewardFactionIDs
+local function factionsInRewards()
+    if rewardFactionIDs then return rewardFactionIDs end
+    local seen = {}
+    rewardFactionIDs = {}
+    for _, quest in pairs(addon.QuestRewards) do
+        for _, gain in ipairs(quest.reputation or {}) do
+            if not seen[gain[1]] then
+                seen[gain[1]] = true
+                rewardFactionIDs[#rewardFactionIDs + 1] = gain[1]
+            end
+        end
+    end
+    return rewardFactionIDs
+end
+
+-- The faction the player shows as an experience bar (the game's Reputation
+-- pane), when a quest reward gives reputation with it; else nil.
+function Series.WatchedFactionID()
+    for _, factionID in ipairs(factionsInRewards()) do
+        local faction = C_Reputation.GetFactionDataByID(factionID)
+        if faction and faction.isWatched then return factionID end
+    end
+end
+
+local EXALTED = 8
+
+-- The player's standing with the faction, from the game: reaction (1 Hated
+-- to 8 Exalted), the reputation into it (value) and its bar's size, as the
+-- game's Reputation pane shows them; nil when the game has none.
+function Series.Standing(factionID)
+    local faction = C_Reputation.GetFactionDataByID(factionID)
+    if not (faction and faction.reaction and faction.nextReactionThreshold) then return nil end
+    return {
+        reaction = faction.reaction,
+        isWatched = faction.isWatched,
+        value = faction.currentStanding - faction.currentReactionThreshold,
+        size = faction.nextReactionThreshold - faction.currentReactionThreshold,
+    }
+end
+
+-- The next standing up (its reaction) when gain reaches it, else nil. Only
+-- the next one: a gain past it still names that one.
+function Series.StandingReached(standing, gain)
+    if not standing or standing.reaction >= EXALTED or gain <= 0 then return nil end
+    if standing.value + gain >= standing.size then return standing.reaction + 1 end
 end
 
 -- Where the series goes on: its next step's quest when it's in the log, else

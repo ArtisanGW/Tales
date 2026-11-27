@@ -170,7 +170,6 @@ local function buildList()
     rowPool = CreateFramePool("Button", frame.listContent, nil, nil, false, buildRow)
     frame.empty = inset:CreateFontString(nil, "ARTWORK", "GameFontDisable")
     frame.empty:SetPoint("CENTER")
-    frame.empty:SetText("No series. Untick a filter.")
     frame.count = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     frame.count:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 14, 11)
 end
@@ -286,6 +285,9 @@ function Window.Refresh()
     for index, entry in ipairs(entries) do showRow(rowPool:Acquire(), index, entry) end
     frame.listContent:SetHeight(math.max(ROW_HEIGHT, #entries * ROW_HEIGHT))
     frame.empty:SetShown(#entries == 0)
+    local noWatchedFaction = addon.Browse.FilterOn(saved().filters, "myReputation") and not addon.Series.WatchedFactionID()
+    frame.empty:SetText(noWatchedFaction and "No faction shown as experience bar."
+        or "No series. Untick a filter.")
     frame.count:SetText(#entries == 1 and "1 series" or (#entries .. " series"))
     addon.SeriesDetail.Show(pickedSeries)
 end
@@ -302,12 +304,13 @@ function Window.Toggle()
     Window.Refresh()
 end
 
--- The log, the level or the zone changed: redraw once, a moment later.
+-- The log, the level, the zone or a reputation (or the watched faction) changed: redraw once, a moment later.
 local refreshQueued = false
 local events = CreateFrame("Frame")
 events:RegisterEvent("QUEST_LOG_UPDATE")
 events:RegisterEvent("PLAYER_LEVEL_UP")
 events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+events:RegisterEvent("UPDATE_FACTION")
 events:SetScript("OnEvent", function()
     if refreshQueued or not frame or not frame:IsShown() then return end
     refreshQueued = true

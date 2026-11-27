@@ -24,11 +24,12 @@ Many quests are one step of a longer story, but the game never says which, or ho
 - The series you can do, started ones first, then by level
 - The game's dungeon icon after each series that goes into a dungeon
 - The short series in their own Short tab
-- Filters: My level, My zone, Hide done, Started; they are kept
+- Filters: My level, My zone, Hide done, Started, My rep (the faction you show as an experience bar); they are kept
 - Search: a series' name or any of its quests' names
 - The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next)
 - A button to the next step: Focus quest when it's in your log, else a map pin on its quest giver
 - What the whole series gives: XP, money, items (Shift-click links, Ctrl-click tries on) and reputation by faction
+- A green arrow and the next standing when the steps left would reach it; the bar's numbers for the faction you show as an experience bar
 - An Options button: opens Options > AddOns > Tales
 
 **On a controller:** the D-pad moves, A picks, B closes. Select switches between the window and the game, over the map too.

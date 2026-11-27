@@ -195,10 +195,26 @@ GameTooltip = {
     Hide = function() end,
     SetItemByID = function(_, itemID) harness.tooltipLines = { "Item " .. itemID } end,
 }
-harness.factionNames = {}
+-- A faction's name, and the player's standing with it when a test sets one
+-- (harness.standings: reaction, currentStanding, currentReactionThreshold,
+-- nextReactionThreshold, isWatched).
+harness.factionNames, harness.standings = {}, {}
 C_Reputation = { GetFactionDataByID = function(factionID)
-    return harness.factionNames[factionID] and { name = harness.factionNames[factionID] }
+    if not harness.factionNames[factionID] then return nil end
+    local faction = { name = harness.factionNames[factionID] }
+    for key, value in pairs(harness.standings[factionID] or {}) do faction[key] = value end
+    return faction
 end }
+REPUTATION_PROGRESS_FORMAT = "%s / %s"
+FACTION_STANDING_LABEL5, FACTION_STANDING_LABEL6 = "Friendly", "Honored"
+GetText = function(token) return _G[token] end
+UnitSex = function() return 2 end
+CreateAtlasMarkup = function(atlas, width, height) return ("|A:%s:%d:%d|a"):format(atlas, width, height) end
+local function factionColor(code)
+    return { WrapTextInColorCode = function(_, text) return "|cff" .. code .. text .. "|r" end }
+end
+FACTION_BAR_COLORS = {}
+for reaction = 1, 8 do FACTION_BAR_COLORS[reaction] = factionColor(reaction >= 5 and "00991a" or "ff0000") end
 C_Item = {
     GetItemIconByID = function(itemID) return "icon" .. itemID end,
     GetItemInfo = function(itemID) return "Item " .. itemID, "item:" .. itemID end,
@@ -214,6 +230,7 @@ FormatLargeNumber = function(amount)
         if changed == 0 then return text end
     end
 end
+BreakUpLargeNumbers = FormatLargeNumber
 GetMoneyString = function(money) return money .. "c" end
 RED_FONT_COLOR = { WrapTextInColorCode = function(_, text) return "|cffff2020" .. text .. "|r" end }
 ITEM_QUALITY_COLORS = {}

@@ -5,11 +5,11 @@ Wowhead's quest series for WoW Forever: a window to browse them, and their steps
 - The window (`/tales`, the minimap button, the map button or the addon compartment): the series you can do, started ones first, then by level.
   - The game's dungeon icon after the name of a series that goes into a dungeon (one of its quests has the game's Dungeon tag).
   - Two of the game's top tabs over the list: Tales, the series of Fewest steps or more, and Short, the others. The list's heading names the open tab. With no short series (Fewest steps 2, or Hide short series on) the tabs are hidden.
-  - Filters: My level, My zone, Hide done, Started. They are kept.
+  - Filters: My level, My zone, Hide done, Started, My rep (the series that give reputation with the faction you show as an experience bar, in the game's Reputation pane). They are kept.
   - Search: a series' name or any of its quests' names.
   - The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next).
   - Under the steps, a button to the next step: Focus quest when it's in your log (the game's focused quest), else Map pin, the game's map pin on its quest giver, tracked (it replaces your own pin). Off when the giver has no place (a quest started by an item, or in an instance).
-  - Under the steps, what the whole series gives, from Wowhead's quest list: XP, money, the item rewards and choices (the game's item tooltip, with the step; Shift-click links, Ctrl-click tries on), and the reputation gains and losses by faction.
+  - Under the steps, what the whole series gives, from Wowhead's quest list: XP, money, the item rewards and choices (the game's item tooltip, with the step; Shift-click links, Ctrl-click tries on), and the reputation gains and losses by faction. When the steps left reach the next standing, the game's green upgrade arrow and that standing in its color follow the gain (only the next one; the game's bonuses, such as the humans' Diplomacy, aren't counted). The faction shown as an experience bar also gets its bar's numbers, as in the Reputation pane.
   - An Options button, bottom right: closes the window and opens Options > AddOns > Tales.
   - On a controller: D-pad, A to pick, B to close (its own focus; Select gives the game back, Select again comes back to the window, also over the map). A on a series moves into the right side, on its map button (no tooltip opens): the D-pad goes down to its item rewards (tooltips) and scrolls; B goes back to the list.
 - The minimap button: click to open or close the window, drag it around the edge. Options > AddOns > Tales hides it.
