@@ -28,6 +28,9 @@ do
     local svenGiver = addon.QuestGivers[95]
     check(svenGiver[1] == 1431 and math.abs(svenGiver[2] - 0.0778) < 0.001 and math.abs(svenGiver[3] - 0.3407) < 0.001,
         "the generated givers: Sven Yorgen stands in Duskwood (map 1431) at 7.8, 34.1")
+    assert(loadfile("Data/DungeonQuests.lua"))("Tales", addon)
+    check(addon.DungeonQuests[166] and not addon.DungeonQuests[95],
+        "the generated dungeon quests: The Defias Brotherhood (Deadmines) is one, Sven's Revenge isn't")
 end
 
 local function series(name, status, faction, classes, level, minLevel, zoneID, steps)
@@ -59,7 +62,8 @@ local QUEST_REWARDS = {
 }
 harness.factionNames = { [72] = "Stormwind", [47] = "Ironforge", [87] = "Bloodsail Buccaneers" }
 local QUEST_GIVERS = { [50] = { 1429, 0.3, 0.5 } }
-local addon = harness.login(SERIES, "Alliance", "WARRIOR", QUEST_REWARDS, QUEST_GIVERS)
+local DUNGEON_QUESTS = { [5] = true }
+local addon = harness.login(SERIES, "Alliance", "WARRIOR", QUEST_REWARDS, QUEST_GIVERS, DUNGEON_QUESTS)
 
 -- Lookups: other faction's and class's series are left out; a shared quest goes to the longest series.
 check(addon.Series.Find(8) == nil, "a Horde series is left out for an Alliance character")
@@ -143,6 +147,15 @@ check(listedNames() == "Short,Long,Logged,Zone", "by default: started series fir
 check(countText() == "4 series", "the window counts the series listed")
 check(row("Short").progress:GetText() == "1/3", "a started series shows its steps done")
 check(row("Zone").progress:GetText():find("3 steps", 1, true) ~= nil, "a series not started shows its length")
+check(row("Long").dungeonIcon:IsShown() and row("Long").dungeonIcon.atlas == "Dungeon" and not row("Short").dungeonIcon:IsShown(),
+    "a series with a quest the game tags Dungeon gets the game's dungeon icon, the others none")
+check(row("Long").name.width == #"Long" * 6, "the name is as wide as its text: the icon sits right after it")
+SERIES[2].name = string.rep("x", 40)
+addon.Window.Refresh()
+check(row(SERIES[2].name).name.width == 190 - 18 and row("Short").name.width == #"Short" * 6,
+    "a long name shrinks to leave the dungeon icon its room")
+SERIES[2].name = "Long"
+addon.Window.Refresh()
 
 checkbox("My level"):Click()
 check(listedNames() == "Short,Long,Logged,Zone,High", "My level off: series above your level show too")

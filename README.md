@@ -3,6 +3,7 @@
 Wowhead's quest series for WoW Forever: a window to browse them, and their steps in the game's own quest log.
 
 - The window (`/tale`, the minimap button, the map button or the addon compartment): the series you can do, started ones first, then by level.
+  - The game's dungeon icon after the name of a series that goes into a dungeon (one of its quests has the game's Dungeon tag).
   - Filters: My level, My zone, Hide done, Started. They are kept.
   - Search: a series' name or any of its quests' names.
   - The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next).
@@ -23,6 +24,10 @@ Only the series your faction and class can do are used. A quest in several serie
 `Data/SeriesData.lua`, `Data/QuestRewards.lua` and `Data/QuestGivers.lua` (where each quest's giver stands, from QuestieDB's data, GPLv3: `_Dev/forever-quest-givers.csv`) are generated from Story Mode's `_Dev/forever-quest-series.csv` (758 Wowhead series of 2 or more steps) and `_Dev/forever-quest-rewards.csv` (each of their quests' XP, money, items, choices and reputation, from Wowhead's quest list):
 
     node tools/build-data.mjs ../StoryMode.worktrees/new-quest-lines/_Dev/forever-quest-series.csv ../StoryMode.worktrees/new-quest-lines/_Dev/forever-quest-rewards.csv ../StoryMode.worktrees/new-quest-lines/_Dev/forever-quest-givers.csv
+
+`Data/DungeonQuests.lua` holds the series quests the game tags Dungeon. The game knows few quests' tags until each is loaded, so the devAddons scan DevQuestTagProbe reads them all in game (its `QuestIDs.lua` lists the series quests); after its reload:
+
+    luajit tools/build-dungeon-quests.lua "<game>/WTF/Account/<account>/SavedVariables/DevQuestTagProbe.lua"
 
 Quest names: the game's own once it knows them, else Wowhead's English ones. Wowhead's data is for this private proof of concept; check Wowhead's terms before publishing it.
 

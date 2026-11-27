@@ -29,6 +29,8 @@ function Widget:SetText(text) self.text = text end
 function Widget:SetTitle(title) self.title = title end
 function Widget:GetText() return self.text end
 function Widget:GetStringWidth() return #(self.text or "") * 6 end
+function Widget:GetUnboundedStringWidth() return #(self.text or "") * 6 end
+function Widget:SetWidth(width) self.width = width end
 function Widget:SetEnabled(enabled) self.disabled = not enabled end
 function Widget:IsEnabled() return not self.disabled end
 function Widget:GetStringHeight() local _, breaks = (self.text or ""):gsub("\n", ""); return (breaks + 1) * 12 end
@@ -243,8 +245,8 @@ SlashCmdList = {}
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, message) harness.chat[#harness.chat + 1] = message end }
 
 -- Loads the addon's files in .toc order with the given series (and quest
--- rewards), then logs in.
-function harness.login(seriesList, faction, class, questRewards, questGivers)
+-- rewards, givers and dungeon quests), then logs in.
+function harness.login(seriesList, faction, class, questRewards, questGivers, dungeonQuests)
     harness.faction, harness.class = faction, class
     local addon = {}
     for line in io.lines("Tales.toc") do
@@ -254,6 +256,7 @@ function harness.login(seriesList, faction, class, questRewards, questGivers)
     addon.SeriesList = seriesList
     addon.QuestRewards = questRewards or {}
     addon.QuestGivers = questGivers or {}
+    addon.DungeonQuests = dungeonQuests or {}
     harness.fire("ADDON_LOADED", "Tales")
     harness.fire("PLAYER_LOGIN")
     return addon

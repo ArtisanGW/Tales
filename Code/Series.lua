@@ -103,6 +103,16 @@ function Series.Info(series, inLog)
     return info
 end
 
+-- One of its quests has the game's Dungeon tag (addon.DungeonQuests).
+function Series.IsDungeon(series)
+    for _, step in ipairs(series.steps) do
+        for _, questID in ipairs(step) do
+            if addon.DungeonQuests[questID] then return true end
+        end
+    end
+    return false
+end
+
 -- Status (by length) -> the item quality whose color it gets.
 local STATUS_QUALITY = { trivial = 1, routine = 2, immersive = 3, epic = 4, legendary = 5 }
 Series.STATUS_LABEL = { trivial = "Trivial", routine = "Routine", immersive = "Immersive", epic = "Epic", legendary = "Legendary" }

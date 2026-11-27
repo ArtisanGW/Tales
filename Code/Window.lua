@@ -24,6 +24,12 @@ local LIST_TOP = 88
 -- (PanelArt.CommunitiesList), and the scroll bar takes the right side.
 local LIST_INSET_LEFT, LIST_INSET_RIGHT, LIST_INSET_BOTTOM = 14, 36, 10
 local ROW_HEIGHT = 20
+local ROW_WIDTH = LIST_WIDTH - LIST_INSET_LEFT - LIST_INSET_RIGHT
+-- A row, left to right: the level, the name, the game's dungeon icon right
+-- after the name for a series that goes into a dungeon, the progress.
+local LEVEL_LEFT, LEVEL_WIDTH, NAME_GAP, PROGRESS_ROOM = 6, 30, 2, 62
+local NAME_MOST_WIDTH = ROW_WIDTH - LEVEL_LEFT - LEVEL_WIDTH - NAME_GAP - PROGRESS_ROOM
+local DUNGEON_ICON_SIZE, DUNGEON_ICON_GAP = 16, 2
 
 local frame, rowPool, pickedSeries, controllerFocus
 local openedOverMap = false
@@ -53,17 +59,20 @@ local function buildRow(row)
     row:SetHeight(ROW_HEIGHT)
     row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
     row.level = row:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-    row.level:SetPoint("LEFT", 6, 0)
-    row.level:SetWidth(30)
+    row.level:SetPoint("LEFT", LEVEL_LEFT, 0)
+    row.level:SetWidth(LEVEL_WIDTH)
     row.level:SetJustifyH("LEFT")
     row.progress = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     row.progress:SetPoint("RIGHT", -6, 0)
     row.progress:SetJustifyH("RIGHT")
     row.name = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    row.name:SetPoint("LEFT", row.level, "RIGHT", 2, 0)
-    row.name:SetPoint("RIGHT", row, "RIGHT", -62, 0)
+    row.name:SetPoint("LEFT", row.level, "RIGHT", NAME_GAP, 0)
     row.name:SetJustifyH("LEFT")
     row.name:SetWordWrap(false)
+    row.dungeonIcon = row:CreateTexture(nil, "ARTWORK")
+    row.dungeonIcon:SetAtlas("Dungeon")
+    row.dungeonIcon:SetSize(DUNGEON_ICON_SIZE, DUNGEON_ICON_SIZE)
+    row.dungeonIcon:SetPoint("LEFT", row.name, "RIGHT", DUNGEON_ICON_GAP, 0)
     row:SetScript("OnClick", function(self)
         pickedSeries = self.series
         Window.Refresh()
@@ -89,6 +98,12 @@ local function showRow(row, index, entry)
     local statusColor = addon.Series.StatusColor(series)
     row.name:SetText(series.name)
     row.name:SetTextColor(statusColor.r, statusColor.g, statusColor.b)
+    -- The name is as wide as its text, so the icon sits right after it; a
+    -- long name shrinks to leave the icon its room.
+    local isDungeon = addon.Series.IsDungeon(series)
+    local nameRoom = NAME_MOST_WIDTH - (isDungeon and DUNGEON_ICON_SIZE + DUNGEON_ICON_GAP or 0)
+    row.name:SetWidth(math.min(math.ceil(row.name:GetUnboundedStringWidth()), nameRoom))
+    row.dungeonIcon:SetShown(isDungeon)
     row.progress:SetText(progressText(series, entry.info))
     if series == pickedSeries then row:LockHighlight() else row:UnlockHighlight() end
     row:Show()
@@ -143,7 +158,7 @@ local function buildList()
     frame.listScroll:SetPoint("TOPLEFT", LIST_INSET_LEFT, -addon.PanelArt.BELOW_HEADING)
     frame.listScroll:SetPoint("BOTTOMRIGHT", -LIST_INSET_RIGHT, LIST_INSET_BOTTOM)
     frame.listContent = CreateFrame("Frame", nil, frame.listScroll)
-    frame.listContent:SetSize(LIST_WIDTH - LIST_INSET_LEFT - LIST_INSET_RIGHT, ROW_HEIGHT)
+    frame.listContent:SetSize(ROW_WIDTH, ROW_HEIGHT)
     frame.listScroll:SetScrollChild(frame.listContent)
     rowPool = CreateFramePool("Button", frame.listContent, nil, nil, false, buildRow)
     frame.empty = inset:CreateFontString(nil, "ARTWORK", "GameFontDisable")

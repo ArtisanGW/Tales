@@ -22,6 +22,7 @@ Many quests are one step of a longer story, but the game never says which, or ho
 
 **The window:** /tale, the minimap button, the book button beside the map's quest log, or the addon compartment.
 - The series you can do, started ones first, then by level
+- The game's dungeon icon after each series that goes into a dungeon
 - Filters: My level, My zone, Hide done, Started; they are kept
 - Search: a series' name or any of its quests' names
 - The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next)
