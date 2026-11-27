@@ -64,7 +64,7 @@ CreateFrame = function(kind, name, parent, template)
     frame.template = template
     if template == "UICheckButtonTemplate" then frame.Text = frame:CreateFontString() end
     if template == "InsetFrameTemplate" then frame.Bg = frame:CreateTexture() end
-    if name then _G[name] = frame end
+    if name then _G[name] = frame; frame.globalName = name end
     frames[#frames + 1] = frame
     return frame
 end
@@ -98,6 +98,12 @@ GetScreenWidth = function() return 1600 end
 function Widget:GetLeft() return 0 end
 function Widget:GetRight() return 30 end
 UISpecialFrames = {}
+-- The game's tab helpers: which tab is picked, and the tabs' look for it.
+PanelTemplates_SetNumTabs = function(frame, numTabs) frame.numTabs = numTabs end
+PanelTemplates_SetTab = function(frame, selectedTab)
+    frame.selectedTab = selectedTab
+    for index = 1, frame.numTabs do _G[frame.globalName .. "Tab" .. index].selected = index == selectedTab end
+end
 Minimap = widget("Frame")
 function Minimap:GetWidth() return 140 end
 function Minimap:GetEffectiveScale() return 1 end

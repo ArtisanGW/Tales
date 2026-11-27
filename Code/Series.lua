@@ -21,16 +21,21 @@ local function isForPlayer(series, playerFaction, playerClass)
     return false
 end
 
--- Only the series this character can do, and the Trivial ones (2 steps) only
--- with their option on. A quest in several of them belongs to the longest one.
--- Built again when the option changes.
+-- Fewer steps than the Fewest steps option: in the window's Short tab.
+function Series.IsShort(series)
+    return #series.steps < addon.Settings.Get().fewestSteps
+end
+
+-- Only the series this character can do, and the short ones only while
+-- Hide short series is off. A quest in several of them belongs to the longest
+-- one. Built again when either option changes.
 function Series.Build()
     local playerFaction = UnitFactionGroup("player")
     local _, playerClass = UnitClass("player")
-    local showTrivial = addon.Settings.Get().showTrivial
+    local hideShort = addon.Settings.Get().hideShort
     placeOfQuest, seriesForPlayer = {}, {}
     for _, series in ipairs(addon.SeriesList) do
-        if isForPlayer(series, playerFaction, playerClass) and (showTrivial or series.status ~= "trivial") then
+        if isForPlayer(series, playerFaction, playerClass) and not (hideShort and Series.IsShort(series)) then
             seriesForPlayer[#seriesForPlayer + 1] = series
             for stepNumber, step in ipairs(series.steps) do
                 for _, questID in ipairs(step) do
@@ -51,6 +56,14 @@ end
 -- Every series this character can do.
 function Series.ForPlayer()
     return seriesForPlayer
+end
+
+-- One of them is short: the window has its Short tab.
+function Series.AnyShort()
+    for _, series in ipairs(seriesForPlayer) do
+        if Series.IsShort(series) then return true end
+    end
+    return false
 end
 
 local function isQuestDone(questID)

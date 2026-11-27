@@ -23,6 +23,7 @@ Many quests are one step of a longer story, but the game never says which, or ho
 **The window:** /tales, the minimap button, the book button beside the map's quest log, or the addon compartment.
 - The series you can do, started ones first, then by level
 - The game's dungeon icon after each series that goes into a dungeon
+- The short series in their own Short tab
 - Filters: My level, My zone, Hide done, Started; they are kept
 - Search: a series' name or any of its quests' names
 - The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next)
@@ -33,7 +34,8 @@ Many quests are one step of a longer story, but the game never says which, or ho
 
 **Options > AddOns > Tales:**
 - Minimap button: on by default
-- Trivial series: the series of only 2 steps, off by default
+- Fewest steps: series with fewer steps go to the Short tab, 3 by default
+- Hide short series: takes them out of the window and the quest log, off by default
 
 The series and their rewards come from Wowhead's quest series, the quest givers' places from QuestieDB's data. Quest names are the game's own once it knows them.
 

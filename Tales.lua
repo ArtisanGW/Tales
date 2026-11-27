@@ -15,6 +15,7 @@ events:SetScript("OnEvent", function(_, event, name)
     if event == "ADDON_LOADED" and name == ADDON then
         TalesDB = TalesDB or {}
         TalesDB.filters = TalesDB.filters or {}
+        TalesDB.showTrivial = nil   -- the old Trivial series option, now Fewest steps and Hide short series
         addon.Settings.Register()
     elseif event == "PLAYER_LOGIN" then
         addon.Series.Build()

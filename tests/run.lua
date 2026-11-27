@@ -63,7 +63,9 @@ local QUEST_REWARDS = {
 harness.factionNames = { [72] = "Stormwind", [47] = "Ironforge", [87] = "Bloodsail Buccaneers" }
 local QUEST_GIVERS = { [50] = { 1429, 0.3, 0.5 } }
 local DUNGEON_QUESTS = { [5] = true }
+TalesDB = { showTrivial = false }   -- saved by an earlier version
 local addon = harness.login(SERIES, "Alliance", "WARRIOR", QUEST_REWARDS, QUEST_GIVERS, DUNGEON_QUESTS)
+check(TalesDB.showTrivial == nil, "the old Trivial series option is cleared")
 
 -- Lookups: other faction's and class's series are left out; a shared quest goes to the longest series.
 check(addon.Series.Find(8) == nil, "a Horde series is left out for an Alliance character")
@@ -335,22 +337,52 @@ harness.inCombat = false
 harness.hooks.QuestLogQuests_Update()
 check(harness.buttons[1]["smartNavigationOverride-right"] == mapButton, "after combat the next update adds the jump")
 
--- Trivial series (2 steps): left out until their option is on, then in the quest log and the window.
-check(TalesDB.showTrivial == false and addon.Series.Find(61) == nil, "Trivial series are left out by default")
-TalesDB.showTrivial = true
-addon.Series.Build()
+-- Short series (under Fewest steps, 3 by default): in the quest log, and in the
+-- window's Short tab; Hide short series takes them out of both.
+local function tab(index) return _G["TalesFrameTab" .. index] end
+check(TalesDB.fewestSteps == 3 and TalesDB.hideShort == false, "by default a series under 3 steps is short, and shown")
 harness.showLog({ { 61, "Pair two" } })
-check(harness.buttons[1].Text:GetText() == "Pair two |cff9d9d9d2/2|r", "the option tags a Trivial series' steps")
+check(harness.buttons[1].Text:GetText() == "Pair two |cff9d9d9d2/2|r", "a short series' steps get their tag")
 harness.buttons[1]:Enter()
-check(hasLine("Trivial: step 2/2, 0 done"), "the tooltip says Trivial")
+check(hasLine("Trivial: step 2/2, 0 done"), "the tooltip gives its status")
 SlashCmdList.TALES("")
+check(tab(1):IsShown() and tab(2):IsShown() and tab(1).selected and tab(1).template == "PanelTopTabButtonTemplate",
+    "the window opens on its first tab, the game's top tabs")
+check(row("Pair") == nil and row("Long") ~= nil, "the first tab leaves the short series out")
+check(TalesFrame.list.point[5] == -112 and TalesFrame.detail.point[5] == -112, "both panels sit under the tabs")
+tab(2):Click()
+check(tab(2).selected and listedNames() == "Pair" and countText() == "1 series", "the Short tab lists the short series")
 row("Pair"):Click()
 check(find(function(widget) return (widget.text or ""):find("Trivial, 2 steps, level 19", 1, true) end) ~= nil,
-    "the window lists it, with its status")
-TalesDB.showTrivial = false
+    "the right side shows the picked short series")
+tab(2).scripts.OnEnter(tab(2))
+check((harness.tooltipLines[2] or ""):find("Series under 3 steps.", 1, true) == 1, "the tab's tooltip says which series are short")
+TalesDB.fewestSteps = 4
 addon.Series.Build()
 addon.Window.Refresh()
-check(row("Pair") == nil and addon.Series.Find(61) == nil, "the option off takes them out again")
+check(listedNames() == "Short,Finished,Pair,Zone,Logged,High" and tab(2).selected,
+    "Fewest steps 4: the 3-step series are short too")
+tab(1):Click()
+check(listedNames() == "Long", "and the first tab keeps the longer ones")
+tab(2):Click()
+TalesDB.fewestSteps = 2
+addon.Series.Build()
+addon.Window.Refresh()
+check(not tab(1):IsShown() and not tab(2):IsShown() and row("Pair") ~= nil and row("Long") ~= nil,
+    "Fewest steps 2: nothing is short, one list and no tabs")
+check(TalesFrame.list.point[5] == -88 and TalesFrame.detail.point[5] == -88, "without tabs, the panels start higher up")
+TalesDB.fewestSteps = 3
+TalesDB.hideShort = true
+addon.Series.Build()
+addon.Window.Refresh()
+check(addon.Series.Find(61) == nil and not tab(2):IsShown() and row("Pair") == nil and row("Long") ~= nil,
+    "Hide short series: out of the quest log and the window, no tabs")
+harness.showLog({ { 61, "Pair two" } })
+check(harness.buttons[1].Text:GetText() == "Pair two", "their steps lose the tag")
+TalesDB.hideShort = false
+addon.Series.Build()
+addon.Window.Refresh()
+check(addon.Series.Find(61) ~= nil and tab(2):IsShown() and tab(1).selected, "off again: the Short tab is back")
 
 -- The panels wear the game's menu art: the list the communities list's, the steps a spellbook page.
 local function panelHasTexture(panel, test)

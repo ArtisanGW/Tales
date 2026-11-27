@@ -1,7 +1,9 @@
 -- The browse window: the series you can do, filtered and searched, on the
--- left; the picked one's steps on the right (SeriesDetail.lua).
+-- left (the short ones in their own tab); the picked one's steps on the right
+-- (SeriesDetail.lua).
 -- Built from the game's templates (PortraitFrameTemplate, InsetFrameTemplate,
--- UICheckButtonTemplate, SearchBoxTemplate, UIPanelScrollFrameTemplate), its
+-- UICheckButtonTemplate, SearchBoxTemplate, PanelTopTabButtonTemplate,
+-- UIPanelScrollFrameTemplate), its
 -- panels dressed in the game's menu art (PanelArt.lua), and
 -- shown with a plain Show(), never ShowUIPanel, so it stays out of the game's
 -- controller system: ControllerFocus.lua gives it its own controller focus.
@@ -14,11 +16,15 @@ local _, addon = ...
 local Window = {}
 addon.Window = Window
 
-local WIDTH, HEIGHT = 700, 520
+local WIDTH, HEIGHT = 700, 544
 local LIST_WIDTH = 340
 -- The header, top to bottom: the filters, the search box.
 local FILTERS_TOP, SEARCH_TOP = 30, 58
 local LIST_TOP = 88
+-- The tabs (the short series in the Short tab) sit on the panels' top edge;
+-- with no short series they are hidden and the panels start higher up.
+local TABS_TOP = 80
+local TAB_HEIGHT = 32
 -- The list panel's heading is the window's name; the rows sit below it
 -- (PanelArt.BELOW_HEADING), inside the panel's gold bars
 -- (PanelArt.CommunitiesList), and the scroll bar takes the right side.
@@ -33,6 +39,7 @@ local DUNGEON_ICON_SIZE, DUNGEON_ICON_GAP = 16, 2
 
 local frame, rowPool, pickedSeries, controllerFocus
 local openedOverMap = false
+local showingShort = false
 local searchText = ""
 
 local function saved()
@@ -147,9 +154,9 @@ end
 
 local function buildList()
     local inset = CreateFrame("Frame", nil, frame, "InsetFrameTemplate")
-    inset:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -LIST_TOP)
     inset:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 8, 30)
     inset:SetWidth(LIST_WIDTH)
+    frame.list = inset
     addon.PanelArt.CommunitiesList(inset)
     -- The list's name, in the game's gold.
     frame.heading = addon.PanelArt.Heading(inset, NORMAL_FONT_COLOR)
@@ -170,11 +177,49 @@ end
 
 local function buildDetail()
     local inset = CreateFrame("Frame", nil, frame, "InsetFrameTemplate")
-    inset:SetPoint("TOPLEFT", frame, "TOPLEFT", 8 + LIST_WIDTH + 6, -LIST_TOP)
     inset:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -8, 30)
     addon.PanelArt.SpellbookPage(inset)
     frame.detail = inset
     addon.SeriesDetail.Build(inset, WIDTH - LIST_WIDTH - 22)
+end
+
+-- The game's top tabs (PanelTopTabButtonTemplate, as in its macro window)
+-- over the list: the series of Fewest steps or more, and the short ones.
+local TABS = {
+    { label = "Tales", tip = "Series of %d steps or more." },
+    { label = "Short", tip = "Series under %d steps.\n\nOptions > AddOns > Tales: Fewest steps." },
+}
+
+local function buildTabs()
+    for index, tabInfo in ipairs(TABS) do
+        local tab = CreateFrame("Button", "TalesFrameTab" .. index, frame, "PanelTopTabButtonTemplate")
+        tab:SetText(tabInfo.label)
+        tab:SetScript("OnClick", function()
+            showingShort = index == 2
+            pickedSeries = nil
+            frame.listScroll:SetVerticalScroll(0)
+            PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB)
+            Window.Refresh()
+        end)
+        tab:HookScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(tabInfo.label, 1, 1, 1)
+            GameTooltip:AddLine(tabInfo.tip:format(addon.Settings.Get().fewestSteps), nil, nil, nil, true)
+            GameTooltip:Show()
+        end)
+    end
+    TalesFrameTab1:SetPoint("TOPLEFT", frame, "TOPLEFT", 16, -TABS_TOP)
+    PanelTemplates_SetNumTabs(frame, #TABS)
+end
+
+-- The tabs while there are short series; the panels under them.
+local function showTabs(shown)
+    if not shown then showingShort = false end
+    for index in ipairs(TABS) do _G["TalesFrameTab" .. index]:SetShown(shown) end
+    PanelTemplates_SetTab(frame, showingShort and 2 or 1)
+    local top = shown and TABS_TOP + TAB_HEIGHT or LIST_TOP
+    frame.list:SetPoint("TOPLEFT", frame, "TOPLEFT", 8, -top)
+    frame.detail:SetPoint("TOPLEFT", frame, "TOPLEFT", 8 + LIST_WIDTH + 6, -top)
 end
 
 -- The D-pad's first stop: the picked series' row, else the list's top row.
@@ -206,6 +251,7 @@ local function build()
     buildSearch()
     buildList()
     buildDetail()
+    buildTabs()
     controllerFocus = addon.ControllerFocus.New(frame, { firstControl = firstListRow, areas = { frame.detail } })
     if WorldMapFrame and not WorldMapFrame:IsForbidden() then
         WorldMapFrame:HookScript("OnHide", function()
@@ -216,7 +262,8 @@ end
 
 function Window.Refresh()
     if not frame or not frame:IsShown() then return end
-    local entries = addon.Browse.List(saved().filters, searchText)
+    showTabs(addon.Series.AnyShort())
+    local entries = addon.Browse.List(saved().filters, searchText, showingShort)
     if not pickedSeries and entries[1] then pickedSeries = entries[1].series end
     rowPool:ReleaseAll()
     for index, entry in ipairs(entries) do showRow(rowPool:Acquire(), index, entry) end

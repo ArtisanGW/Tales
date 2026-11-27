@@ -4,6 +4,7 @@ Wowhead's quest series for WoW Forever: a window to browse them, and their steps
 
 - The window (`/tales`, the minimap button, the map button or the addon compartment): the series you can do, started ones first, then by level.
   - The game's dungeon icon after the name of a series that goes into a dungeon (one of its quests has the game's Dungeon tag).
+  - Two of the game's top tabs over the list: Tales, the series of Fewest steps or more, and Short, the others. With no short series (Fewest steps 2, or Hide short series on) the tabs are hidden.
   - Filters: My level, My zone, Hide done, Started. They are kept.
   - Search: a series' name or any of its quests' names.
   - The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next).
@@ -12,7 +13,8 @@ Wowhead's quest series for WoW Forever: a window to browse them, and their steps
   - On a controller: D-pad, A to pick, B to close (its own focus; Select gives the game back, Select again comes back to the window, also over the map). A on a series moves into the right side, on its map button (no tooltip opens): the D-pad goes down to its item rewards (tooltips) and scrolls; B goes back to the list.
 - The minimap button: click to open or close the window, drag it around the edge. Options > AddOns > Tales hides it.
 - The map button: a square book button outside the map window's top-right corner, beside the Quests count, while the quest log is open. Click to open or close the window; it closes with the map. On a controller, the quest log starts on the focused quest, else the top one; D-pad right from a quest reaches the button.
-- Trivial series (Options > AddOns > Tales, off by default): also the series of only 2 steps, in the window and the quest log.
+- Fewest steps (Options > AddOns > Tales, 3 by default): series with fewer steps are short, in the window's Short tab. 2 puts all series in one list.
+- Hide short series (Options > AddOns > Tales, off by default): the short series out of the window and the quest log.
 - A grey `2/15` after the title of each quest that is a step of a series.
 - The title's tooltip names the series, its status (Trivial, Routine, Immersive, Epic, Legendary, in the item quality colors), the step and how many steps are done.
 

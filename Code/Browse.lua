@@ -58,8 +58,9 @@ local function inOrder(first, second)
     return first.series.steps[1][1] < second.series.steps[1][1]
 end
 
+-- The short series (Series.IsShort) when short, else the others:
 -- { { series =, info = (Series.Info) }, ... }
-function Browse.List(savedFilters, searchText)
+function Browse.List(savedFilters, searchText, short)
     local inLog = addon.Series.QuestsInLog()
     local playerLevel = UnitLevel("player")
     local playerZone = GetRealZoneText()
@@ -67,7 +68,8 @@ function Browse.List(savedFilters, searchText)
     local entries = {}
     for _, series in ipairs(addon.Series.ForPlayer()) do
         local info = addon.Series.Info(series, inLog)
-        if isWanted(series, info, savedFilters, searchText, playerLevel, playerZone) then
+        if addon.Series.IsShort(series) == short
+            and isWanted(series, info, savedFilters, searchText, playerLevel, playerZone) then
             entries[#entries + 1] = { series = series, info = info }
         end
     end
