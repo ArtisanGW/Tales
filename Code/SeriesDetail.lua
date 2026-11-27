@@ -54,6 +54,16 @@ local function buildStepRow(index)
     return row
 end
 
+-- The game hangs an item's comparison tooltips beside its tooltip, from the
+-- tooltip's top down, on the side with room: when that side is the button's,
+-- they cover it. The tooltip opens on the button's roomier side, so the
+-- comparisons go there too.
+local function tooltipAnchor(button)
+    local roomOnRight = GetScreenWidth() - button:GetRight()
+    if button:GetLeft() > roomOnRight then return "ANCHOR_LEFT" end
+    return "ANCHOR_RIGHT"
+end
+
 -- An item reward: its icon and count; the game's item tooltip, with the step
 -- it comes from; a modified click links it or tries it on, as in the game.
 local function buildItemButton(button)
@@ -64,7 +74,7 @@ local function buildItemButton(button)
     button.count:SetPoint("BOTTOMRIGHT", -2, 2)
     button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
     button:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetOwner(self, tooltipAnchor(self))
         GameTooltip:SetItemByID(self.item.itemID)
         local from = self.item.choices and ("Step %d, one of %d"):format(self.item.step, self.item.choices)
             or ("Step %d"):format(self.item.step)

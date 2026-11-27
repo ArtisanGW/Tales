@@ -91,6 +91,10 @@ CreateFramePool = function(kind, parent, _, _, _, postCreate)
     return pool
 end
 UIParent = widget("Frame")
+GetScreenWidth = function() return 1600 end
+-- Every widget sits at the screen's left edge unless a test moves it.
+function Widget:GetLeft() return 0 end
+function Widget:GetRight() return 30 end
 UISpecialFrames = {}
 Minimap = widget("Frame")
 function Minimap:GetWidth() return 140 end
@@ -176,7 +180,7 @@ end } }
 
 GameTooltip = {
     GetOwner = function(self) return self.owner end,
-    SetOwner = function(self, owner) self.owner = owner; harness.tooltipLines = {} end,
+    SetOwner = function(self, owner, anchor) self.owner = owner; self.anchor = anchor; harness.tooltipLines = {} end,
     SetText = function(_, text) harness.tooltipLines = { text } end,
     AddLine = function(_, text) harness.tooltipLines[#harness.tooltipLines + 1] = text end,
     Show = function() end,

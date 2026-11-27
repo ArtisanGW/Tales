@@ -205,6 +205,17 @@ check(itemButton(961) and itemButton(2047) and itemButton(2048), "each item rewa
 check(itemButton(961).count:GetText() == 3 and itemButton(961).icon.file == "icon961", "with its icon and count")
 itemButton(2048).scripts.OnEnter(itemButton(2048))
 check(hasLine("Item 2048") and hasLine("Step 3, one of 2"), "its tooltip is the game's, with the step it comes from")
+-- The game hangs the comparison tooltips on the tooltip's side with room: the
+-- tooltip opens on the button's roomier side, so they never cover the button.
+local rewardButton = itemButton(2048)
+function rewardButton:GetLeft() return 1100 end
+function rewardButton:GetRight() return 1130 end
+rewardButton.scripts.OnEnter(rewardButton)
+check(GameTooltip.anchor == "ANCHOR_LEFT", "a reward on the screen's right side: its tooltip opens to its left")
+function rewardButton:GetLeft() return 400 end
+function rewardButton:GetRight() return 430 end
+rewardButton.scripts.OnEnter(rewardButton)
+check(GameTooltip.anchor == "ANCHOR_RIGHT", "on the left side: to its right")
 itemButton(961).scripts.OnClick(itemButton(961))
 check(harness.linked[1] == "item:961", "a click goes to the game's modified item click (link, try on)")
 row("Zone"):Click()
