@@ -15,7 +15,6 @@ ignore:
   # the screenshots for the CurseForge page
   - Media/screenshots
 
-
 # The changelog shown with each release: written by hand, not built from commit messages.
 manual-changelog:
   filename: CHANGELOG.md
