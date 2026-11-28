@@ -45,6 +45,10 @@ Where each quest's giver stands comes from QuestieDB (GPLv3), which Tales of the
 
     node tools/build-tier-set.mjs <ClassicDB .sql.gz>
 
+The window's portrait is the game's world globe (`Interface\WorldMap\UI-World-Icon`) with our pencil trail and two red X marks over it: `Code/Media/portrait-trail.tga`, drawn by `tools/build-portrait-trail.py` (Python 3, Pillow; the same drawing on every run). Only the trail ships, the globe stays the game's own:
+
+    python3 tools/build-portrait-trail.py
+
 Quest names: the game's own once it knows them, else Wowhead's (or cmangos') English ones. Wowhead's data is used with Wowhead's permission, under GPL-3.0.
 
 Quest rewards:

@@ -57,6 +57,10 @@ function Widget:CreateFontString(_, _, font)
     return fontString
 end
 function Widget:CreateTexture() return widget("Texture", self) end
+function Widget:GetPortrait() return self.PortraitContainer.portrait end
+function Widget:SetPortraitToAsset(file) self.PortraitContainer.portrait:SetTexture(file) end
+function Widget:SetAllPoints(region) self.allPointsTo = region end
+function Widget:AddMaskTexture(mask) self.mask = mask end
 function Widget:GetChildren() return unpack(self.children) end
 
 CreateFrame = function(kind, name, parent, template)
@@ -64,6 +68,11 @@ CreateFrame = function(kind, name, parent, template)
     frame.template = template
     if template == "UICheckButtonTemplate" then frame.Text = frame:CreateFontString() end
     if template == "InsetFrameTemplate" then frame.Bg = frame:CreateTexture() end
+    if template == "PortraitFrameTemplate" then
+        frame.PortraitContainer = widget("Frame", frame)
+        frame.PortraitContainer.portrait = frame.PortraitContainer:CreateTexture()
+        frame.PortraitContainer.CircleMask = widget("MaskTexture", frame.PortraitContainer)
+    end
     if template == "MinimalSliderWithSteppersTemplate" then harness.sliderWithSteppers(frame) end
     if name then _G[name] = frame; frame.globalName = name end
     frames[#frames + 1] = frame

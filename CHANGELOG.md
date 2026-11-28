@@ -2,7 +2,8 @@
 
 ## 1.3.3
 
-- A treasure map with its red X in place of the book: the window, the minimap button and the map button
+- The window's portrait is now the world globe with a pencil trail across its continents to two red X marks, in place of the book
+- The minimap and map buttons show a treasure map with its red X
 
 ## 1.3.2
 
