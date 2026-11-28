@@ -23,7 +23,7 @@ local WIDTH, HEIGHT = 700, 544
 local LIST_WIDTH = 340
 -- The header, top to bottom: the filters, the search box (Fewest steps on its right).
 local FILTERS_TOP, SEARCH_TOP = 30, 58
-local FEWEST_STEPS_WIDTH, FEWEST_STEPS_RIGHT = 200, 34
+local FEWEST_STEPS_WIDTH, FEWEST_STEPS_RIGHT = 200, 42
 local LIST_TOP = 88
 -- The tabs sit on the panels' top edge; with only one tab to show they are
 -- hidden and the panels start higher up.

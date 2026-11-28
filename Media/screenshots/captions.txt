@@ -1,0 +1,6 @@
+tales-tab.png: Quest series for your level, and the steps of each
+short-tab.png: The short series in their own tab
+fewest-steps.png: Fewest steps: only the long series
+panel-art.png: The game's own art, your pick
+tier-set.png: The Tier 0.5 set, at the slider's last stop
+dungeons.png: Dungeons: every series that goes into one
