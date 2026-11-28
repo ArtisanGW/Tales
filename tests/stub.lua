@@ -326,10 +326,51 @@ GetRealZoneText = function() return harness.zone end
 SlashCmdList = {}
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, message) harness.chat[#harness.chat + 1] = message end }
 
+-- QuestieDB as Tales reads it (LibQuestieDB, contract 4), from harness.questieDB:
+-- quests [id] = { starters = { npcIDs, objectIDs }, zone }, npcs and objects
+-- [id] = { spawns = { [areaID] = { { x, y } } }, zone, friendly = "A"|"H"|"AH" },
+-- areas and overrides [areaID] = uiMapID, as Lua source like QuestieDB keeps them.
+local function luaSource(list)
+    local parts = {}
+    for key, value in pairs(list) do parts[#parts + 1] = "[" .. key .. "] = " .. value end
+    return "return { " .. table.concat(parts, ", ") .. " }"
+end
+local function field(kind, name)
+    return function(id)
+        local entry = harness.questieDB[kind][id]
+        return entry and entry[name]
+    end
+end
+LibQuestieDB = {
+    RequireContract = function(required) return required <= harness.questieDB.contract end,
+    Quest = { startedBy = field("quests", "starters"), zoneOrSort = field("quests", "zone") },
+    Npc = { spawns = field("npcs", "spawns"), zoneID = field("npcs", "zone"), friendlyToFaction = field("npcs", "friendly") },
+    Object = { spawns = field("objects", "spawns"), zoneID = field("objects", "zone") },
+    Support = { Get = function(moduleName)
+        if moduleName ~= "ZoneDB" then return nil end
+        return { private = { areaIdToUiMapId = luaSource(harness.questieDB.areas),
+            areaIdToUiMapIdOverride = luaSource(harness.questieDB.overrides) } }
+    end },
+}
+
+-- givers { [questID] = { uiMapID, x, y } } as QuestieDB data: one giver per
+-- quest (its NPC ID the quest's), friendly to both factions, in an area with
+-- the map's own ID.
+function harness.questieDBFrom(givers)
+    local data = { contract = 4, quests = {}, npcs = {}, objects = {}, areas = {}, overrides = {} }
+    for questID, giver in pairs(givers) do
+        data.quests[questID] = { starters = { { questID } } }
+        data.npcs[questID] = { spawns = { [giver[1]] = { { giver[2] * 100, giver[3] * 100 } } }, friendly = "AH" }
+        data.areas[giver[1]] = giver[1]
+    end
+    return data
+end
+
 -- Loads the addon's files in .toc order with the given series (and quest
 -- rewards, givers and dungeon quests), then logs in.
 function harness.login(seriesList, faction, class, questRewards, questGivers, dungeonQuests)
     harness.faction, harness.class = faction, class
+    harness.questieDB = harness.questieDBFrom(questGivers or {})
     local addon = {}
     for line in io.lines("Tales.toc") do
         line = line:gsub("\r", "")
@@ -337,7 +378,6 @@ function harness.login(seriesList, faction, class, questRewards, questGivers, du
     end
     addon.SeriesList = seriesList
     addon.QuestRewards = questRewards or {}
-    addon.QuestGivers = questGivers or {}
     addon.DungeonQuests = dungeonQuests or {}
     harness.fire("ADDON_LOADED", "Tales")
     harness.fire("PLAYER_LOGIN")

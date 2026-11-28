@@ -240,7 +240,7 @@ local function showItems(items, anchor)
 end
 
 -- The button to the next step, under the last step: "Focus quest" when it's
--- in the log, else "Map pin" (disabled while Wowhead has no place for its
+-- in the log, else "Map pin" (disabled while QuestieDB has no place for its
 -- giver); none once the series is done. Returns what goes under it, and its height.
 local function showMapButton(series, info, inLog, lastStep)
     local button = content.mapButton

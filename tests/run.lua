@@ -24,10 +24,6 @@ do
     local firstStep = addon.QuestRewards[95]
     check(firstStep.xp == 1000 and firstStep.reputation[1][1] == 72 and firstStep.reputation[1][2] == 50,
         "the generated rewards: Sven's Revenge gives 1000 XP and 50 Stormwind reputation")
-    assert(loadfile("Data/QuestGivers.lua"))("Tales", addon)
-    local svenGiver = addon.QuestGivers[95]
-    check(svenGiver[1] == 1431 and math.abs(svenGiver[2] - 0.0778) < 0.001 and math.abs(svenGiver[3] - 0.3407) < 0.001,
-        "the generated givers: Sven Yorgen stands in Duskwood (map 1431) at 7.8, 34.1")
     assert(loadfile("Data/DungeonQuests.lua"))("Tales", addon)
     check(addon.DungeonQuests[166] and not addon.DungeonQuests[95],
         "the generated dungeon quests: The Defias Brotherhood (Deadmines) is one, Sven's Revenge isn't")
@@ -39,10 +35,54 @@ do
         "the Tier 0.5 set joins the series: 16 of them, the Alliance warriors' first, 29 steps")
     check(tierSet.names[tierSet.steps[1][1]] == "An Earnest Proposition" and #tierSet.steps[20] == 4,
         "it starts with An Earnest Proposition; the four Components of Importance are one step")
-    check(addon.QuestRewards[8912].items[1][1] > 0 and addon.QuestGivers[8912] ~= nil and addon.QuestRewards[95].xp == 1000,
-        "its quests' rewards and givers join the others', which stay as they were")
+    check(addon.QuestRewards[8912].items[1][1] > 0 and addon.QuestRewards[95].xp == 1000,
+        "its quests' rewards join the others', which stay as they were")
     check(addon.DungeonQuests[8966] and addon.DungeonQuests[166] and not addon.DungeonQuests[8922],
         "its dungeon quests join the others: The Left Piece of Lord Valthalak's Amulet is one, A Supernatural Device isn't")
+end
+
+-- Where a quest's giver stands, read from QuestieDB (its LibQuestieDB API).
+do
+    local function freshQuestGivers(data)
+        harness.questieDB = data
+        local addon = {}
+        assert(loadfile("Code/QuestGivers.lua"))("Tales", addon)
+        return addon.QuestGivers
+    end
+    harness.faction = "Horde"
+    local questGivers = freshQuestGivers({ contract = 4,
+        quests = {
+            [1] = { starters = { { 10, 11 } }, zone = 1519 },          -- Alliance giver first in the list
+            [2] = { starters = { { 20 } }, zone = 1519 },              -- giver in two areas
+            [3] = { starters = { {}, { 30 } } },                       -- an object starts it
+            [4] = { starters = { { 40 } } },                           -- only inside an instance
+            [5] = { starters = { {}, {}, { 6948 } } },                 -- an item starts it
+            [6] = { starters = { { 60 } } },                           -- its area is hidden (override 0)
+        },
+        npcs = {
+            [10] = { spawns = { [1519] = { { 50, 50 } } }, friendly = "A" },
+            [11] = { spawns = { [1637] = { { 40, 60 } } }, friendly = "H" },
+            [20] = { spawns = { [1] = { { 10, 10 } }, [1637] = { { 20, 30 } } }, zone = 1637, friendly = "AH" },
+            [40] = { spawns = { [1581] = { { -1, -1 } } }, friendly = "AH" },
+            [60] = { spawns = { [2257] = { { 10, 10 } } }, friendly = "AH" },
+        },
+        objects = { [30] = { spawns = { [1519] = { { 25, 75 } } } } },
+        areas = { [1] = 1426, [1519] = 1453, [1637] = 1454, [1581] = 1415, [2257] = 1426 },
+        overrides = { [2257] = 0 },
+    })
+    local place = questGivers.Place(1)
+    check(place.uiMapID == 1454 and place.x == 0.4 and place.y == 0.6, "a Horde player gets the giver friendly to the Horde")
+    place = questGivers.Place(2)
+    check(place.uiMapID == 1454 and place.x == 0.2 and place.y == 0.3, "a giver in two areas: the zone QuestieDB says it stands in")
+    place = questGivers.Place(3)
+    check(place.uiMapID == 1453 and place.x == 0.25 and place.y == 0.75, "an object that starts the quest has a place too")
+    check(questGivers.Place(4) == nil and questGivers.Place(5) == nil and questGivers.Place(6) == nil and questGivers.Place(99) == nil,
+        "no place inside an instance, for an item, in a hidden area or for a quest QuestieDB doesn't know")
+    harness.faction = "Alliance"
+    check(questGivers.Place(1).uiMapID == 1453, "an Alliance player gets the Alliance giver")
+    questGivers = freshQuestGivers({ contract = 3, quests = { [1] = { starters = { { 10 } } } },
+        npcs = { [10] = { spawns = { [1519] = { { 50, 50 } } }, friendly = "AH" } }, objects = {}, areas = { [1519] = 1453 }, overrides = {} })
+    check(questGivers.Place(1) == nil, "a QuestieDB too old for Tales' API version: no places")
 end
 
 local function series(name, status, faction, classes, level, minLevel, zoneID, steps)
@@ -333,7 +373,7 @@ row("Zone"):Click()
 check(mapButton().text == "Map pin" and mapButton():IsEnabled(), "not started: a map pin on the first quest's giver")
 mapButton():Click()
 check(harness.pin.uiMapID == 1429 and harness.pin.x == 0.3 and harness.pin.y == 0.5 and harness.pinTracked,
-    "the game's map pin where Wowhead puts the giver, tracked")
+    "the game's map pin where QuestieDB puts the giver, tracked")
 harness.instanceMapID = 1429
 addon.Window.Refresh()
 check(not mapButton():IsEnabled(), "a map the game can't pin: the button is off")

@@ -1,21 +1,22 @@
 ## Interface: 16001
 ## Title: Tales
-## Notes: Wowhead's quest series. A window to browse the series you can do, and a "2/15" tag after each step in the quest log. Opens from the minimap button, the map button or /tales.
+## Notes: Wowhead's quest series. A window to browse the series you can do, and a "2/15" tag after each step in the quest log. Opens from the minimap button, the map button or /tales. Needs QuestieDB.
 ## Author: Artisan
 ## Version: @project-version@
 ## Category: Quests
 ## SavedVariables: TalesDB
+## Dependencies: QuestieDB
 ## IconTexture: Interface\AddOns\Tales\Media\icon-64.png
 ## AddonCompartmentFunc: Tales_OnAddonCompartmentClick
 ## X-License: GPL-3.0
 
 Data/SeriesData.lua
 Data/QuestRewards.lua
-Data/QuestGivers.lua
 Data/DungeonQuests.lua
 Data/TierSet.lua
 Code/KeyLegend.lua
 Code/ControllerFocus.lua
+Code/QuestGivers.lua
 Code/Series.lua
 Code/QuestLogTags.lua
 Code/Browse.lua
