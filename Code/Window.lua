@@ -401,16 +401,28 @@ function Window.Refresh()
     addon.TaleDetail.Show(pickedTale)
 end
 
+-- Opens the window (left as it is when already open), on the tale given, in
+-- its tab; the tale shows on the right even when a filter keeps it out of the list.
+function Window.Show(tale)
+    if not frame then build() end
+    if tale then
+        pickedTale = tale
+        selectedTab = addon.Browse.TabOf(tale, saved().filters, addon.Tale.WatchedFactionID())
+    end
+    if not frame:IsShown() then
+        placeWindow()
+        openedOverMap = WorldMapFrame ~= nil and WorldMapFrame:IsShown()
+        frame:Show()
+    end
+    Window.Refresh()
+end
+
 function Window.Toggle()
     if frame and frame:IsShown() then
         frame:Hide()
         return
     end
-    if not frame then build() end
-    placeWindow()
-    openedOverMap = WorldMapFrame ~= nil and WorldMapFrame:IsShown()
-    frame:Show()
-    Window.Refresh()
+    Window.Show()
 end
 
 -- The log, the level, the zone or a reputation (or the watched faction) changed: redraw once, a moment later.

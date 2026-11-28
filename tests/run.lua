@@ -449,6 +449,21 @@ check(UISpecialFrames[1] == "TalesFrame", "Escape closes the window")
 Tales_OnAddonCompartmentClick()
 check(not TalesFrame:IsShown(), "the addon compartment entry closes it again")
 
+-- Tales_Show, for other addons (a leveling guide): opens on the tale of a
+-- quest, and never closes the window.
+local function detailShows(name)
+    return find(function(widget)
+        return widget.kind == "FontString" and widget.text == name and not widget.parent.tale and widget:IsVisible()
+    end) ~= nil
+end
+check(Tales_Show(31) == true and TalesFrame:IsShown() and detailShows("High"),
+    "Tales_Show opens the window on the tale of the quest, even one My level keeps out of the list")
+check(Tales_Show(5) == true and TalesFrame:IsShown() and detailShows("Long"), "already open, it stays open, on the new tale")
+check(Tales_Show(999) == false and TalesFrame:IsShown(), "a quest in no tale: the window just stays open")
+TalesFrame:Hide()
+check(Tales_Show() == false and TalesFrame:IsShown(), "no quest: it just opens")
+TalesFrame:Hide()
+
 -- The Options button: closes the window, opens Options > AddOns > Tales.
 SlashCmdList.TALES("")
 local optionsButton = find(function(widget) return widget.template == "UIPanelButtonTemplate" and widget.text == "Options" end)

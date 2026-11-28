@@ -1,5 +1,9 @@
 # Tales of the Old Roads
 
+## 1.4.0
+
+- Leveling guides and other addons can open the window on a tale (`Tales_Show(questID)`): the tale that quest belongs to, shown even when your filters hide it
+
 ## 1.3.3
 
 - The window's portrait is now the world globe with a pencil trail across its continents to two red X marks, in place of the book
