@@ -12,7 +12,7 @@ Needs QuestieDB (addon managers install it with Tales): the map pins on quest gi
   - Search: a series' name or any of its quests' names.
   - The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next).
   - Under the steps, a button to the next step: Focus quest when it's in your log (the game's focused quest), else Map pin, the game's map pin on its quest giver, tracked (it replaces your own pin). Off when the giver has no place (a quest started by an item, or in an instance).
-  - Under the steps, what the whole series gives, from Wowhead's quest list: XP, money, the item rewards and choices (the game's item tooltip, with the step; Shift-click links, Ctrl-click tries on), and the reputation gains and losses by faction. When the steps left reach the next standing, the game's green upgrade arrow and that standing in its color follow the gain (only the next one; the game's bonuses, such as the humans' Diplomacy, aren't counted). On the right of each line, your reputation with the faction, as the Reputation pane shows it (5,750 / 6,000; none at Exalted).
+  - Under the steps, what the whole series gives: XP, money, the item rewards and choices (the game's item tooltip, with the step; Shift-click links, Ctrl-click tries on), and the reputation gains and losses by faction. When the steps left reach the next standing, the game's green upgrade arrow and that standing in its color follow the gain (only the next one; the game's bonuses, such as the humans' Diplomacy, aren't counted). On the right of each line, your reputation with the faction, as the Reputation pane shows it (5,750 / 6,000; none at Exalted).
   - An Options button, bottom right: closes the window and opens Options > AddOns > Tales.
   - On a controller: D-pad, A to pick, B to close (its own focus; Select gives the game back, Select again comes back to the window, also over the map). A on a series moves into the right side, on its map button (no tooltip opens): the D-pad goes down to its item rewards (tooltips) and scrolls; B goes back to the list.
 - The minimap button: click to open or close the window, drag it around the edge. Options > AddOns > Tales hides it.
@@ -30,7 +30,7 @@ Only the series your faction and class can do are used. A quest in several serie
 
 ## Data
 
-`Data/SeriesData.lua` and `Data/QuestRewards.lua` are generated from Story Mode's `_Dev/forever-quest-series.csv` (758 Wowhead series of 2 or more steps) and `_Dev/forever-quest-rewards.csv` (each of their quests' XP, money, items, choices and reputation, from Wowhead's quest list):
+`Data/SeriesData.lua` and `Data/QuestRewards.lua` are generated from Story Mode's `_Dev/forever-quest-series.csv` (758 Wowhead series of 2 or more steps) and `_Dev/forever-quest-rewards.csv` (each of their quests' XP, money, items, choices and reputation: EG Link's data, and Wowhead's quest list for what EG Link doesn't have; Story Mode's `_Dev/tools/quest-rewards.mjs` writes it):
 
     node tools/build-data.mjs ../StoryMode/_Dev/forever-quest-series.csv ../StoryMode/_Dev/forever-quest-rewards.csv
 
@@ -45,6 +45,13 @@ Where each quest's giver stands comes from QuestieDB (GPLv3), which Tales needs 
     node tools/build-tier-set.mjs <ClassicDB .sql.gz>
 
 Quest names: the game's own once it knows them, else Wowhead's (or cmangos') English ones. Wowhead's data is used with Wowhead's permission, under GPL-3.0.
+
+Quest rewards:
+
+- Data from [Efficient Games](https://efficient.games), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: only the series' quests and their reward fields are kept, XP and reputation are worked out as amounts (the game's XP table times the quest's multiplier, rounded as the server rounds it; the game's reputation table), and Wowhead's values fill what EG Link doesn't have.
+- From [Wowhead's WoW Forever database](https://www.wowhead.com/forever): the rewards of the 75 quests EG Link doesn't have, and a few item rewards and choices. They are facts about the game and a small part of Wowhead's list, used in a free addon as fair use.
+- The result was checked against Blizzard's Game Data API. None of the API's data is in Tales.
+- World of Warcraft and its game data belong to Blizzard Entertainment. Tales is not affiliated with or endorsed by Blizzard, Efficient Games or Wowhead.
 
 ## Tests
 

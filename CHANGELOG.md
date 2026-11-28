@@ -1,5 +1,12 @@
 # Tales
 
+## 1.2.1
+
+- Quest XP is what the game pays: dungeon quests and others the game pays more for showed too little (The Defias Brotherhood: 6,200 XP, not 2,600), and XP is rounded as the game rounds it
+- The centaur clan quests of Desolace show the reputation lost with the other clan, next to the gain
+- Six quests no longer list an item the game no longer gives
+- Rewards now come from EG Link's open data (Efficient Games, CC BY 4.0), with Wowhead's for the quests it doesn't have
+
 ## 1.2.0
 
 - Waypoint UI pin (Options > AddOns > Tales, off by default): with the Waypoint UI addon, Map pin goes through it, its beam to the quest giver named after the quest
