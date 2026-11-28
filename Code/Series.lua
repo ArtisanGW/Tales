@@ -126,7 +126,7 @@ function Series.StatusColor(series)
     return ITEM_QUALITY_COLORS[STATUS_QUALITY[series.status]]
 end
 
--- A step's rewards in Wowhead's list (addon.QuestRewards): a step with
+-- A step's rewards in the rewards list (addon.QuestRewards): a step with
 -- several quests counts the first one the list has.
 local function stepRewards(step)
     for _, questID in ipairs(step) do
