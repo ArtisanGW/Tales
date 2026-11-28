@@ -1,5 +1,10 @@
 # Tales
 
+## 1.2.0
+
+- Waypoint UI pin (Options > AddOns > Tales, off by default): with the Waypoint UI addon, Map pin goes through it, its beam to the quest giver named after the quest
+- Without Waypoint UI installed, a Get the addon button next to it gives its CurseForge link
+
 ## 1.1.0
 
 - Tales now needs QuestieDB, and your addon manager installs it with Tales: the map pin on a quest giver comes from it, with every fix QuestieDB ships

@@ -39,6 +39,7 @@ Many quests are one step of a longer story, but the game never says which, or ho
 **Options > AddOns > Tales:**
 - Minimap button: on by default
 - Hide short series: takes them out of the window and the quest log, off by default
+- Waypoint UI pin: with the Waypoint UI addon, Map pin goes through it, its beam named after the quest; off by default. Without Waypoint UI, a button gives its CurseForge link
 - List art and Page art: the game's art behind the list and the steps
 
 The series and their rewards come from Wowhead's quest series, the quest givers' places from QuestieDB, which Tales needs: your addon manager installs it with Tales. Quest names are the game's own once it knows them.
