@@ -18,7 +18,7 @@ GNU General Public License version 3 (GPLv3)
 
 # Description
 
-Azeroth's old roads were laid long before you set out on them, and each one carries a tale. The road out of Sentinel Hill ends in the Deadmines. The Gold Road crosses the Barrens through the Crossroads. The Thandol Span still holds over the gorge between the Wetlands and Arathi, and the pass through Deadwind runs in the shadow of Karazhan. Every tale starts with someone who needs a hand, and the longest ones take you across half the world.
+Azeroth's old roads were laid long before you set out on them, and each one carries a tale. The road out of Sentinel Hill ends in the Deadmines. The Gold Road crosses the Barrens through the Crossroads. The Thandol Span still holds over the gorge between the Wetlands and Arathi, and the road into Duskwood stays dark all the way to Darkshire. Every tale starts with someone who needs a hand, and the longest ones take you across half the world.
 
 Many quests are one chapter of a longer story, but the game never says which, or how far along you are. Tales of the Old Roads shows it: 757 tales for your faction and class, each step, where the next one starts, and what the whole tale pays.
 
