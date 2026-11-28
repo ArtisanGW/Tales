@@ -27,21 +27,21 @@ Needs QuestieDB (addon managers install it with Tales): the map pins on quest gi
 
 Only the tales your faction and class can do are used. A quest in several tales belongs to the longest one.
 "My level" uses the tale's first quest: started tales always show, others when you can start them and they aren't grey.
-"Gold" comes with the data (`gold = true` in `Data/TaleData.lua`, set by `tools/build-data.mjs`): a tale's money is the sum of its steps' money (a step with several quests counts the first one the rewards list has; a quest that costs money counts as it is). It is marked when that sum is above 0 and above the 80th percentile of the sums of the tales whose first quest is within 5 levels of its own, itself included. The percentile is by linear interpolation: the value at position 0.8 x (count - 1) of the sorted sums, between its two neighbours. 144 of the 757 tales are marked; the Tier 0.5 set isn't in that list and is never marked.
+"Gold" comes with the data (`gold = true` in `Code/Data/TaleData.lua`, set by `tools/build-data.mjs`): a tale's money is the sum of its steps' money (a step with several quests counts the first one the rewards list has; a quest that costs money counts as it is). It is marked when that sum is above 0 and above the 80th percentile of the sums of the tales whose first quest is within 5 levels of its own, itself included. The percentile is by linear interpolation: the value at position 0.8 x (count - 1) of the sorted sums, between its two neighbours. 144 of the 757 tales are marked; the Tier 0.5 set isn't in that list and is never marked.
 
 ## Data
 
-`Data/TaleData.lua` and `Data/QuestRewards.lua` are generated from Story Mode's `_Dev/forever-quest-series.csv` (Wowhead's quest series of 2 or more steps: 757 tales) and `_Dev/forever-quest-rewards.csv` (each of their quests' XP, money, items, choices and reputation: EG Link's data, Wowhead's quest list for what EG Link doesn't have, and Blizzard's Game Data API for what neither has; Story Mode's `_Dev/tools/quest-rewards.mjs` writes it):
+`Code/Data/TaleData.lua` and `Code/Data/QuestRewards.lua` are generated from Story Mode's `_Dev/forever-quest-series.csv` (Wowhead's quest series of 2 or more steps: 757 tales) and `_Dev/forever-quest-rewards.csv` (each of their quests' XP, money, items, choices and reputation: EG Link's data, Wowhead's quest list for what EG Link doesn't have, and Blizzard's Game Data API for what neither has; Story Mode's `_Dev/tools/quest-rewards.mjs` writes it):
 
     node tools/build-data.mjs ../StoryMode/_Dev/forever-quest-series.csv ../StoryMode/_Dev/forever-quest-rewards.csv
 
 Where each quest's giver stands comes from QuestieDB (GPLv3), which Tales needs installed: `Code/QuestGivers.lua` reads it in game through its public API (`LibQuestieDB`, contract 4), as the QuestieDB team asks, so each QuestieDB update's fixes reach Tales. It picks a giver friendly to your faction first, then an object that starts the quest, then the other givers, in the zone QuestieDB says the giver stands in.
 
-`Data/DungeonQuests.lua` holds the tales' quests the game tags Dungeon. The game knows few quests' tags until each is loaded, so the devAddons scan DevQuestTagProbe reads them all in game (its `QuestIDs.lua` lists the tales' quests); after its reload:
+`Code/Data/DungeonQuests.lua` holds the tales' quests the game tags Dungeon. The game knows few quests' tags until each is loaded, so the devAddons scan DevQuestTagProbe reads them all in game (its `QuestIDs.lua` lists the tales' quests); after its reload:
 
     luajit tools/build-dungeon-quests.lua "<game>/WTF/Account/<account>/SavedVariables/DevQuestTagProbe.lua"
 
-`Data/TierSet.lua`, the Tier 0.5 (Dungeon Set 2) quest line that Wowhead's series list doesn't have, one tale per class and faction, comes from cmangos' Classic database (GPLv3, cmangos/classic-db `Full_DB`); from the Tales folder:
+`Code/Data/TierSet.lua`, the Tier 0.5 (Dungeon Set 2) quest line that Wowhead's series list doesn't have, one tale per class and faction, comes from cmangos' Classic database (GPLv3, cmangos/classic-db `Full_DB`); from the Tales folder:
 
     node tools/build-tier-set.mjs <ClassicDB .sql.gz>
 

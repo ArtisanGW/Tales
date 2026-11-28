@@ -1,4 +1,4 @@
-// Writes Data/TaleData.lua and Data/QuestRewards.lua from Story Mode's quest
+// Writes Code/Data/TaleData.lua and Code/Data/QuestRewards.lua from Story Mode's quest
 // series list (Wowhead) and quest rewards list (EG Link's data, Wowhead's for
 // what EG Link doesn't have, Blizzard's API for what neither has; Story Mode's
 // _Dev/tools/quest-rewards.mjs writes it).
@@ -20,7 +20,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const DATA_FOLDER = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "Data");
+const DATA_FOLDER = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "Code", "Data");
 const OUTPUT_FILE = path.join(DATA_FOLDER, "TaleData.lua");
 const REWARDS_FILE = path.join(DATA_FOLDER, "QuestRewards.lua");
 

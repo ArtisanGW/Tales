@@ -7,13 +7,8 @@ ignore:
   - tests
   # builds Data/ from the CSV lists (README.md)
   - tools
-  # the CurseForge page text, pasted there by hand
-  - CURSEFORGE.md
-  # the icon's source and its CurseForge size; the game uses Media/icon-64.png
-  - Media/icon.svg
-  - Media/icon-400.png
-  # the screenshots for the CurseForge page
-  - Media/screenshots
+  # the CurseForge page material: its text, gallery screenshots, icon sources
+  - Data
 
 # CurseForge installs QuestieDB with Tales (Tales.toc: ## Dependencies).
 required-dependencies:

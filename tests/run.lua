@@ -15,12 +15,12 @@ end
 -- The real data loads, and the longest Alliance tale starts with quest 95.
 do
     local addon = {}
-    assert(loadfile("Data/TaleData.lua"))("Tales", addon)
+    assert(loadfile("Code/Data/TaleData.lua"))("Tales", addon)
     check(#addon.TaleList > 300, "the generated data holds the tales")
     local sven = addon.TaleList[1]
     check(sven.name == "Sven's Revenge" and #sven.steps == 15 and sven.steps[1][1] == 95, "Sven's Revenge: 15 steps from quest 95")
     check(sven.names[95] == "Sven's Revenge" and sven.zoneID == 10 and sven.minLevel == 20, "a tale has its quest names, zone and minimum level")
-    assert(loadfile("Data/QuestRewards.lua"))("Tales", addon)
+    assert(loadfile("Code/Data/QuestRewards.lua"))("Tales", addon)
     local firstStep = addon.QuestRewards[95]
     check(firstStep.xp == 1000 and firstStep.reputation[1][1] == 72 and firstStep.reputation[1][2] == 50,
         "the generated rewards: Sven's Revenge gives 1000 XP and 50 Stormwind reputation")
@@ -33,7 +33,7 @@ do
     check(centaurReputation[1][1] == 93 and centaurReputation[1][2] == 250 and centaurReputation[2][1] == 92 and centaurReputation[2][2] == -1250,
         "a reputation gain and the loss that comes with it")
     check(addon.QuestRewards[5708].xp == 700, "a quest EG Link doesn't have keeps Wowhead's XP, rounded")
-    local rewardsFile = assert(io.open("Data/QuestRewards.lua", "rb"))
+    local rewardsFile = assert(io.open("Code/Data/QuestRewards.lua", "rb"))
     local rewardsText = rewardsFile:read("*a")
     rewardsFile:close()
     check(rewardsText:find("Data from Efficient Games (https://efficient.games), licensed under CC BY 4.0", 1, true)
@@ -42,11 +42,11 @@ do
         "the rewards file credits EG Link (CC BY 4.0), says what was changed, and names Wowhead and Blizzard's API")
     check(addon.QuestRewards[79007].money == 700 and addon.QuestRewards[8288].money == nil,
         "money only Blizzard's API has is there; its level 60 payouts are not")
-    assert(loadfile("Data/DungeonQuests.lua"))("Tales", addon)
+    assert(loadfile("Code/Data/DungeonQuests.lua"))("Tales", addon)
     check(addon.DungeonQuests[166] and not addon.DungeonQuests[95],
         "the generated dungeon quests: The Defias Brotherhood (Deadmines) is one, Sven's Revenge isn't")
     local taleCount = #addon.TaleList
-    assert(loadfile("Data/TierSet.lua"))("Tales", addon)
+    assert(loadfile("Code/Data/TierSet.lua"))("Tales", addon)
     local tierSet = addon.TaleList[taleCount + 1]
     check(#addon.TaleList == taleCount + 16 and tierSet.tierSet and tierSet.name == "Tier 0.5 set"
         and tierSet.faction == "Alliance" and tierSet.classes[1] == "WARRIOR" and #tierSet.steps == 29,

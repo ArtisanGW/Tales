@@ -6,14 +6,14 @@
 ## Category: Quests
 ## SavedVariables: TalesDB
 ## Dependencies: QuestieDB
-## IconTexture: Interface\AddOns\Tales\Media\icon-64.png
+## IconTexture: Interface\AddOns\Tales\Code\Media\icon-64.png
 ## AddonCompartmentFunc: Tales_OnAddonCompartmentClick
 ## X-License: GPL-3.0
 
-Data/TaleData.lua
-Data/QuestRewards.lua
-Data/DungeonQuests.lua
-Data/TierSet.lua
+Code/Data/TaleData.lua
+Code/Data/QuestRewards.lua
+Code/Data/DungeonQuests.lua
+Code/Data/TierSet.lua
 Code/KeyLegend.lua
 Code/ControllerFocus.lua
 Code/QuestGivers.lua
@@ -27,4 +27,4 @@ Code/Popup.lua
 Code/Settings.lua
 Code/MinimapButton.lua
 Code/MapButton.lua
-Tales.lua
+Code/Tales.lua

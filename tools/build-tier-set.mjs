@@ -1,4 +1,4 @@
-// Writes Data/TierSet.lua: the Tier 0.5 (Dungeon Set 2) quest line, one tale
+// Writes Code/Data/TierSet.lua: the Tier 0.5 (Dungeon Set 2) quest line, one tale
 // per class and faction, which Wowhead's series list doesn't have. The quests,
 // their order and rewards come from cmangos' Classic database (GPLv3). Where
 // each quest's giver stands comes from QuestieDB in the game (Code/QuestGivers.lua).
@@ -16,7 +16,7 @@ import { createGunzip } from "node:zlib";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const OUTPUT_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "Data", "TierSet.lua");
+const OUTPUT_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "Code", "Data", "TierSet.lua");
 const FIRST_QUEST = "An Earnest Proposition";
 const TALE_NAME = "Tier 0.5 set";
 const CLASS_BITS = { WARRIOR: 1, PALADIN: 2, HUNTER: 4, ROGUE: 8, PRIEST: 16, SHAMAN: 64, MAGE: 128, WARLOCK: 256, DRUID: 1024 };

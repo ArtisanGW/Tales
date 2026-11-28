@@ -1,4 +1,4 @@
--- Writes Data/DungeonQuests.lua: the tales' quests the game tags Dungeon
+-- Writes Code/Data/DungeonQuests.lua: the tales' quests the game tags Dungeon
 -- (C_QuestLog.GetQuestTagInfo), from the saved results of the devAddons scan
 -- DevQuestTagProbe (it reads every tale's quests' tags in game: the game
 -- knows few of them until each is loaded, too slow to do in the window).
@@ -8,7 +8,7 @@
 -- From the repo root. Quests the game never answered for are listed: run the
 -- scan again (bump its RUN_ID) if there are many.
 local DUNGEON_TAG_ID = 81   -- Constants.QuestConsts.QUEST_INFO_DUNGEON_ID
-local OUTPUT_FILE = "Data/DungeonQuests.lua"
+local OUTPUT_FILE = "Code/Data/DungeonQuests.lua"
 
 local savedFile = arg[1]
 if not savedFile then
