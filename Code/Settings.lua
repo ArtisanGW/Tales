@@ -2,11 +2,11 @@
 -- the page stays controller-safe. The window's Options button opens it
 -- (Settings_.Open).
 --   showMinimapButton: the minimap button (MinimapButton.lua; on).
---   fewestSteps: series with fewer steps are short, in the window's Short tab (Series.lua; 3); set by the
+--   fewestSteps: tales with fewer steps are short, in the window's Short tab (Tale.lua; 3); set by the
 --     window's Fewest steps slider only (Window.lua, Settings_.SetFewestSteps).
---   hideShort: the short series out of the window and the quest log (Series.lua; off).
+--   hideShort: the short tales out of the window and the quest log (Tale.lua; off).
 --   waypointUIPin: the Map pin goes through Waypoint UI's API (its beam named after the
---     quest) when Waypoint UI is there (Series.ShowPlace; off).
+--     quest) when Waypoint UI is there (Tale.ShowPlace; off).
 --   listArt, pageArt: the art behind the window's list and steps, a PanelArt.LIST_ART
 --     and PAGE_ART index (Window.ShowArt; 1, the communities list and the spellbook page).
 local _, addon = ...
@@ -19,7 +19,7 @@ addon.Settings = Settings_
 local category
 
 -- Waypoint UI, the addon the Waypoint UI pin option goes through: named here
--- only to check it's installed and to give its CurseForge page; Series.lua
+-- only to check it's installed and to give its CurseForge page; Tale.lua
 -- calls its API only with the option on.
 local WAYPOINT_UI = {
     NAME = "WaypointUI", TITLE = "Waypoint UI", LINK = "https://www.curseforge.com/wow/addons/waypointui",
@@ -51,12 +51,12 @@ function Settings_.Get()
     return TalesDB
 end
 
--- The most steps a series this character can do has, the Tier 0.5 set left
+-- The most steps a tale this character can do has, the Tier 0.5 set left
 -- out: the Fewest steps slider's top.
 function Settings_.MostSteps()
     local most = 2
-    for _, series in ipairs(addon.Series.ForPlayer()) do
-        if not series.tierSet then most = math.max(most, #series.steps) end
+    for _, tale in ipairs(addon.Tale.ForPlayer()) do
+        if not tale.tierSet then most = math.max(most, #tale.steps) end
     end
     return most
 end
@@ -64,13 +64,13 @@ end
 -- With a Tier 0.5 set for this character, the slider's one more stop past
 -- MostSteps: only the set is long enough for the Tales tab. Else nil.
 function Settings_.TierSetStop()
-    for _, series in ipairs(addon.Series.ForPlayer()) do
-        if series.tierSet then return Settings_.MostSteps() + 1 end
+    for _, tale in ipairs(addon.Tale.ForPlayer()) do
+        if tale.tierSet then return Settings_.MostSteps() + 1 end
     end
 end
 
-local function seriesChanged()
-    addon.Series.Build()
+local function taleChanged()
+    addon.Tale.Build()
     addon.Window.Refresh()
 end
 
@@ -84,9 +84,9 @@ function Settings_.Register()
     Settings.SetOnValueChangedCallback("Tales_showMinimapButton", function() addon.MinimapButton.Refresh() end)
 
     local hideSetting = Settings.RegisterAddOnSetting(category, "Tales_hideShort", "hideShort", Settings_.Get(),
-        Settings.VarType.Boolean, "Hide short series", Settings_.DEFAULTS.hideShort)
-    Settings.CreateCheckbox(category, hideSetting, "Takes the series under the Tales window's Fewest steps out of the window and the quest log.")
-    Settings.SetOnValueChangedCallback("Tales_hideShort", seriesChanged)
+        Settings.VarType.Boolean, "Hide short tales", Settings_.DEFAULTS.hideShort)
+    Settings.CreateCheckbox(category, hideSetting, "Takes the tales under the Tales window's Fewest steps out of the window and the quest log.")
+    Settings.SetOnValueChangedCallback("Tales_hideShort", taleChanged)
 
     local waypointUISetting = Settings.RegisterAddOnSetting(category, "Tales_waypointUIPin", "waypointUIPin",
         Settings_.Get(), Settings.VarType.Boolean, "Waypoint UI pin", Settings_.DEFAULTS.waypointUIPin)
@@ -117,7 +117,7 @@ end
 function Settings_.SetFewestSteps(value)
     if Settings_.Get().fewestSteps == value then return end
     TalesDB.fewestSteps = value
-    seriesChanged()
+    taleChanged()
 end
 
 -- Opens Options > AddOns > Tales.

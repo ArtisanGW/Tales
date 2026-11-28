@@ -1,5 +1,5 @@
 -- The window's two panels in the look of the game's own menus:
--- - the series list as the communities list by default: Blizzard_Communities'
+-- - the tale list as the communities list by default: Blizzard_Communities'
 --   CommunitiesListFrameTemplate, drawn here from the same files and texture
 --   coordinates (Interface\Common\bluemenu-*) because that template only
 --   loads with the Communities window. A navy background, gold filigree at

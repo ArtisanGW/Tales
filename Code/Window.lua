@@ -1,7 +1,7 @@
--- The browse window: the series you can do, filtered and searched, on the
+-- The browse window: the tales you can do, filtered and searched, on the
 -- left (Fewest steps, right of the search box, sets which are short; in tabs: with My rep on, those giving the watched faction's
 -- reputation; the others; the short ones); the picked one's steps on the right
--- (SeriesDetail.lua).
+-- (TaleDetail.lua).
 -- Built from the game's templates (PortraitFrameTemplate, InsetFrameTemplate,
 -- UICheckButtonTemplate, SearchBoxTemplate, MinimalSliderWithSteppersTemplate,
 -- PanelTopTabButtonTemplate,
@@ -9,7 +9,7 @@
 -- panels dressed in the game's menu art (PanelArt.lua), and
 -- shown with a plain Show(), never ShowUIPanel, so it stays out of the game's
 -- controller system: ControllerFocus.lua gives it its own controller focus.
--- On a controller, A on a series moves the focus into the right side, on its
+-- On a controller, A on a tale moves the focus into the right side, on its
 -- map button (no tooltip opens); the D-pad goes down to the item rewards and
 -- scrolls; B brings it back to the list.
 -- It can be dragged by its title; where it was left is kept. Opened while the
@@ -36,12 +36,12 @@ local LIST_INSET_LEFT, LIST_INSET_RIGHT, LIST_INSET_BOTTOM = 14, 36, 10
 local ROW_HEIGHT = 20
 local ROW_WIDTH = LIST_WIDTH - LIST_INSET_LEFT - LIST_INSET_RIGHT
 -- A row, left to right: the level, the name, the game's dungeon icon right
--- after the name for a series that goes into a dungeon, the progress.
+-- after the name for a tale that goes into a dungeon, the progress.
 local LEVEL_LEFT, LEVEL_WIDTH, NAME_GAP, PROGRESS_ROOM = 6, 30, 2, 62
 local NAME_MOST_WIDTH = ROW_WIDTH - LEVEL_LEFT - LEVEL_WIDTH - NAME_GAP - PROGRESS_ROOM
 local DUNGEON_ICON_SIZE, DUNGEON_ICON_GAP = 16, 2
 
-local frame, rowPool, pickedSeries, controllerFocus
+local frame, rowPool, pickedTale, controllerFocus
 local openedOverMap = false
 local selectedTab = "tales"   -- a Browse.TabOf key
 local searchText = ""
@@ -85,38 +85,38 @@ local function buildRow(row)
     row.dungeonIcon:SetSize(DUNGEON_ICON_SIZE, DUNGEON_ICON_SIZE)
     row.dungeonIcon:SetPoint("LEFT", row.name, "RIGHT", DUNGEON_ICON_GAP, 0)
     row:SetScript("OnClick", function(self)
-        pickedSeries = self.series
+        pickedTale = self.tale
         Window.Refresh()
-        controllerFocus.EnterArea(frame.detail, addon.SeriesDetail.MapButton())
+        controllerFocus.EnterArea(frame.detail, addon.TaleDetail.MapButton())
     end)
 end
 
-local function progressText(series, info)
+local function progressText(tale, info)
     if info.finished then return "|cff9d9d9dDone|r" end
-    if info.started then return ("%d/%d"):format(info.stepsDone, #series.steps) end
-    if series.minLevel > UnitLevel("player") then return ("|cffff2020Level %d|r"):format(series.minLevel) end
-    return ("|cff9d9d9d%d steps|r"):format(#series.steps)
+    if info.started then return ("%d/%d"):format(info.stepsDone, #tale.steps) end
+    if tale.minLevel > UnitLevel("player") then return ("|cffff2020Level %d|r"):format(tale.minLevel) end
+    return ("|cff9d9d9d%d steps|r"):format(#tale.steps)
 end
 
 local function showRow(row, index, entry)
-    local series = entry.series
-    row.series, row.index = series, index
+    local tale = entry.tale
+    row.tale, row.index = tale, index
     row:SetPoint("TOPLEFT", frame.listContent, "TOPLEFT", 0, -(index - 1) * ROW_HEIGHT)
     row:SetPoint("RIGHT", frame.listContent, "RIGHT")
-    local levelColor = GetQuestDifficultyColor(series.level)
-    row.level:SetText("[" .. series.level .. "]")
+    local levelColor = GetQuestDifficultyColor(tale.level)
+    row.level:SetText("[" .. tale.level .. "]")
     row.level:SetTextColor(levelColor.r, levelColor.g, levelColor.b)
-    local statusColor = addon.Series.StatusColor(series)
-    row.name:SetText(series.name)
+    local statusColor = addon.Tale.StatusColor(tale)
+    row.name:SetText(tale.name)
     row.name:SetTextColor(statusColor.r, statusColor.g, statusColor.b)
     -- The name is as wide as its text, so the icon sits right after it; a
     -- long name shrinks to leave the icon its room.
-    local isDungeon = addon.Series.IsDungeon(series)
+    local isDungeon = addon.Tale.IsDungeon(tale)
     local nameRoom = NAME_MOST_WIDTH - (isDungeon and DUNGEON_ICON_SIZE + DUNGEON_ICON_GAP or 0)
     row.name:SetWidth(math.min(math.ceil(row.name:GetUnboundedStringWidth()), nameRoom))
     row.dungeonIcon:SetShown(isDungeon)
-    row.progress:SetText(progressText(series, entry.info))
-    if series == pickedSeries then row:LockHighlight() else row:UnlockHighlight() end
+    row.progress:SetText(progressText(tale, entry.info))
+    if tale == pickedTale then row:LockHighlight() else row:UnlockHighlight() end
     row:Show()
 end
 
@@ -195,7 +195,7 @@ local function buildFewestSteps()
     stepsSlider.Slider:HookScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
         GameTooltip:SetText("Fewest steps", 1, 1, 1)
-        GameTooltip:AddLine("Series with fewer steps go to the Short tab.\n\nAt 2, all series are in one list."
+        GameTooltip:AddLine("Tales with fewer steps go to the Short tab.\n\nAt 2, all tales are in one list."
             .. (tierSetStop and " At T0.5, only the Tier 0.5 set." or ""), nil, nil, nil, true)
         GameTooltip:Show()
     end)
@@ -229,18 +229,18 @@ local function buildDetail()
     inset:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -8, 30)
     addon.PanelArt.Page(inset)
     frame.detail = inset
-    addon.SeriesDetail.Build(inset, WIDTH - LIST_WIDTH - 22)
+    addon.TaleDetail.Build(inset, WIDTH - LIST_WIDTH - 22)
 end
 
 -- The game's top tabs (PanelTopTabButtonTemplate, as in its macro window)
--- over the list, left to right: with My rep on, the series that give
--- reputation with the watched faction, named after it; the series of Fewest
+-- over the list, left to right: with My rep on, the tales that give
+-- reputation with the watched faction, named after it; the tales of Fewest
 -- steps or more; the short ones. Each tab is a Browse.TabOf key.
 local TAB_KEYS = { "faction", "tales", "short" }
 
 local function watchedFactionName()
-    local factionID = addon.Series.WatchedFactionID()
-    return factionID and addon.Series.FactionName(factionID)
+    local factionID = addon.Tale.WatchedFactionID()
+    return factionID and addon.Tale.FactionName(factionID)
 end
 
 local function tabLabel(key)
@@ -252,12 +252,12 @@ local function tabTip(key)
     local fewestSteps = addon.Settings.Get().fewestSteps
     if key == "faction" then
         local factionName = watchedFactionName()
-        return factionName and ("Series that give reputation with %s."):format(factionName)
+        return factionName and ("Tales that give reputation with %s."):format(factionName)
             or "No faction shown as experience bar (Reputation pane)."
     elseif key == "short" then
-        return ("Series under %d steps (Fewest steps)."):format(fewestSteps)
+        return ("Tales under %d steps (Fewest steps)."):format(fewestSteps)
     end
-    return ("Series of %d steps or more."):format(fewestSteps)
+    return ("Tales of %d steps or more."):format(fewestSteps)
 end
 
 local function buildTabs()
@@ -265,7 +265,7 @@ local function buildTabs()
         local tab = CreateFrame("Button", "TalesFrameTab" .. index, frame, "PanelTopTabButtonTemplate")
         tab:SetScript("OnClick", function()
             selectedTab = key
-            pickedSeries = nil
+            pickedTale = nil
             frame.listScroll:SetVerticalScroll(0)
             PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB)
             Window.Refresh()
@@ -280,20 +280,20 @@ local function buildTabs()
     PanelTemplates_SetNumTabs(frame, #TAB_KEYS)
 end
 
--- The tabs that have series (Tales always), side by side as the game's
+-- The tabs that have tales (Tales always), side by side as the game's
 -- PanelTemplates_AnchorTabs places them, when there are two or more; the
 -- panels under them. The list's heading names the open tab.
 local function showTabs()
-    local tabsWithSeries = addon.Browse.TabsWithSeries(saved().filters)
-    tabsWithSeries.tales = true
-    if addon.Browse.FilterOn(saved().filters, "myReputation") then tabsWithSeries.faction = true end
-    if not tabsWithSeries[selectedTab] then selectedTab = "tales" end
+    local tabsWithTales = addon.Browse.TabsWithTales(saved().filters)
+    tabsWithTales.tales = true
+    if addon.Browse.FilterOn(saved().filters, "myReputation") then tabsWithTales.faction = true end
+    if not tabsWithTales[selectedTab] then selectedTab = "tales" end
     local shownCount = 0
-    for _ in pairs(tabsWithSeries) do shownCount = shownCount + 1 end
+    for _ in pairs(tabsWithTales) do shownCount = shownCount + 1 end
     local previousTab
     for index, key in ipairs(TAB_KEYS) do
         local tab = _G["TalesFrameTab" .. index]
-        local shown = shownCount > 1 and tabsWithSeries[key] == true
+        local shown = shownCount > 1 and tabsWithTales[key] == true
         tab:SetShown(shown)
         if shown then
             tab:SetText(tabLabel(key))
@@ -327,11 +327,11 @@ local function buildOptionsButton()
     end)
 end
 
--- The D-pad's first stop: the picked series' row, else the list's top row.
+-- The D-pad's first stop: the picked tale's row, else the list's top row.
 local function firstListRow()
     local topRow
     for row in rowPool:EnumerateActive() do
-        if row.series == pickedSeries then return row end
+        if row.tale == pickedTale then return row end
         if not topRow or row.index < topRow.index then topRow = row end
     end
     return topRow
@@ -383,16 +383,16 @@ function Window.Refresh()
     if not frame or not frame:IsShown() then return end
     showTabs()
     local entries = addon.Browse.List(saved().filters, searchText, selectedTab)
-    if not pickedSeries and entries[1] then pickedSeries = entries[1].series end
+    if not pickedTale and entries[1] then pickedTale = entries[1].tale end
     rowPool:ReleaseAll()
     for index, entry in ipairs(entries) do showRow(rowPool:Acquire(), index, entry) end
     frame.listContent:SetHeight(math.max(ROW_HEIGHT, #entries * ROW_HEIGHT))
     frame.empty:SetShown(#entries == 0)
-    local noWatchedFaction = selectedTab == "faction" and not addon.Series.WatchedFactionID()
+    local noWatchedFaction = selectedTab == "faction" and not addon.Tale.WatchedFactionID()
     frame.empty:SetText(noWatchedFaction and "No faction shown as experience bar."
-        or "No series. Untick a filter.")
-    frame.count:SetText(#entries == 1 and "1 series" or (#entries .. " series"))
-    addon.SeriesDetail.Show(pickedSeries)
+        or "No tales. Untick a filter.")
+    frame.count:SetText(#entries == 1 and "1 tale" or (#entries .. " tales"))
+    addon.TaleDetail.Show(pickedTale)
 end
 
 function Window.Toggle()
