@@ -6,6 +6,26 @@
 -- buttons, Options page and saved variables (TalesDB). The tale lookup
 -- is Code/Tale.lua, the quest log tags Code/QuestLogTags.lua, the window
 -- Code/Window.lua.
+--
+-- Files, one job each (in the .toc's load order):
+--   Data/TaleData.lua       generated: the tales and their steps
+--   Data/QuestRewards.lua   generated: each quest's rewards
+--   Data/DungeonQuests.lua  generated: the tales' quests the game tags Dungeon
+--   Data/TierSet.lua        generated: the Tier 0.5 quest line
+--   KeyLegend.lua           the bar of controller keys, drawn like the game's own
+--   ControllerFocus.lua     the window's own controller focus
+--   QuestGivers.lua         where a quest's giver stands, from QuestieDB
+--   Tale.lua                which tale a quest belongs to, and how far you are
+--   QuestLogTags.lua        quest log: "2/15" after each tale step's title
+--   Browse.lua              the window's list: your tales, filtered and in order
+--   TaleDetail.lua          the window's right side: the picked tale and its steps
+--   PanelArt.lua            the window's panels in the look of the game's menus
+--   Window.lua              the browse window
+--   Popup.lua               a popup in the game's style
+--   Settings.lua            the Options page
+--   MinimapButton.lua       the minimap button
+--   MapButton.lua           the button beside the map window
+--   Tales.lua               saved settings, events, /tales
 local ADDON, addon = ...
 
 local events = CreateFrame("Frame")
