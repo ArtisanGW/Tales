@@ -125,6 +125,8 @@ local tierSet = series("Tier 0.5 set", "legendary", "Alliance", { "WARRIOR" }, 6
 tierSet.tierSet = true
 SERIES[#SERIES + 1] = tierSet
 SERIES[2].names[4] = "Second"
+-- The data marks the series that pay well for their level (tools/build-data.mjs).
+SERIES[5].gold = true
 harness.areaNames = { [10] = "Duskwood", [12] = "Elwynn Forest" }
 
 local QUEST_REWARDS = {
@@ -253,6 +255,14 @@ checkbox("Dungeons"):Click()
 check(TalesDB.fewestSteps == 4 and TalesFrame.fewestSteps.RightText:GetText() == "4" and TalesDB.fewestStepsBeforeDungeons == nil,
     "Dungeons off: Fewest steps back to what it was")
 TalesFrame.fewestSteps:SetValue(3)
+check(addon.Browse.FilterOn({}, "goldOnly") == false, "Gold is off until you tick it")
+checkbox("Gold"):Click()
+check(listedNames() == "Logged" and countText() == "1 series" and TalesDB.filters.goldOnly == true,
+    "Gold: only the series the data marks as paying well for their level, and it is saved")
+local goldList = addon.Browse.List({ goldOnly = true, myLevel = false, hideDone = false }, "", "tales")
+check(#goldList == 1 and goldList[1].series.name == "Logged", "Browse.List with Gold on: only the marked series")
+checkbox("Gold"):Click()
+check(TalesDB.filters.goldOnly == false and listedNames():find("Short", 1, true) ~= nil, "Gold off: the others are back")
 check(TalesDB.filters.myLevel == false and TalesDB.filters.myZone == false, "the filters are saved")
 
 -- Search: the series' name or a quest's, in the game's language when it knows it.
