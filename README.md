@@ -7,7 +7,7 @@ Needs QuestieDB (addon managers install it with Tales): the map pins on quest gi
 - The window (`/tales`, the minimap button, the map button or the addon compartment): the series you can do, started ones first, then by level.
   - The game's dungeon icon after the name of a series that goes into a dungeon (one of its quests has the game's Dungeon tag).
   - The game's top tabs over the list: Tales, the series of Fewest steps or more, and Short, the others (with My rep on, the faction's tab first). The list's heading names the open tab. With only one tab to show (no short series: Fewest steps 2, or Hide short series on) the tabs are hidden.
-  - Filters: My level, My zone, Hide done, Started, My rep, Dungeons (only the series with the dungeon icon, all lengths: Fewest steps goes to 2, back to its value once off), Gold (only the series that pay more money than most series around their level). They are kept.
+  - Filters: My level, My zone, My rep, Dungeons (only the series with the dungeon icon, all lengths: Fewest steps goes to 2, back to its value once off), Gold (only the series that pay more money than most series around their level), Started, Hide done. They are kept.
   - My rep: the series that give reputation with the faction you show as an experience bar (the game's Reputation pane), short ones too, get a first tab named after it: Stormwind, Tales, Short.
   - Search: a series' name or any of its quests' names.
   - The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next).
