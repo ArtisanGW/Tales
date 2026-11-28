@@ -24,6 +24,24 @@ do
     local firstStep = addon.QuestRewards[95]
     check(firstStep.xp == 1000 and firstStep.reputation[1][1] == 72 and firstStep.reputation[1][2] == 50,
         "the generated rewards: Sven's Revenge gives 1000 XP and 50 Stormwind reputation")
+    check(addon.QuestRewards[11].xp == 850 and addon.QuestRewards[166].xp == 6200,
+        "XP as the game pays it: rounded (Riverpaw Gnoll Bounty, 850) and multiplied for a dungeon quest (The Defias Brotherhood, 6,200)")
+    local gnollChoices = addon.QuestRewards[11].choices
+    check(#gnollChoices == 3 and gnollChoices[3][1] == 287059 and gnollChoices[3][2] == 1,
+        "a choice WoW Forever added is there, with its count")
+    local centaurReputation = addon.QuestRewards[1367].reputation
+    check(centaurReputation[1][1] == 93 and centaurReputation[1][2] == 250 and centaurReputation[2][1] == 92 and centaurReputation[2][2] == -1250,
+        "a reputation gain and the loss that comes with it")
+    check(addon.QuestRewards[5708].xp == 700, "a quest EG Link doesn't have keeps Wowhead's XP, rounded")
+    local rewardsFile = assert(io.open("Data/QuestRewards.lua", "rb"))
+    local rewardsText = rewardsFile:read("*a")
+    rewardsFile:close()
+    check(rewardsText:find("Data from Efficient Games (https://efficient.games), licensed under CC BY 4.0", 1, true)
+        and rewardsText:find("Changed:", 1, true) and rewardsText:find("Wowhead", 1, true)
+        and rewardsText:find("Blizzard's Game Data API", 1, true),
+        "the rewards file credits EG Link (CC BY 4.0), says what was changed, and names Wowhead and Blizzard's API")
+    check(addon.QuestRewards[79007].money == 700 and addon.QuestRewards[8288].money == nil,
+        "money only Blizzard's API has is there; its level 60 payouts are not")
     assert(loadfile("Data/DungeonQuests.lua"))("Tales", addon)
     check(addon.DungeonQuests[166] and not addon.DungeonQuests[95],
         "the generated dungeon quests: The Defias Brotherhood (Deadmines) is one, Sven's Revenge isn't")
@@ -110,6 +128,8 @@ local tierSet = series("Tier 0.5 set", "legendary", "Alliance", { "WARRIOR" }, 6
 tierSet.tierSet = true
 SERIES[#SERIES + 1] = tierSet
 SERIES[2].names[4] = "Second"
+-- The data marks the series that pay well for their level (tools/build-data.mjs).
+SERIES[5].gold = true
 harness.areaNames = { [10] = "Duskwood", [12] = "Elwynn Forest" }
 
 local QUEST_REWARDS = {
@@ -238,6 +258,14 @@ checkbox("Dungeons"):Click()
 check(TalesDB.fewestSteps == 4 and TalesFrame.fewestSteps.RightText:GetText() == "4" and TalesDB.fewestStepsBeforeDungeons == nil,
     "Dungeons off: Fewest steps back to what it was")
 TalesFrame.fewestSteps:SetValue(3)
+check(addon.Browse.FilterOn({}, "goldOnly") == false, "Gold is off until you tick it")
+checkbox("Gold"):Click()
+check(listedNames() == "Logged" and countText() == "1 series" and TalesDB.filters.goldOnly == true,
+    "Gold: only the series the data marks as paying well for their level, and it is saved")
+local goldList = addon.Browse.List({ goldOnly = true, myLevel = false, hideDone = false }, "", "tales")
+check(#goldList == 1 and goldList[1].series.name == "Logged", "Browse.List with Gold on: only the marked series")
+checkbox("Gold"):Click()
+check(TalesDB.filters.goldOnly == false and listedNames():find("Short", 1, true) ~= nil, "Gold off: the others are back")
 check(TalesDB.filters.myLevel == false and TalesDB.filters.myZone == false, "the filters are saved")
 
 -- Search: the series' name or a quest's, in the game's language when it knows it.
@@ -272,7 +300,7 @@ harness.runTimers()
 check(stepText(2).parent.state:GetText() == "Turn in", "the window follows the quest log")
 
 -- Rewards and reputation of the picked series: all its steps added up; a step
--- with two quests counts the first one Wowhead's list has.
+-- with two quests counts the first one the rewards list has.
 local function shownText(text)
     return find(function(widget) return widget.kind == "FontString" and widget:IsVisible() and widget.text == text end)
 end
@@ -359,7 +387,7 @@ itemButton(961).scripts.OnClick(itemButton(961))
 check(harness.linked[1] == "item:961", "a click goes to the game's modified item click (link, try on)")
 row("Zone"):Click()
 check(shownText("Rewards:") == nil and shownText("Reputation:") == nil and itemButton(961) == nil,
-    "a series Wowhead's list has nothing for shows no rewards")
+    "a series the rewards list has nothing for shows no rewards")
 row("Long"):Click()
 
 -- The map button under the steps: the game's own guidance to the next step.

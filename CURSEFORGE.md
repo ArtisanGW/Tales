@@ -25,7 +25,7 @@ Many quests are one step of a longer story, but the game never says which, or ho
 - The game's dungeon icon after each series that goes into a dungeon
 - The short series in their own Short tab; Fewest steps (3 by default) sets which are short
 - The Tier 0.5 set: the Dungeon Set 2 quest line for your class, at the slider's last stop, T0.5
-- Filters: My level, My zone, Hide done, Started, My rep, Dungeons; they are kept
+- Filters: My level, My zone, My rep, Dungeons, Gold, Started, Hide done; they are kept
 - My rep: the series that give reputation with the faction you show as an experience bar get their own tab, named after it
 - Search: a series' name or any of its quests' names
 - The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next)
@@ -42,6 +42,8 @@ Many quests are one step of a longer story, but the game never says which, or ho
 - Waypoint UI pin: with the Waypoint UI addon, Map pin goes through it, its beam named after the quest; off by default. Without Waypoint UI, a button gives its CurseForge link
 - List art and Page art: the game's art behind the list and the steps
 
-The series and their rewards come from Wowhead's quest series, the quest givers' places from QuestieDB, which Tales needs: your addon manager installs it with Tales. Quest names are the game's own once it knows them.
+The series come from Wowhead's quest series, the quest givers' places from QuestieDB, which Tales needs: your addon manager installs it with Tales. Quest names are the game's own once it knows them.
+
+Quest rewards: data from [Efficient Games](https://efficient.games), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: only the series' quests are kept, XP and reputation are worked out as amounts, and Wowhead's values fill what it doesn't have (facts about the game, used in a free addon as fair use). A few values neither has come from Blizzard's API, used as free use in a free, non-commercial addon, with no claim on Blizzard's content. World of Warcraft and its game data belong to Blizzard Entertainment; Tales is not affiliated with Blizzard, Efficient Games or Wowhead.
 
 The code is free to copy under the GPL-3.0: credit it and share your changes the same way. Parts are adapted from QuestChain by Tom (GPL-3.0).

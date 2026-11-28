@@ -1,5 +1,16 @@
 # Tales
 
+## 1.3.0
+
+- Gold filter (off by default): only the series that pay more money than most series around their level
+- Filters in a new order: My level, My zone, My rep, Dungeons, Gold, Started, Hide done
+- Two series that showed without a name in the Short tab now have one, and a series of quests the game never gives is gone
+- Quest XP is what the game pays: dungeon quests and others the game pays more for showed too little (The Defias Brotherhood: 6,200 XP, not 2,600), and XP is rounded as the game rounds it
+- The centaur clan quests of Desolace show the reputation lost with the other clan, next to the gain
+- Six quests no longer list an item the game no longer gives
+- Rewards now come from EG Link's open data (Efficient Games, CC BY 4.0), with Wowhead's for the quests it doesn't have and Blizzard's for the little neither has
+- 13 quests show money they didn't before
+
 ## 1.2.0
 
 - Waypoint UI pin (Options > AddOns > Tales, off by default): with the Waypoint UI addon, Map pin goes through it, its beam to the quest giver named after the quest
