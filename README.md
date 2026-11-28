@@ -1,6 +1,6 @@
 # Tales
 
-Tales are Wowhead's quest series for WoW Forever: a window to browse them, and their steps in the game's own quest log.
+Every WoW Forever quest chain as a tale (Wowhead's quest series): a window to browse them, and their steps in the game's own quest log.
 
 Needs QuestieDB (addon managers install it with Tales): the map pins on quest givers come from it.
 

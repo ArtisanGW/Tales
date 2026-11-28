@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Tales
-## Notes: Wowhead's quest series. A window to browse the tales you can do, and a "2/15" tag after each step in the quest log. Opens from the minimap button, the map button or /tales. Needs QuestieDB.
+## Notes: Every quest chain as a tale. A window to browse the tales you can do, and a "2/15" tag after each step in the quest log. Opens from the minimap button, the map button or /tales. Needs QuestieDB.
 ## Author: Artisan
 ## Version: @project-version@
 ## Category: Quests
