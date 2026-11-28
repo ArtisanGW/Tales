@@ -1,8 +1,8 @@
-# Tales
+# Tales of the Old Roads
 
 Every WoW Forever quest chain as a tale (Wowhead's quest series): a window to browse them, and their steps in the game's own quest log.
 
-Needs QuestieDB (addon managers install it with Tales): the map pins on quest givers come from it.
+Needs QuestieDB (addon managers install it with Tales of the Old Roads): the map pins on quest givers come from it.
 
 - The window (`/tales`, the minimap button, the map button or the addon compartment): the tales you can do, started ones first, then by level.
   - The game's dungeon icon after the name of a tale that goes into a dungeon (one of its quests has the game's Dungeon tag).
@@ -13,15 +13,15 @@ Needs QuestieDB (addon managers install it with Tales): the map pins on quest gi
   - The picked tale: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next).
   - Under the steps, a button to the next step: Focus quest when it's in your log (the game's focused quest), else Map pin, the game's map pin on its quest giver, tracked (it replaces your own pin). Off when the giver has no place (a quest started by an item, or in an instance).
   - Under the steps, what the whole tale gives: XP, money, the item rewards and choices (the game's item tooltip, with the step; Shift-click links, Ctrl-click tries on), and the reputation gains and losses by faction. When the steps left reach the next standing, the game's green upgrade arrow and that standing in its color follow the gain (only the next one; the game's bonuses, such as the humans' Diplomacy, aren't counted). On the right of each line, your reputation with the faction, as the Reputation pane shows it (5,750 / 6,000; none at Exalted).
-  - An Options button, bottom right: closes the window and opens Options > AddOns > Tales.
+  - An Options button, bottom right: closes the window and opens Options > AddOns > Tales of the Old Roads.
   - On a controller: D-pad, A to pick, B to close (its own focus; Select gives the game back, Select again comes back to the window, also over the map). A on a tale moves into the right side, on its map button (no tooltip opens): the D-pad goes down to its item rewards (tooltips) and scrolls; B goes back to the list.
-- The minimap button: click to open or close the window, drag it around the edge. Options > AddOns > Tales hides it.
+- The minimap button: click to open or close the window, drag it around the edge. Options > AddOns > Tales of the Old Roads hides it.
 - The map button: a square book button outside the map window's top-right corner, beside the Quests count, while the quest log is open. Click to open or close the window; it closes with the map. On a controller, the quest log starts on the focused quest, else the top one; D-pad right from a quest reaches the button.
 - Fewest steps (the game's slider right of the window's search box, 3 by default, up to the longest tale your character can do): tales with fewer steps are short, in the window's Short tab. 2 puts all tales in one list. Its last stop, T0.5, keeps only the Tier 0.5 set in the Tales tab.
 - The Tier 0.5 set: the Dungeon Set 2 quest line for your class, 29 steps from An Earnest Proposition.
-- Hide short tales (Options > AddOns > Tales, off by default): the short tales out of the window and the quest log.
-- Waypoint UI pin (Options > AddOns > Tales, off by default): with the Waypoint UI addon loaded, Map pin goes through its API (`WaypointUIAPI.Navigation.NewUserNavigation`), its beam named after the quest. Off, without Waypoint UI, or if its call fails, the game's own pin. Waypoint UI doesn't take up the game's pin by itself (checked in game, 1.7.5). Without Waypoint UI installed, a Get the addon button shows its CurseForge link to copy. Tales doesn't depend on it.
-- List art and Page art (Options > AddOns > Tales): the game's art behind the window's list (Communities, the default, Auction house, Categories, Rock, Marble) and steps (Spellbook, the default, Quest, Quest details). The list's art is always dark and the page's light, so the text stays readable; the gold corners and bars come with Communities only.
+- Hide short tales (Options > AddOns > Tales of the Old Roads, off by default): the short tales out of the window and the quest log.
+- Waypoint UI pin (Options > AddOns > Tales of the Old Roads, off by default): with the Waypoint UI addon loaded, Map pin goes through its API (`WaypointUIAPI.Navigation.NewUserNavigation`), its beam named after the quest. Off, without Waypoint UI, or if its call fails, the game's own pin. Waypoint UI doesn't take up the game's pin by itself (checked in game, 1.7.5). Without Waypoint UI installed, a Get the addon button shows its CurseForge link to copy. Tales of the Old Roads doesn't depend on it.
+- List art and Page art (Options > AddOns > Tales of the Old Roads): the game's art behind the window's list (Communities, the default, Auction house, Categories, Rock, Marble) and steps (Spellbook, the default, Quest, Quest details). The list's art is always dark and the page's light, so the text stays readable; the gold corners and bars come with Communities only.
 - A grey `2/15` after the title of each quest that is a step of a tale.
 - The title's tooltip names the tale, its status (Trivial, Routine, Immersive, Epic, Legendary, in the item quality colors), the step and how many steps are done.
 
@@ -35,7 +35,7 @@ Only the tales your faction and class can do are used. A quest in several tales 
 
     node tools/build-data.mjs ../StoryMode/_Dev/forever-quest-series.csv ../StoryMode/_Dev/forever-quest-rewards.csv
 
-Where each quest's giver stands comes from QuestieDB (GPLv3), which Tales needs installed: `Code/QuestGivers.lua` reads it in game through its public API (`LibQuestieDB`, contract 4), as the QuestieDB team asks, so each QuestieDB update's fixes reach Tales. It picks a giver friendly to your faction first, then an object that starts the quest, then the other givers, in the zone QuestieDB says the giver stands in.
+Where each quest's giver stands comes from QuestieDB (GPLv3), which Tales of the Old Roads needs installed: `Code/QuestGivers.lua` reads it in game through its public API (`LibQuestieDB`, contract 4), as the QuestieDB team asks, so each QuestieDB update's fixes reach Tales of the Old Roads. It picks a giver friendly to your faction first, then an object that starts the quest, then the other givers, in the zone QuestieDB says the giver stands in.
 
 `Code/Data/DungeonQuests.lua` holds the tales' quests the game tags Dungeon. The game knows few quests' tags until each is loaded, so the devAddons scan DevQuestTagProbe reads them all in game (its `QuestIDs.lua` lists the tales' quests); after its reload:
 
@@ -52,7 +52,7 @@ Quest rewards:
 - Data from [Efficient Games](https://efficient.games), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: only the tales' quests and their reward fields are kept, XP and reputation are worked out as amounts (the game's XP table times the quest's multiplier, rounded as the server rounds it; the game's reputation table), and Wowhead's values, then Blizzard's, fill what EG Link doesn't have.
 - From [Wowhead's WoW Forever database](https://www.wowhead.com/forever): the rewards of the 75 quests EG Link doesn't have, and a few item rewards and choices. They are facts about the game and a small part of Wowhead's list, used in a free addon as fair use.
 - From Blizzard's Game Data API: the money of 13 quests and one item reward, which neither of the others has. It is used as free use in a free, non-commercial addon, with no claim on Blizzard's content. The rest was checked against the API.
-- World of Warcraft and its game data belong to Blizzard Entertainment. Tales is not affiliated with or endorsed by Blizzard, Efficient Games or Wowhead.
+- World of Warcraft and its game data belong to Blizzard Entertainment. Tales of the Old Roads is not affiliated with or endorsed by Blizzard, Efficient Games or Wowhead.
 
 ## Tests
 
