@@ -235,9 +235,8 @@ function Series.StandingReached(standing, gain)
 end
 
 -- Where the series goes on: its next step's quest when it's in the log, else
--- where that step's quest giver stands, from Wowhead's quest pages
--- (addon.QuestGivers: questID -> { uiMapID, x, y }, x and y from 0 to 1).
--- nil when it's done, or Wowhead has no place the game can pin.
+-- where that step's quest giver stands, from QuestieDB (addon.QuestGivers).
+-- nil when it's done, or QuestieDB has no place the game can pin.
 function Series.NextPlace(series, info, inLog)
     local step = info.nextStep and series.steps[info.nextStep]
     if not step then return nil end
@@ -245,10 +244,8 @@ function Series.NextPlace(series, info, inLog)
         if inLog[questID] then return { questID = questID } end
     end
     for _, questID in ipairs(step) do
-        local giver = addon.QuestGivers[questID]
-        if giver and C_Map.CanSetUserWaypointOnMap(giver[1]) then
-            return { uiMapID = giver[1], x = giver[2], y = giver[3] }
-        end
+        local place = addon.QuestGivers.Place(questID)
+        if place and C_Map.CanSetUserWaypointOnMap(place.uiMapID) then return place end
     end
 end
 

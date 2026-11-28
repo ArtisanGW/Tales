@@ -1,5 +1,11 @@
 # Tales
 
+## 1.1.0
+
+- Tales now needs QuestieDB, and your addon manager installs it with Tales: the map pin on a quest giver comes from it, with every fix QuestieDB ships
+- The map pin goes to the giver of your own faction when a quest has one per faction (some sent Horde players to Ironforge or Stormwind)
+- A giver who stands in more than one zone: the pin goes to the zone QuestieDB says it stands in
+
 ## 1.0.1
 
 - The Tier 0.5 set shows all 29 steps, its rewards under them: past the 15th step, the rewards drew over the steps

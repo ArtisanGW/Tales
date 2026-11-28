@@ -41,6 +41,6 @@ Many quests are one step of a longer story, but the game never says which, or ho
 - Hide short series: takes them out of the window and the quest log, off by default
 - List art and Page art: the game's art behind the list and the steps
 
-The series and their rewards come from Wowhead's quest series, the quest givers' places from QuestieDB's data. Quest names are the game's own once it knows them.
+The series and their rewards come from Wowhead's quest series, the quest givers' places from QuestieDB, which Tales needs: your addon manager installs it with Tales. Quest names are the game's own once it knows them.
 
 The code is free to copy under the GPL-3.0: credit it and share your changes the same way. Parts are adapted from QuestChain by Tom (GPL-3.0).

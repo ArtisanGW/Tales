@@ -2,6 +2,8 @@
 
 Wowhead's quest series for WoW Forever: a window to browse them, and their steps in the game's own quest log.
 
+Needs QuestieDB (addon managers install it with Tales): the map pins on quest givers come from it.
+
 - The window (`/tales`, the minimap button, the map button or the addon compartment): the series you can do, started ones first, then by level.
   - The game's dungeon icon after the name of a series that goes into a dungeon (one of its quests has the game's Dungeon tag).
   - The game's top tabs over the list: Tales, the series of Fewest steps or more, and Short, the others (with My rep on, the faction's tab first). The list's heading names the open tab. With only one tab to show (no short series: Fewest steps 2, or Hide short series on) the tabs are hidden.
@@ -27,17 +29,19 @@ Only the series your faction and class can do are used. A quest in several serie
 
 ## Data
 
-`Data/SeriesData.lua`, `Data/QuestRewards.lua` and `Data/QuestGivers.lua` (where each quest's giver stands, from QuestieDB's data, GPLv3: `_Dev/forever-quest-givers.csv`) are generated from Story Mode's `_Dev/forever-quest-series.csv` (758 Wowhead series of 2 or more steps) and `_Dev/forever-quest-rewards.csv` (each of their quests' XP, money, items, choices and reputation, from Wowhead's quest list):
+`Data/SeriesData.lua` and `Data/QuestRewards.lua` are generated from Story Mode's `_Dev/forever-quest-series.csv` (758 Wowhead series of 2 or more steps) and `_Dev/forever-quest-rewards.csv` (each of their quests' XP, money, items, choices and reputation, from Wowhead's quest list):
 
-    node tools/build-data.mjs ../StoryMode/_Dev/forever-quest-series.csv ../StoryMode/_Dev/forever-quest-rewards.csv ../StoryMode/_Dev/forever-quest-givers.csv
+    node tools/build-data.mjs ../StoryMode/_Dev/forever-quest-series.csv ../StoryMode/_Dev/forever-quest-rewards.csv
+
+Where each quest's giver stands comes from QuestieDB (GPLv3), which Tales needs installed: `Code/QuestGivers.lua` reads it in game through its public API (`LibQuestieDB`, contract 4), as the QuestieDB team asks, so each QuestieDB update's fixes reach Tales. It picks a giver friendly to your faction first, then an object that starts the quest, then the other givers, in the zone QuestieDB says the giver stands in.
 
 `Data/DungeonQuests.lua` holds the series quests the game tags Dungeon. The game knows few quests' tags until each is loaded, so the devAddons scan DevQuestTagProbe reads them all in game (its `QuestIDs.lua` lists the series quests); after its reload:
 
     luajit tools/build-dungeon-quests.lua "<game>/WTF/Account/<account>/SavedVariables/DevQuestTagProbe.lua"
 
-`Data/TierSet.lua`, the Tier 0.5 (Dungeon Set 2) quest line that Wowhead's series list doesn't have, one series per class and faction, comes from cmangos' Classic database (GPLv3, cmangos/classic-db `Full_DB`) and QuestieDB's data for the givers; from the Tales folder:
+`Data/TierSet.lua`, the Tier 0.5 (Dungeon Set 2) quest line that Wowhead's series list doesn't have, one series per class and faction, comes from cmangos' Classic database (GPLv3, cmangos/classic-db `Full_DB`); from the Tales folder:
 
-    node tools/build-tier-set.mjs <ClassicDB .sql.gz> "<game>/Interface/AddOns/QuestieDB"
+    node tools/build-tier-set.mjs <ClassicDB .sql.gz>
 
 Quest names: the game's own once it knows them, else Wowhead's (or cmangos') English ones. Wowhead's data is used with Wowhead's permission, under GPL-3.0.
 
