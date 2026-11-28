@@ -1,5 +1,5 @@
 -- Writes Code/Data/DungeonQuests.lua: the tales' quests the game tags Dungeon
--- (C_QuestLog.GetQuestTagInfo), from the saved results of the devAddons scan
+-- (C_QuestLog.GetQuestTagInfo), from the saved results of the DevTools scan
 -- DevQuestTagProbe (it reads every tale's quests' tags in game: the game
 -- knows few of them until each is loaded, too slow to do in the window).
 --

@@ -38,7 +38,7 @@ Only the tales your faction and class can do are used. A quest in several tales 
 
 Where each quest's giver stands comes from QuestieDB (GPLv3), which Tales of the Old Roads needs installed: `Code/QuestGivers.lua` reads it in game through its public API (`LibQuestieDB`, contract 4), as the QuestieDB team asks, so each QuestieDB update's fixes reach Tales of the Old Roads. It picks a giver friendly to your faction first, then an object that starts the quest, then the other givers, in the zone QuestieDB says the giver stands in.
 
-`Code/Data/DungeonQuests.lua` holds the tales' quests the game tags Dungeon. The game knows few quests' tags until each is loaded, so the devAddons scan DevQuestTagProbe reads them all in game (its `QuestIDs.lua` lists the tales' quests); after its reload:
+`Code/Data/DungeonQuests.lua` holds the tales' quests the game tags Dungeon. The game knows few quests' tags until each is loaded, so the DevTools scan DevQuestTagProbe reads them all in game (its `QuestIDs.lua` lists the tales' quests); after its reload:
 
     luajit tools/build-dungeon-quests.lua "<game>/WTF/Account/<account>/SavedVariables/DevQuestTagProbe.lua"
 
@@ -67,4 +67,4 @@ Quest rewards:
 
 GPL-3.0 (see LICENSE). Parts are adapted from QuestChain by Tom (GPL-3.0): checking done quests and reading the quest log, a quest's state and a chain's progress (`Code/Tale.lua`), the Browse filters (`Code/Browse.lua`), the step icons (`Code/TaleDetail.lua`), the `2/4` tag format and its strip pattern, and hooking each quest log title once for its tooltip (`Code/QuestLogTags.lua`).
 
-`Code/ControllerFocus.lua` and `Code/KeyLegend.lua` are copies of the devAddons snippets (WoWDevHelpers `luaSnippets`).
+`Code/ControllerFocus.lua` and `Code/KeyLegend.lua` are copies of the DevTools snippets (WoWDevHelpers `luaSnippets`).
