@@ -1,5 +1,9 @@
 <!-- The project description for CurseForge, kept here to paste: not in the release zip (.pkgmeta). -->
 
+# Name
+
+Tales of the Old Roads
+
 # Summary
 
 Every quest chain in Azeroth is a tale waiting to be told. Find the ones you can start, follow each step to its end, and see the gold, gear and glory it pays.
