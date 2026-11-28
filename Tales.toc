@@ -23,6 +23,7 @@ Code/Browse.lua
 Code/SeriesDetail.lua
 Code/PanelArt.lua
 Code/Window.lua
+Code/Popup.lua
 Code/Settings.lua
 Code/MinimapButton.lua
 Code/MapButton.lua
