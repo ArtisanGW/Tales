@@ -1,5 +1,9 @@
 # Tales
 
+## 1.3.1
+
+- Quest series are now called tales everywhere: the window, its tips, the quest log tooltip and the options (Hide short tales)
+
 ## 1.3.0
 
 - Gold filter (off by default): only the series that pay more money than most series around their level

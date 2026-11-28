@@ -1,7 +1,7 @@
-01_tales-tab.png: Quest series for your level, and the steps of each
-02_short-tab.png: The short series in their own tab
-03_fewest-steps.png: Fewest steps: only the long series
+01_tales-tab.png: Tales for your level, and the steps of each
+02_short-tab.png: The short tales in their own tab
+03_fewest-steps.png: Fewest steps: only the long tales
 04_tier-set.png: The Tier 0.5 set, at the slider's last stop
-05_dungeons.png: Dungeons: every series that goes into one
+05_dungeons.png: Dungeons: every tale that goes into one
 06_panel-art.png: The game's own art, your pick
 07_waypoint-ui-pin.jpg: With Waypoint UI: the quest giver marked, named after the quest
