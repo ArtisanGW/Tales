@@ -3,6 +3,7 @@
 ## 1.0.1
 
 - The Tier 0.5 set shows all 29 steps, its rewards under them: past the 15th step, the rewards drew over the steps
+- Fewest steps: its T0.5 label no longer touches the window's edge
 
 ## 1.0.0
 
