@@ -350,7 +350,7 @@ local function build()
     frame:SetScript("OnDragStop", function(self) self:StopMovingOrSizing(); savePosition() end)
     frame:Hide()
     frame:SetTitle("Tales of the Old Roads")
-    frame:SetPortraitToAsset("Interface\\Icons\\INV_Misc_Book_07")
+    frame:SetPortraitToAsset("Interface\\Icons\\INV_Misc_Map_01")
     table.insert(UISpecialFrames, "TalesFrame")   -- Escape closes it
     buildFilters()
     buildSearch()
