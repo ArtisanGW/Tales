@@ -1,9 +1,10 @@
 # Tales
 
-## 1.2.1
+## 1.3.0
 
 - Gold filter (off by default): only the series that pay more money than most series around their level
 - Filters in a new order: My level, My zone, My rep, Dungeons, Gold, Started, Hide done
+- Two series that showed without a name in the Short tab now have one, and a series of quests the game never gives is gone
 - Quest XP is what the game pays: dungeon quests and others the game pays more for showed too little (The Defias Brotherhood: 6,200 XP, not 2,600), and XP is rounded as the game rounds it
 - The centaur clan quests of Desolace show the reputation lost with the other clan, next to the gain
 - Six quests no longer list an item the game no longer gives

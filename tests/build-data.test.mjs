@@ -1,7 +1,7 @@
 // node --test tests/build-data.test.mjs
 import assert from "node:assert/strict";
 import test from "node:test";
-import { markGold, percentile, seriesMoney, toLua } from "../tools/build-data.mjs";
+import { markGold, percentile, readSeries, seriesMoney, toLua } from "../tools/build-data.mjs";
 
 const series = (name, level, steps) => ({ name, status: "routine", faction: "Both", classes: [], level, minLevel: level, zoneID: 12, steps, names: {} });
 const quest = (id, money) => ({ id, xp: 0, money, items: [], choices: [], reputation: [] });
@@ -50,4 +50,16 @@ test("toLua writes gold = true only on the marked series", () => {
   const lua = toLua([{ ...series("Rich", 10, [[1]]), gold: true }, series("Poor", 10, [[2]])]);
   assert.match(lua, /name = "Rich".*zoneID = 12, gold = true,\n/);
   assert.doesNotMatch(lua, /name = "Poor".*gold/);
+});
+
+test("readSeries: an unnamed series takes its first named quest's name; one of unused quests only is left out", () => {
+  const csv = [
+    "id,name,status,quests,faction,classes,level,min_level,zone_id,quest_ids,quest_names",
+    "988,,trivial,2,Both,,20,10,148,988 995, | Escape Through Stealth",
+    "5665,,trivial,2,Alliance,PRIEST,15,15,-262,5665/5666/5667 5664, / <UNUSED> / <UNUSED> | <UNUSED>",
+    "7,Named,trivial,2,Both,,5,1,12,7 8,First | Second",
+  ].join("\n");
+  const rows = readSeries(csv);
+  assert.deepEqual(rows.map((row) => row.name), ["Escape Through Stealth", "Named"]);
+  assert.deepEqual(rows[0].names, { 995: "Escape Through Stealth" });
 });

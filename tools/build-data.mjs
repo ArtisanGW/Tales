@@ -49,19 +49,27 @@ export function readSeries(csvText) {
   return lines.map((line) => {
     const fields = parseCsvLine(line);
     const row = Object.fromEntries(columns.map((column, index) => [column, fields[index]]));
+    const names = questNames(row);
+    const steps = row.quest_ids.split(" ").map((step) => step.split("/").map(Number));
+    // Wowhead leaves some series unnamed: the first of its quests that has a name.
+    const firstQuestName = steps.flat().map((questID) => names[questID]).find(Boolean);
     return {
-      name: row.name,
+      name: row.name || firstQuestName,
       status: row.status,
       faction: row.faction,
       classes: row.classes ? row.classes.split(" ") : [],
       level: Number(row.level),
       minLevel: Number(row.min_level),
       zoneID: Number(row.zone_id),
-      steps: row.quest_ids.split(" ").map((step) => step.split("/").map(Number)),
-      names: questNames(row),
+      steps,
+      names,
     };
-  });
+  // A series with no name left is made of quests the game doesn't use.
+  }).filter((series) => series.name);
 }
+
+// Wowhead's name for quests left in the game's data but never given.
+const UNUSED_QUEST_NAME = "<UNUSED>";
 
 // questID -> Wowhead's name, when the names line up with the IDs.
 function questNames(row) {
@@ -70,7 +78,7 @@ function questNames(row) {
   const byID = {};
   ids.forEach((step, stepIndex) => step.forEach((id, index) => {
     const name = names[stepIndex]?.[index];
-    if (name && names[stepIndex].length === step.length) byID[id] = name;
+    if (name && name !== UNUSED_QUEST_NAME && names[stepIndex].length === step.length) byID[id] = name;
   }));
   return byID;
 }
