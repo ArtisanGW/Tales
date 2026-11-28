@@ -5,15 +5,44 @@
 --   fewestSteps: series with fewer steps are short, in the window's Short tab (Series.lua; 3); set by the
 --     window's Fewest steps slider only (Window.lua, Settings_.SetFewestSteps).
 --   hideShort: the short series out of the window and the quest log (Series.lua; off).
+--   waypointUIPin: the Map pin goes through Waypoint UI's API (its beam named after the
+--     quest) when Waypoint UI is there (Series.ShowPlace; off).
 --   listArt, pageArt: the art behind the window's list and steps, a PanelArt.LIST_ART
 --     and PAGE_ART index (Window.ShowArt; 1, the communities list and the spellbook page).
 local _, addon = ...
 local Settings_ = {
-    DEFAULTS = { showMinimapButton = true, fewestSteps = 3, hideShort = false, listArt = 1, pageArt = 1 },
+    DEFAULTS = { showMinimapButton = true, fewestSteps = 3, hideShort = false, waypointUIPin = false,
+        listArt = 1, pageArt = 1 },
 }
 addon.Settings = Settings_
 
 local category
+
+-- Waypoint UI, the addon the Waypoint UI pin option goes through: named here
+-- only to check it's installed and to give its CurseForge page; Series.lua
+-- calls its API only with the option on.
+local WAYPOINT_UI = {
+    NAME = "WaypointUI", TITLE = "Waypoint UI", LINK = "https://www.curseforge.com/wow/addons/waypointui",
+}
+
+local function WaypointUIInstalled()
+    local addOns = C_AddOns
+    if not (addOns and addOns.DoesAddOnExist) then return false end
+    local succeeded, exists = pcall(addOns.DoesAddOnExist, WAYPOINT_UI.NAME)
+    return succeeded and exists == true
+end
+
+-- Its link to copy, and a Reload for once it's installed (Popup.lua).
+local function ShowWaypointUILink()
+    addon.Popup.Show({
+        text = "To get " .. WAYPOINT_UI.TITLE .. ":\n"
+            .. "• Copy the link (Ctrl+C)\n"
+            .. "• Install it\n"
+            .. "• Reload",
+        copyText = WAYPOINT_UI.LINK,
+        buttons = { { text = "Reload", reload = true }, { text = "Close" } },
+    })
+end
 
 function Settings_.Get()
     for key, defaultValue in pairs(Settings_.DEFAULTS) do
@@ -47,7 +76,8 @@ end
 
 function Settings_.Register()
     if not (Settings and Settings.RegisterVerticalLayoutCategory and Settings.RegisterAddOnSetting) then return end
-    category = Settings.RegisterVerticalLayoutCategory("Tales")
+    local layout
+    category, layout = Settings.RegisterVerticalLayoutCategory("Tales")
     local minimapSetting = Settings.RegisterAddOnSetting(category, "Tales_showMinimapButton", "showMinimapButton", Settings_.Get(),
         Settings.VarType.Boolean, "Minimap button", Settings_.DEFAULTS.showMinimapButton)
     Settings.CreateCheckbox(category, minimapSetting, "A button on the minimap's edge that opens the Tales window.\n\nOff, /tales or the AddOns menu opens it.")
@@ -57,6 +87,16 @@ function Settings_.Register()
         Settings.VarType.Boolean, "Hide short series", Settings_.DEFAULTS.hideShort)
     Settings.CreateCheckbox(category, hideSetting, "Takes the series under the Tales window's Fewest steps out of the window and the quest log.")
     Settings.SetOnValueChangedCallback("Tales_hideShort", seriesChanged)
+
+    local waypointUISetting = Settings.RegisterAddOnSetting(category, "Tales_waypointUIPin", "waypointUIPin",
+        Settings_.Get(), Settings.VarType.Boolean, "Waypoint UI pin", Settings_.DEFAULTS.waypointUIPin)
+    Settings.CreateCheckbox(category, waypointUISetting, "With the Waypoint UI addon, the Map pin goes through it: "
+        .. "its beam to the quest giver, named after the quest.\n\n"
+        .. "Off, or without Waypoint UI, the game's own map pin.")
+    if not WaypointUIInstalled() and layout and CreateSettingsButtonInitializer then
+        layout:AddInitializer(CreateSettingsButtonInitializer(WAYPOINT_UI.TITLE, "Get the addon", ShowWaypointUILink,
+            "Waypoint UI: a beam in the world to your map pin.\n\nA separate addon; Tales works without it.", true))
+    end
 
     local function artSlider(key, label, artList, tip)
         local setting = Settings.RegisterAddOnSetting(category, "Tales_" .. key, key, Settings_.Get(),

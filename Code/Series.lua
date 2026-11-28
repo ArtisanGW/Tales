@@ -245,8 +245,25 @@ function Series.NextPlace(series, info, inLog)
     end
     for _, questID in ipairs(step) do
         local place = addon.QuestGivers.Place(questID)
-        if place and C_Map.CanSetUserWaypointOnMap(place.uiMapID) then return place end
+        if place and C_Map.CanSetUserWaypointOnMap(place.uiMapID) then
+            place.name = Series.QuestName(series, questID)
+            return place
+        end
     end
+end
+
+-- With the Waypoint UI pin option on and the Waypoint UI addon loaded, the
+-- pin through its API (WaypointUIAPI; x and y from 0 to 100): it sets and
+-- tracks the game's map pin itself, its beam named after the quest. Its
+-- sound is left out, Tales plays the game's. false when it isn't there or
+-- didn't take it (an error goes to the game's error handler).
+local function ShowWithWaypointUI(place)
+    local navigation = WaypointUIAPI and WaypointUIAPI.Navigation
+    if not (addon.Settings.Get().waypointUIPin and navigation and navigation.NewUserNavigation) then return false end
+    local ok, result = pcall(navigation.NewUserNavigation, { name = place.name, mapID = place.uiMapID,
+        x = place.x * 100, y = place.y * 100, stripCoordinates = true, suppressAudio = true })
+    if not ok then geterrorhandler()(result) end
+    return ok and result ~= nil
 end
 
 -- The game's own guidance to the place: its quest focused, or its map pin
@@ -254,7 +271,7 @@ end
 function Series.ShowPlace(place)
     if place.questID then
         C_SuperTrack.SetSuperTrackedQuestID(place.questID)
-    else
+    elseif not ShowWithWaypointUI(place) then
         C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(place.uiMapID, place.x, place.y))
         C_SuperTrack.SetSuperTrackedUserWaypoint(true)
     end

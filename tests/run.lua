@@ -374,6 +374,27 @@ check(mapButton().text == "Map pin" and mapButton():IsEnabled(), "not started: a
 mapButton():Click()
 check(harness.pin.uiMapID == 1429 and harness.pin.x == 0.3 and harness.pin.y == 0.5 and harness.pinTracked,
     "the game's map pin where QuestieDB puts the giver, tracked")
+
+-- The Waypoint UI pin option: through Waypoint UI's API (x and y from 0 to 100), named after the quest.
+local sentToWaypointUI, reportedError
+WaypointUIAPI = { Navigation = { NewUserNavigation = function(options) sentToWaypointUI = options return {} end } }
+geterrorhandler = function() return function(message) reportedError = message end end
+harness.pin = nil
+mapButton():Click()
+check(sentToWaypointUI == nil and harness.pin.uiMapID == 1429, "the option off: the game's pin, even with Waypoint UI there")
+TalesDB.waypointUIPin, harness.pin = true, nil
+mapButton():Click()
+check(sentToWaypointUI and sentToWaypointUI.mapID == 1429 and sentToWaypointUI.x == 30 and sentToWaypointUI.y == 50
+    and sentToWaypointUI.name ~= nil and sentToWaypointUI.suppressAudio and harness.pin == nil,
+    "the option on: the pin goes through Waypoint UI, from 0 to 100, named, with Tales' sound only")
+WaypointUIAPI.Navigation.NewUserNavigation = function() error("broken") end
+mapButton():Click()
+check(harness.pin and harness.pin.uiMapID == 1429 and reportedError ~= nil,
+    "Waypoint UI failing: the game's pin, the error to the game's error handler")
+WaypointUIAPI, harness.pin = nil, nil
+mapButton():Click()
+check(harness.pin and harness.pin.uiMapID == 1429, "the option on without Waypoint UI: the game's pin")
+TalesDB.waypointUIPin, geterrorhandler = false, nil
 harness.instanceMapID = 1429
 addon.Window.Refresh()
 check(not mapButton():IsEnabled(), "a map the game can't pin: the button is off")
