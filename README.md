@@ -7,7 +7,7 @@ Needs QuestieDB (addon managers install it with Tales): the map pins on quest gi
 - The window (`/tales`, the minimap button, the map button or the addon compartment): the series you can do, started ones first, then by level.
   - The game's dungeon icon after the name of a series that goes into a dungeon (one of its quests has the game's Dungeon tag).
   - The game's top tabs over the list: Tales, the series of Fewest steps or more, and Short, the others (with My rep on, the faction's tab first). The list's heading names the open tab. With only one tab to show (no short series: Fewest steps 2, or Hide short series on) the tabs are hidden.
-  - Filters: My level, My zone, Hide done, Started, My rep, Dungeons (only the series with the dungeon icon, all lengths: Fewest steps goes to 2, back to its value once off). They are kept.
+  - Filters: My level, My zone, Hide done, Started, My rep, Dungeons (only the series with the dungeon icon, all lengths: Fewest steps goes to 2, back to its value once off), Gold (only the series that pay more money than most series around their level). They are kept.
   - My rep: the series that give reputation with the faction you show as an experience bar (the game's Reputation pane), short ones too, get a first tab named after it: Stormwind, Tales, Short.
   - Search: a series' name or any of its quests' names.
   - The picked series: its status, length, level, where it starts, and each step with the game's quest icons (Done, In log, Turn in, Next).
@@ -27,6 +27,7 @@ Needs QuestieDB (addon managers install it with Tales): the map pins on quest gi
 
 Only the series your faction and class can do are used. A quest in several series belongs to the longest one.
 "My level" uses the series' first quest: started series always show, others when you can start them and they aren't grey.
+"Gold" comes with the data (`gold = true` in `Data/SeriesData.lua`, set by `tools/build-data.mjs`): a series' money is the sum of its steps' money (a step with several quests counts the first one the rewards list has; a quest that costs money counts as it is). It is marked when that sum is above 0 and above the 80th percentile of the sums of the series whose first quest is within 5 levels of its own, itself included. The percentile is by linear interpolation: the value at position 0.8 x (count - 1) of the sorted sums, between its two neighbours. 143 of the 758 series are marked; the Tier 0.5 set isn't in that list and is never marked.
 
 ## Data
 
