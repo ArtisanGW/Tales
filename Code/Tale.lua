@@ -1,47 +1,47 @@
--- Which series a quest belongs to, and how far the player is in a series.
--- The series come from Data/SeriesData.lua (addon.SeriesList).
+-- Which tale a quest belongs to, and how far the player is in a tale.
+-- The tales come from Data/TaleData.lua (addon.TaleList).
 --
 -- isQuestDone, QuestsInLog, StepState and Info are adapted from QuestChain by
 -- Tom (GPL-3.0) (isDone, questsInLog, questState, Info.chainInfo), trimmed to
 -- the WoW Forever client's C_QuestLog and to what our data knows.
 local _, addon = ...
-local Series = {}
-addon.Series = Series
+local Tale = {}
+addon.Tale = Tale
 
--- questID -> { series = <entry of addon.SeriesList>, step = <step number> }
+-- questID -> { tale = <entry of addon.TaleList>, step = <step number> }
 local placeOfQuest = {}
-local seriesForPlayer = {}
+local talesForPlayer = {}
 
-local function isForPlayer(series, playerFaction, playerClass)
-    if series.faction ~= "Both" and series.faction ~= playerFaction then return false end
-    if #series.classes == 0 then return true end
-    for _, className in ipairs(series.classes) do
+local function isForPlayer(tale, playerFaction, playerClass)
+    if tale.faction ~= "Both" and tale.faction ~= playerFaction then return false end
+    if #tale.classes == 0 then return true end
+    for _, className in ipairs(tale.classes) do
         if className == playerClass then return true end
     end
     return false
 end
 
 -- Fewer steps than the Fewest steps option: in the window's Short tab.
-function Series.IsShort(series)
-    return #series.steps < addon.Settings.Get().fewestSteps
+function Tale.IsShort(tale)
+    return #tale.steps < addon.Settings.Get().fewestSteps
 end
 
--- Only the series this character can do, and the short ones only while
--- Hide short series is off. A quest in several of them belongs to the longest
+-- Only the tales this character can do, and the short ones only while
+-- Hide short tales is off. A quest in several of them belongs to the longest
 -- one. Built again when either option changes.
-function Series.Build()
+function Tale.Build()
     local playerFaction = UnitFactionGroup("player")
     local _, playerClass = UnitClass("player")
     local hideShort = addon.Settings.Get().hideShort
-    placeOfQuest, seriesForPlayer = {}, {}
-    for _, series in ipairs(addon.SeriesList) do
-        if isForPlayer(series, playerFaction, playerClass) and not (hideShort and Series.IsShort(series)) then
-            seriesForPlayer[#seriesForPlayer + 1] = series
-            for stepNumber, step in ipairs(series.steps) do
+    placeOfQuest, talesForPlayer = {}, {}
+    for _, tale in ipairs(addon.TaleList) do
+        if isForPlayer(tale, playerFaction, playerClass) and not (hideShort and Tale.IsShort(tale)) then
+            talesForPlayer[#talesForPlayer + 1] = tale
+            for stepNumber, step in ipairs(tale.steps) do
                 for _, questID in ipairs(step) do
                     local known = placeOfQuest[questID]
-                    if not known or #series.steps > #known.series.steps then
-                        placeOfQuest[questID] = { series = series, step = stepNumber }
+                    if not known or #tale.steps > #known.tale.steps then
+                        placeOfQuest[questID] = { tale = tale, step = stepNumber }
                     end
                 end
             end
@@ -49,13 +49,13 @@ function Series.Build()
     end
 end
 
-function Series.Find(questID)
+function Tale.Find(questID)
     return placeOfQuest[questID]
 end
 
--- Every series this character can do.
-function Series.ForPlayer()
-    return seriesForPlayer
+-- Every tale this character can do.
+function Tale.ForPlayer()
+    return talesForPlayer
 end
 
 local function isQuestDone(questID)
@@ -63,7 +63,7 @@ local function isQuestDone(questID)
 end
 
 -- questID -> { complete = true when ready to turn in } for every quest in the log.
-function Series.QuestsInLog()
+function Tale.QuestsInLog()
     local inLog = {}
     for index = 1, C_QuestLog.GetNumQuestLogEntries() do
         local info = C_QuestLog.GetInfo(index)
@@ -76,7 +76,7 @@ end
 
 -- "done", "turnin" (in the log and complete), "inlog", or nil. Any one quest
 -- of a step completes it.
-function Series.StepState(step, inLog)
+function Tale.StepState(step, inLog)
     local state
     for _, questID in ipairs(step) do
         if isQuestDone(questID) then return "done" end
@@ -92,10 +92,10 @@ end
 
 -- Steps done, the first step not done (nil once finished), and whether the
 -- player has started it (a step done or one in the log).
-function Series.Info(series, inLog)
+function Tale.Info(tale, inLog)
     local info = { stepsDone = 0, started = false }
-    for stepNumber, step in ipairs(series.steps) do
-        local state = Series.StepState(step, inLog)
+    for stepNumber, step in ipairs(tale.steps) do
+        local state = Tale.StepState(step, inLog)
         if state == "done" then
             info.stepsDone = info.stepsDone + 1
             info.started = true
@@ -109,8 +109,8 @@ function Series.Info(series, inLog)
 end
 
 -- One of its quests has the game's Dungeon tag (addon.DungeonQuests).
-function Series.IsDungeon(series)
-    for _, step in ipairs(series.steps) do
+function Tale.IsDungeon(tale)
+    for _, step in ipairs(tale.steps) do
         for _, questID in ipairs(step) do
             if addon.DungeonQuests[questID] then return true end
         end
@@ -120,10 +120,10 @@ end
 
 -- Status (by length) -> the item quality whose color it gets.
 local STATUS_QUALITY = { trivial = 1, routine = 2, immersive = 3, epic = 4, legendary = 5 }
-Series.STATUS_LABEL = { trivial = "Trivial", routine = "Routine", immersive = "Immersive", epic = "Epic", legendary = "Legendary" }
+Tale.STATUS_LABEL = { trivial = "Trivial", routine = "Routine", immersive = "Immersive", epic = "Epic", legendary = "Legendary" }
 
-function Series.StatusColor(series)
-    return ITEM_QUALITY_COLORS[STATUS_QUALITY[series.status]]
+function Tale.StatusColor(tale)
+    return ITEM_QUALITY_COLORS[STATUS_QUALITY[tale.status]]
 end
 
 -- A step's rewards in the rewards list (addon.QuestRewards): a step with
@@ -134,17 +134,17 @@ local function stepRewards(step)
     end
 end
 
--- A series' rewards: the XP and money of all its steps, each item with its
+-- A tale's rewards: the XP and money of all its steps, each item with its
 -- step (choices: how many the step offers to pick from), and the reputation
 -- by faction, most first, with what the steps not done yet still give
 -- (amountLeft).
-function Series.Rewards(series, inLog)
+function Tale.Rewards(tale, inLog)
     local rewards = { xp = 0, money = 0, items = {}, reputation = {} }
     local reputationByFaction, reputationLeftByFaction = {}, {}
-    for stepNumber, step in ipairs(series.steps) do
+    for stepNumber, step in ipairs(tale.steps) do
         local quest = stepRewards(step)
         if quest then
-            local stepDone = Series.StepState(step, inLog) == "done"
+            local stepDone = Tale.StepState(step, inLog) == "done"
             rewards.xp = rewards.xp + (quest.xp or 0)
             rewards.money = rewards.money + (quest.money or 0)
             for _, item in ipairs(quest.items or {}) do
@@ -174,8 +174,8 @@ function Series.Rewards(series, inLog)
 end
 
 -- One of its steps gives reputation with the faction.
-function Series.GivesReputation(series, factionID)
-    for _, step in ipairs(series.steps) do
+function Tale.GivesReputation(tale, factionID)
+    for _, step in ipairs(tale.steps) do
         local quest = stepRewards(step)
         for _, gain in ipairs(quest and quest.reputation or {}) do
             if gain[1] == factionID and gain[2] > 0 then return true end
@@ -203,7 +203,7 @@ end
 
 -- The faction the player shows as an experience bar (the game's Reputation
 -- pane), when a quest reward gives reputation with it; else nil.
-function Series.WatchedFactionID()
+function Tale.WatchedFactionID()
     for _, factionID in ipairs(factionsInRewards()) do
         local faction = C_Reputation.GetFactionDataByID(factionID)
         if faction and faction.isWatched then return factionID end
@@ -216,7 +216,7 @@ local EXALTED = 8
 -- to 8 Exalted; capped at Exalted), the reputation into it (value) and its
 -- bar's size, as the game's Reputation pane shows them; nil when the game
 -- has none.
-function Series.Standing(factionID)
+function Tale.Standing(factionID)
     local faction = C_Reputation.GetFactionDataByID(factionID)
     if not (faction and faction.reaction and faction.nextReactionThreshold) then return nil end
     return {
@@ -229,16 +229,16 @@ end
 
 -- The next standing up (its reaction) when gain reaches it, else nil. Only
 -- the next one: a gain past it still names that one.
-function Series.StandingReached(standing, gain)
+function Tale.StandingReached(standing, gain)
     if not standing or standing.capped or gain <= 0 then return nil end
     if standing.value + gain >= standing.size then return standing.reaction + 1 end
 end
 
--- Where the series goes on: its next step's quest when it's in the log, else
+-- Where the tale goes on: its next step's quest when it's in the log, else
 -- where that step's quest giver stands, from QuestieDB (addon.QuestGivers).
 -- nil when it's done, or QuestieDB has no place the game can pin.
-function Series.NextPlace(series, info, inLog)
-    local step = info.nextStep and series.steps[info.nextStep]
+function Tale.NextPlace(tale, info, inLog)
+    local step = info.nextStep and tale.steps[info.nextStep]
     if not step then return nil end
     for _, questID in ipairs(step) do
         if inLog[questID] then return { questID = questID } end
@@ -246,7 +246,7 @@ function Series.NextPlace(series, info, inLog)
     for _, questID in ipairs(step) do
         local place = addon.QuestGivers.Place(questID)
         if place and C_Map.CanSetUserWaypointOnMap(place.uiMapID) then
-            place.name = Series.QuestName(series, questID)
+            place.name = Tale.QuestName(tale, questID)
             return place
         end
     end
@@ -268,7 +268,7 @@ end
 
 -- The game's own guidance to the place: its quest focused, or its map pin
 -- set and tracked (the arrow on screen), as a Ctrl-click on the map does.
-function Series.ShowPlace(place)
+function Tale.ShowPlace(place)
     if place.questID then
         C_SuperTrack.SetSuperTrackedQuestID(place.questID)
     elseif not ShowWithWaypointUI(place) then
@@ -279,20 +279,20 @@ function Series.ShowPlace(place)
 end
 
 -- The game's name for the faction, in the player's language.
-function Series.FactionName(factionID)
+function Tale.FactionName(factionID)
     local faction = C_Reputation.GetFactionDataByID(factionID)
     return faction and faction.name or ("Faction " .. factionID)
 end
 
 -- The game's name for the quest (in the player's language) once it knows it,
 -- else Wowhead's English one.
-function Series.QuestName(series, questID)
-    return C_QuestLog.GetTitleForQuestID(questID) or series.names[questID] or ("Quest " .. questID)
+function Tale.QuestName(tale, questID)
+    return C_QuestLog.GetTitleForQuestID(questID) or tale.names[questID] or ("Quest " .. questID)
 end
 
--- Where the series starts: the game's zone name. Wowhead files class series
+-- Where the tale starts: the game's zone name. Wowhead files class tales
 -- under a category instead of a zone.
-function Series.ZoneName(series)
-    if series.zoneID > 0 then return C_Map.GetAreaInfo(series.zoneID) or "" end
-    return #series.classes > 0 and "Class quests" or ""
+function Tale.ZoneName(tale)
+    if tale.zoneID > 0 then return C_Map.GetAreaInfo(tale.zoneID) or "" end
+    return #tale.classes > 0 and "Class quests" or ""
 end

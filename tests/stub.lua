@@ -366,9 +366,9 @@ function harness.questieDBFrom(givers)
     return data
 end
 
--- Loads the addon's files in .toc order with the given series (and quest
+-- Loads the addon's files in .toc order with the given tales (and quest
 -- rewards, givers and dungeon quests), then logs in.
-function harness.login(seriesList, faction, class, questRewards, questGivers, dungeonQuests)
+function harness.login(taleList, faction, class, questRewards, questGivers, dungeonQuests)
     harness.faction, harness.class = faction, class
     harness.questieDB = harness.questieDBFrom(questGivers or {})
     local addon = {}
@@ -376,7 +376,7 @@ function harness.login(seriesList, faction, class, questRewards, questGivers, du
         line = line:gsub("\r", "")
         if line:match("%.lua$") then assert(loadfile(line))("Tales", addon) end
     end
-    addon.SeriesList = seriesList
+    addon.TaleList = taleList
     addon.QuestRewards = questRewards or {}
     addon.DungeonQuests = dungeonQuests or {}
     harness.fire("ADDON_LOADED", "Tales")

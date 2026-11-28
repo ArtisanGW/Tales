@@ -12,14 +12,14 @@ local function hasLine(text)
     return false
 end
 
--- The real data loads, and the longest Alliance series starts with quest 95.
+-- The real data loads, and the longest Alliance tale starts with quest 95.
 do
     local addon = {}
-    assert(loadfile("Data/SeriesData.lua"))("Tales", addon)
-    check(#addon.SeriesList > 300, "the generated data holds the series")
-    local sven = addon.SeriesList[1]
+    assert(loadfile("Data/TaleData.lua"))("Tales", addon)
+    check(#addon.TaleList > 300, "the generated data holds the tales")
+    local sven = addon.TaleList[1]
     check(sven.name == "Sven's Revenge" and #sven.steps == 15 and sven.steps[1][1] == 95, "Sven's Revenge: 15 steps from quest 95")
-    check(sven.names[95] == "Sven's Revenge" and sven.zoneID == 10 and sven.minLevel == 20, "a series has its quest names, zone and minimum level")
+    check(sven.names[95] == "Sven's Revenge" and sven.zoneID == 10 and sven.minLevel == 20, "a tale has its quest names, zone and minimum level")
     assert(loadfile("Data/QuestRewards.lua"))("Tales", addon)
     local firstStep = addon.QuestRewards[95]
     check(firstStep.xp == 1000 and firstStep.reputation[1][1] == 72 and firstStep.reputation[1][2] == 50,
@@ -45,12 +45,12 @@ do
     assert(loadfile("Data/DungeonQuests.lua"))("Tales", addon)
     check(addon.DungeonQuests[166] and not addon.DungeonQuests[95],
         "the generated dungeon quests: The Defias Brotherhood (Deadmines) is one, Sven's Revenge isn't")
-    local seriesCount = #addon.SeriesList
+    local taleCount = #addon.TaleList
     assert(loadfile("Data/TierSet.lua"))("Tales", addon)
-    local tierSet = addon.SeriesList[seriesCount + 1]
-    check(#addon.SeriesList == seriesCount + 16 and tierSet.tierSet and tierSet.name == "Tier 0.5 set"
+    local tierSet = addon.TaleList[taleCount + 1]
+    check(#addon.TaleList == taleCount + 16 and tierSet.tierSet and tierSet.name == "Tier 0.5 set"
         and tierSet.faction == "Alliance" and tierSet.classes[1] == "WARRIOR" and #tierSet.steps == 29,
-        "the Tier 0.5 set joins the series: 16 of them, the Alliance warriors' first, 29 steps")
+        "the Tier 0.5 set joins the tales: 16 of them, the Alliance warriors' first, 29 steps")
     check(tierSet.names[tierSet.steps[1][1]] == "An Earnest Proposition" and #tierSet.steps[20] == 4,
         "it starts with An Earnest Proposition; the four Components of Importance are one step")
     check(addon.QuestRewards[8912].items[1][1] > 0 and addon.QuestRewards[95].xp == 1000,
@@ -103,7 +103,7 @@ do
     check(questGivers.Place(1) == nil, "a QuestieDB too old for Tales' API version: no places")
 end
 
-local function series(name, status, faction, classes, level, minLevel, zoneID, steps)
+local function tale(name, status, faction, classes, level, minLevel, zoneID, steps)
     local names = {}
     for _, step in ipairs(steps) do
         for _, questID in ipairs(step) do names[questID] = "Quest" .. questID end
@@ -111,25 +111,25 @@ local function series(name, status, faction, classes, level, minLevel, zoneID, s
     return { name = name, status = status, faction = faction, classes = classes, level = level, minLevel = minLevel,
              zoneID = zoneID, steps = steps, names = names }
 end
-local SERIES = {
-    series("Short", "routine", "Both", {}, 10, 8, 12, { { 1 }, { 2 }, { 3 } }),
-    series("Long", "epic", "Alliance", {}, 20, 18, 12, { { 1 }, { 4 }, { 5, 6 }, { 7 } }),
-    series("Horde only", "immersive", "Horde", {}, 30, 28, 12, { { 8 }, { 9 }, { 10 }, { 14 }, { 15 }, { 16 } }),
-    series("Mage only", "immersive", "Both", { "MAGE" }, 30, 28, -161, { { 11 }, { 12 }, { 13 } }),
-    series("Logged", "routine", "Both", {}, 25, 22, 12, { { 20 }, { 21 }, { 22 } }),
-    series("High", "routine", "Both", {}, 30, 28, 12, { { 30 }, { 31 }, { 32 } }),
-    series("Finished", "routine", "Both", {}, 18, 15, 12, { { 40 }, { 41 }, { 42 } }),
-    series("Zone", "immersive", "Both", {}, 21, 19, 10, { { 50 }, { 51 }, { 52 } }),
-    series("Pair", "trivial", "Both", {}, 19, 17, 12, { { 60 }, { 61 } }),
+local TALES = {
+    tale("Short", "routine", "Both", {}, 10, 8, 12, { { 1 }, { 2 }, { 3 } }),
+    tale("Long", "epic", "Alliance", {}, 20, 18, 12, { { 1 }, { 4 }, { 5, 6 }, { 7 } }),
+    tale("Horde only", "immersive", "Horde", {}, 30, 28, 12, { { 8 }, { 9 }, { 10 }, { 14 }, { 15 }, { 16 } }),
+    tale("Mage only", "immersive", "Both", { "MAGE" }, 30, 28, -161, { { 11 }, { 12 }, { 13 } }),
+    tale("Logged", "routine", "Both", {}, 25, 22, 12, { { 20 }, { 21 }, { 22 } }),
+    tale("High", "routine", "Both", {}, 30, 28, 12, { { 30 }, { 31 }, { 32 } }),
+    tale("Finished", "routine", "Both", {}, 18, 15, 12, { { 40 }, { 41 }, { 42 } }),
+    tale("Zone", "immersive", "Both", {}, 21, 19, 10, { { 50 }, { 51 }, { 52 } }),
+    tale("Pair", "trivial", "Both", {}, 19, 17, 12, { { 60 }, { 61 } }),
 }
 local tierSteps = {}
 for questID = 70, 89 do tierSteps[#tierSteps + 1] = { questID } end
-local tierSet = series("Tier 0.5 set", "legendary", "Alliance", { "WARRIOR" }, 60, 58, 12, tierSteps)
+local tierSet = tale("Tier 0.5 set", "legendary", "Alliance", { "WARRIOR" }, 60, 58, 12, tierSteps)
 tierSet.tierSet = true
-SERIES[#SERIES + 1] = tierSet
-SERIES[2].names[4] = "Second"
--- The data marks the series that pay well for their level (tools/build-data.mjs).
-SERIES[5].gold = true
+TALES[#TALES + 1] = tierSet
+TALES[2].names[4] = "Second"
+-- The data marks the tales that pay well for their level (tools/build-data.mjs).
+TALES[5].gold = true
 harness.areaNames = { [10] = "Duskwood", [12] = "Elwynn Forest" }
 
 local QUEST_REWARDS = {
@@ -141,19 +141,19 @@ harness.factionNames = { [72] = "Stormwind", [47] = "Ironforge", [87] = "Bloodsa
 local QUEST_GIVERS = { [50] = { 1429, 0.3, 0.5 } }
 local DUNGEON_QUESTS = { [5] = true }
 TalesDB = { showTrivial = false }   -- saved by an earlier version
-local addon = harness.login(SERIES, "Alliance", "WARRIOR", QUEST_REWARDS, QUEST_GIVERS, DUNGEON_QUESTS)
+local addon = harness.login(TALES, "Alliance", "WARRIOR", QUEST_REWARDS, QUEST_GIVERS, DUNGEON_QUESTS)
 check(TalesDB.showTrivial == nil, "the old Trivial series option is cleared")
 
--- Lookups: other faction's and class's series are left out; a shared quest goes to the longest series.
-check(addon.Series.Find(8) == nil, "a Horde series is left out for an Alliance character")
-check(addon.Series.Find(11) == nil, "a mage series is left out for a warrior")
-check(addon.Series.Find(1).series.name == "Long", "a quest in two series belongs to the longest")
-check(addon.Series.Find(6).step == 3, "either quest of a step gets that step's number")
+-- Lookups: other faction's and class's tales are left out; a shared quest goes to the longest tale.
+check(addon.Tale.Find(8) == nil, "a Horde tale is left out for an Alliance character")
+check(addon.Tale.Find(11) == nil, "a mage tale is left out for a warrior")
+check(addon.Tale.Find(1).tale.name == "Long", "a quest in two tales belongs to the longest")
+check(addon.Tale.Find(6).step == 3, "either quest of a step gets that step's number")
 
 -- Quest log tags, after the game's own update.
-harness.showLog({ { 4, "Second" }, { 99, "Not in a series" } })
+harness.showLog({ { 4, "Second" }, { 99, "Not in a tale" } })
 check(harness.buttons[1].Text:GetText() == "Second |cff9d9d9d2/4|r", "a step gets its 2/4 tag")
-check(harness.buttons[2].Text:GetText() == "Not in a series", "a quest outside every series is left as the game wrote it")
+check(harness.buttons[2].Text:GetText() == "Not in a tale", "a quest outside every tale is left as the game wrote it")
 harness.hooks.QuestLogQuests_Update()
 check(harness.buttons[1].Text:GetText() == "Second |cff9d9d9d2/4|r", "a second update doesn't tag twice")
 
@@ -161,24 +161,24 @@ check(harness.buttons[1].Text:GetText() == "Second |cff9d9d9d2/4|r", "a second u
 harness.showLog({ { 4, "Twenty characters ok", 26 } })
 check(harness.buttons[1].Text:GetText() == "Twenty characters ok", "a tag that would wrap the title is left out")
 
--- Tooltip: the series, its status and progress.
+-- Tooltip: the tale, its status and progress.
 harness.done[1] = true
 harness.showLog({ { 4, "Second" } })
 harness.buttons[1]:Enter()
-check(hasLine("Long"), "the tooltip names the series")
+check(hasLine("Long"), "the tooltip names the tale")
 check(hasLine("Epic: step 2/4, 1 done"), "the tooltip gives status, step and steps done")
 harness.buttons[1]:Enter()
 check(#harness.tooltipLines == 3, "the tooltip hook is added once per button")
 
 -- Progress: a step is done when either of its quests is.
 harness.done[6] = true
-local info = addon.Series.Info(addon.Series.Find(1).series, {})
+local info = addon.Tale.Info(addon.Tale.Find(1).tale, {})
 check(info.stepsDone == 2 and info.nextStep == 2 and info.started, "steps done count either quest of a step; next is the first not done")
 for _, questID in ipairs({ 40, 41, 42 }) do harness.done[questID] = true end
 harness.log = { 21 }
-check(addon.Series.Info(SERIES[5], addon.Series.QuestsInLog()).started, "a quest of it in the log starts a series")
-check(addon.Series.ZoneName(SERIES[4]) == "Class quests" and addon.Series.ZoneName(SERIES[8]) == "Duskwood",
-    "a series' zone is the game's area name; class series are class quests")
+check(addon.Tale.Info(TALES[5], addon.Tale.QuestsInLog()).started, "a quest of it in the log starts a tale")
+check(addon.Tale.ZoneName(TALES[4]) == "Class quests" and addon.Tale.ZoneName(TALES[8]) == "Duskwood",
+    "a tale's zone is the game's area name; class tales are class quests")
 
 -- The window -----------------------------------------------------------------
 
@@ -199,7 +199,7 @@ end
 local function listedNames()
     local rows = {}
     for _, widget in ipairs(children(TalesFrame)) do
-        if widget.kind == "Button" and widget.series and widget:IsVisible() then rows[#rows + 1] = widget end
+        if widget.kind == "Button" and widget.tale and widget:IsVisible() then rows[#rows + 1] = widget end
     end
     table.sort(rows, function(first, second) return first.index < second.index end)
     local names = {}
@@ -207,13 +207,13 @@ local function listedNames()
     return table.concat(names, ",")
 end
 local function row(name)
-    return find(function(widget) return widget.series and widget:IsVisible() and widget.name:GetText() == name end)
+    return find(function(widget) return widget.tale and widget:IsVisible() and widget.name:GetText() == name end)
 end
 local function checkbox(label)
     return find(function(widget) return widget.kind == "CheckButton" and widget.Text:GetText() == label end)
 end
 local function countText()
-    return find(function(widget) return widget.kind == "FontString" and (widget.text or ""):match(" series$") end).text
+    return find(function(widget) return widget.kind == "FontString" and (widget.text or ""):match(" tales?$") end).text
 end
 local function stepText(number)
     return find(function(widget) return widget.kind == "FontString" and widget:IsVisible() and (widget.text or ""):match("^" .. number .. "%. ") end)
@@ -222,36 +222,36 @@ end
 SlashCmdList.TALES("")
 harness.runTimers()
 check(TalesFrame:IsShown(), "/tales opens the window")
-check(listedNames() == "Short,Long,Logged,Zone", "by default: started series first, then those for your level, by level")
-check(countText() == "4 series", "the window counts the series listed")
-check(row("Short").progress:GetText() == "1/3", "a started series shows its steps done")
-check(row("Zone").progress:GetText():find("3 steps", 1, true) ~= nil, "a series not started shows its length")
+check(listedNames() == "Short,Long,Logged,Zone", "by default: started tales first, then those for your level, by level")
+check(countText() == "4 tales", "the window counts the tales listed")
+check(row("Short").progress:GetText() == "1/3", "a started tale shows its steps done")
+check(row("Zone").progress:GetText():find("3 steps", 1, true) ~= nil, "a tale not started shows its length")
 check(row("Long").dungeonIcon:IsShown() and row("Long").dungeonIcon.atlas == "Dungeon" and not row("Short").dungeonIcon:IsShown(),
-    "a series with a quest the game tags Dungeon gets the game's dungeon icon, the others none")
+    "a tale with a quest the game tags Dungeon gets the game's dungeon icon, the others none")
 check(row("Long").name.width == #"Long" * 6, "the name is as wide as its text: the icon sits right after it")
-SERIES[2].name = string.rep("x", 40)
+TALES[2].name = string.rep("x", 40)
 addon.Window.Refresh()
-check(row(SERIES[2].name).name.width == 190 - 18 and row("Short").name.width == #"Short" * 6,
+check(row(TALES[2].name).name.width == 190 - 18 and row("Short").name.width == #"Short" * 6,
     "a long name shrinks to leave the dungeon icon its room")
-SERIES[2].name = "Long"
+TALES[2].name = "Long"
 addon.Window.Refresh()
 
 checkbox("My level"):Click()
-check(listedNames() == "Short,Long,Logged,Zone,High,Tier 0.5 set", "My level off: series above your level show too")
-check(row("High").progress:GetText():find("Level 28", 1, true) ~= nil, "a series you can't start yet shows its level")
+check(listedNames() == "Short,Long,Logged,Zone,High,Tier 0.5 set", "My level off: tales above your level show too")
+check(row("High").progress:GetText():find("Level 28", 1, true) ~= nil, "a tale you can't start yet shows its level")
 checkbox("Hide done"):Click()
-check(row("Finished").progress:GetText():find("Done", 1, true) ~= nil, "Hide done off: finished series show as done")
+check(row("Finished").progress:GetText():find("Done", 1, true) ~= nil, "Hide done off: finished tales show as done")
 checkbox("Started"):Click()
-check(listedNames() == "Short,Finished,Long,Logged", "Started: only series you've started")
+check(listedNames() == "Short,Finished,Long,Logged", "Started: only tales you've started")
 checkbox("Started"):Click()
 harness.zone = "Duskwood"
 checkbox("My zone"):Click()
-check(listedNames() == "Zone" and countText() == "1 series", "My zone: only series that start where you are")
+check(listedNames() == "Zone" and countText() == "1 tale", "My zone: only tales that start where you are")
 checkbox("My zone"):Click()
 TalesFrame.fewestSteps:SetValue(4)
 checkbox("Dungeons"):Click()
-check(listedNames() == "Long" and countText() == "1 series" and TalesDB.fewestSteps == 2
-    and TalesFrame.fewestSteps.RightText:GetText() == "2", "Dungeons: only series with a quest the game tags Dungeon, Fewest steps at 2")
+check(listedNames() == "Long" and countText() == "1 tale" and TalesDB.fewestSteps == 2
+    and TalesFrame.fewestSteps.RightText:GetText() == "2", "Dungeons: only tales with a quest the game tags Dungeon, Fewest steps at 2")
 TalesFrame.fewestSteps.Forward:Click()
 check(TalesDB.fewestSteps == 3, "the slider still moves with Dungeons on")
 checkbox("Dungeons"):Click()
@@ -260,31 +260,31 @@ check(TalesDB.fewestSteps == 4 and TalesFrame.fewestSteps.RightText:GetText() ==
 TalesFrame.fewestSteps:SetValue(3)
 check(addon.Browse.FilterOn({}, "goldOnly") == false, "Gold is off until you tick it")
 checkbox("Gold"):Click()
-check(listedNames() == "Logged" and countText() == "1 series" and TalesDB.filters.goldOnly == true,
-    "Gold: only the series the data marks as paying well for their level, and it is saved")
+check(listedNames() == "Logged" and countText() == "1 tale" and TalesDB.filters.goldOnly == true,
+    "Gold: only the tales the data marks as paying well for their level, and it is saved")
 local goldList = addon.Browse.List({ goldOnly = true, myLevel = false, hideDone = false }, "", "tales")
-check(#goldList == 1 and goldList[1].series.name == "Logged", "Browse.List with Gold on: only the marked series")
+check(#goldList == 1 and goldList[1].tale.name == "Logged", "Browse.List with Gold on: only the marked tales")
 checkbox("Gold"):Click()
 check(TalesDB.filters.goldOnly == false and listedNames():find("Short", 1, true) ~= nil, "Gold off: the others are back")
 check(TalesDB.filters.myLevel == false and TalesDB.filters.myZone == false, "the filters are saved")
 
--- Search: the series' name or a quest's, in the game's language when it knows it.
+-- Search: the tale's name or a quest's, in the game's language when it knows it.
 local searchBox = _G.TalesSearchBox
 searchBox:SetText("seco"); searchBox.scripts.OnTextChanged(searchBox)
-check(listedNames() == "Long", "search finds a series by one of its quests' names")
+check(listedNames() == "Long", "search finds a tale by one of its quests' names")
 harness.titles[51] = "Zweite Aufgabe"
 searchBox:SetText("zweite"); searchBox.scripts.OnTextChanged(searchBox)
 check(listedNames() == "Zone", "search uses the game's quest names when it knows them")
 searchBox:SetText("nothing like it"); searchBox.scripts.OnTextChanged(searchBox)
-check(countText() == "0 series" and find(function(widget) return widget.text == "No series. Untick a filter." end):IsVisible(),
+check(countText() == "0 tales" and find(function(widget) return widget.text == "No tales. Untick a filter." end):IsVisible(),
     "no match: the list says so")
 searchBox:SetText(""); searchBox.scripts.OnTextChanged(searchBox)
 
--- The steps of the picked series.
+-- The steps of the picked tale.
 row("Long"):Click()
-check(row("Long").highlightLocked, "the picked series stays highlighted")
+check(row("Long").highlightLocked, "the picked tale stays highlighted")
 check(find(function(widget) return widget.text == "Long" and widget.kind == "FontString" and widget.template == nil
-    and widget.parent ~= row("Long") end) ~= nil, "the right side names the picked series")
+    and widget.parent ~= row("Long") end) ~= nil, "the right side names the picked tale")
 check(find(function(widget) return (widget.text or ""):find("Epic, 4 steps, level 20", 1, true) end) ~= nil,
     "the right side gives status, length and level")
 check(find(function(widget) return (widget.text or ""):find("Starts in Elwynn Forest", 1, true) end) ~= nil,
@@ -299,12 +299,12 @@ harness.fire("QUEST_LOG_UPDATE")
 harness.runTimers()
 check(stepText(2).parent.state:GetText() == "Turn in", "the window follows the quest log")
 
--- Rewards and reputation of the picked series: all its steps added up; a step
+-- Rewards and reputation of the picked tale: all its steps added up; a step
 -- with two quests counts the first one the rewards list has.
 local function shownText(text)
     return find(function(widget) return widget.kind == "FontString" and widget:IsVisible() and widget.text == text end)
 end
-check(shownText("Rewards:") ~= nil, "the right side lists the series' rewards")
+check(shownText("Rewards:") ~= nil, "the right side lists the tale's rewards")
 check(shownText("- 2,000 XP\n- 150c") ~= nil, "XP and money of all the steps, added up")
 -- The reputation lines, top to bottom: the gain, then " | " and the player's
 -- reputation on the right when there is one.
@@ -340,7 +340,7 @@ harness.standings[72] = { reaction = 8, currentStanding = 42000, currentReaction
 addon.Window.Refresh()
 check(reputationShown() == "+500 Stormwind" .. OTHER_LINES, "Exalted: no standing above it, no numbers (as the Reputation pane)")
 
--- My rep: the series that give reputation with the watched faction (shown as
+-- My rep: the tales that give reputation with the watched faction (shown as
 -- an experience bar) get a tab named after it, first: Stormwind, Tales, Short.
 local function tabByKey(key) return _G["TalesFrameTab" .. ({ faction = 1, tales = 2, short = 3 })[key]] end
 harness.standings[72] = { reaction = 5, currentStanding = 8750, currentReactionThreshold = 3000,
@@ -348,7 +348,7 @@ harness.standings[72] = { reaction = 5, currentStanding = 8750, currentReactionT
 checkbox("My rep"):Click()
 check(tabByKey("faction"):IsShown() and tabByKey("faction").selected and tabByKey("faction"):GetText() == "Stormwind"
     and TalesFrame.heading:GetText() == "Stormwind", "My rep opens a tab named after the watched faction")
-check(listedNames() == "Short,Long", "it lists the series giving Stormwind reputation, short ones too")
+check(listedNames() == "Short,Long", "it lists the tales giving Stormwind reputation, short ones too")
 check(tabByKey("tales").point[2] == tabByKey("faction") and tabByKey("short").point[2] == tabByKey("tales"),
     "left to right: the faction, Tales, Short")
 tabByKey("tales"):Click()
@@ -357,7 +357,7 @@ tabByKey("faction"):Click()
 harness.standings[72].isWatched = false
 harness.fire("UPDATE_FACTION")
 harness.runTimers()
-check(tabByKey("faction"):GetText() == "My rep" and countText() == "0 series"
+check(tabByKey("faction"):GetText() == "My rep" and countText() == "0 tales"
     and shownText("No faction shown as experience bar.") ~= nil,
     "no watched faction: the tab is My rep, empty, and says why (redrawn when reputations change)")
 checkbox("My rep"):Click()
@@ -387,7 +387,7 @@ itemButton(961).scripts.OnClick(itemButton(961))
 check(harness.linked[1] == "item:961", "a click goes to the game's modified item click (link, try on)")
 row("Zone"):Click()
 check(shownText("Rewards:") == nil and shownText("Reputation:") == nil and itemButton(961) == nil,
-    "a series the rewards list has nothing for shows no rewards")
+    "a tale the rewards list has nothing for shows no rewards")
 row("Long"):Click()
 
 -- The map button under the steps: the game's own guidance to the next step.
@@ -427,12 +427,12 @@ harness.instanceMapID = 1429
 addon.Window.Refresh()
 check(not mapButton():IsEnabled(), "a map the game can't pin: the button is off")
 harness.instanceMapID = nil
-addon.SeriesDetail.Show(SERIES[7])
-check(not mapButton():IsVisible(), "a finished series has no map button")
+addon.TaleDetail.Show(TALES[7])
+check(not mapButton():IsVisible(), "a finished tale has no map button")
 harness.focusedQuestID, harness.pin, harness.pinTracked = nil, nil, nil
 row("Long"):Click()
 
--- On a controller: A on a series moves the focus into the right side, B
+-- On a controller: A on a tale moves the focus into the right side, B
 -- brings it back to the list (the key bar says what B does).
 InputUtil = { IsGamepadUIEnabled = function() return true end }
 TalesFrame:Hide()
@@ -440,7 +440,7 @@ addon.Window.Toggle()
 harness.runTimers()
 check(shownText("B: Close") ~= nil, "on a controller, B closes the window")
 row("Long"):Click()
-check(shownText("B: Back") ~= nil, "A on a series moves into the right side, where B goes back")
+check(shownText("B: Back") ~= nil, "A on a tale moves into the right side, where B goes back")
 TalesFrame.scripts.OnGamePadButtonDown(TalesFrame, "PAD2")
 check(TalesFrame:IsShown() and shownText("B: Close") ~= nil, "B goes back to the list; the window stays")
 InputUtil = nil
@@ -516,68 +516,68 @@ harness.inCombat = false
 harness.hooks.QuestLogQuests_Update()
 check(harness.buttons[1]["smartNavigationOverride-right"] == mapButton, "after combat the next update adds the jump")
 
--- Short series (under Fewest steps, 3 by default): in the quest log, and in the
--- window's Short tab; Hide short series takes them out of both.
+-- Short tales (under Fewest steps, 3 by default): in the quest log, and in the
+-- window's Short tab; Hide short tales takes them out of both.
 local function tab(key) return _G["TalesFrameTab" .. ({ faction = 1, tales = 2, short = 3 })[key]] end
-check(TalesDB.fewestSteps == 3 and TalesDB.hideShort == false, "by default a series under 3 steps is short, and shown")
+check(TalesDB.fewestSteps == 3 and TalesDB.hideShort == false, "by default a tale under 3 steps is short, and shown")
 harness.showLog({ { 61, "Pair two" } })
-check(harness.buttons[1].Text:GetText() == "Pair two |cff9d9d9d2/2|r", "a short series' steps get their tag")
+check(harness.buttons[1].Text:GetText() == "Pair two |cff9d9d9d2/2|r", "a short tale's steps get their tag")
 harness.buttons[1]:Enter()
 check(hasLine("Trivial: step 2/2, 0 done"), "the tooltip gives its status")
 SlashCmdList.TALES("")
 check(tab("tales"):IsShown() and tab("short"):IsShown() and not tab("faction"):IsShown() and tab("tales").selected
     and tab("tales").template == "PanelTopTabButtonTemplate", "the window opens on its Tales tab, the game's top tabs")
 check(tab("tales").point[2] == TalesFrame and tab("short").point[2] == tab("tales"), "the tabs sit side by side from the left")
-check(row("Pair") == nil and row("Long") ~= nil, "the first tab leaves the short series out")
+check(row("Pair") == nil and row("Long") ~= nil, "the first tab leaves the short tales out")
 check(TalesFrame.list.point[5] == -112 and TalesFrame.detail.point[5] == -112, "both panels sit under the tabs")
 tab("short"):Click()
-check(tab("short").selected and listedNames() == "Pair" and countText() == "1 series", "the Short tab lists the short series")
+check(tab("short").selected and listedNames() == "Pair" and countText() == "1 tale", "the Short tab lists the short tales")
 check(TalesFrame.heading:GetText() == "Short", "the list's heading names the open tab")
 row("Pair"):Click()
 check(find(function(widget) return (widget.text or ""):find("Trivial, 2 steps, level 19", 1, true) end) ~= nil,
-    "the right side shows the picked short series")
+    "the right side shows the picked short tale")
 tab("short").scripts.OnEnter(tab("short"))
-check((harness.tooltipLines[2] or ""):find("Series under 3 steps (Fewest steps).", 1, true) == 1, "the tab's tooltip says which series are short")
+check((harness.tooltipLines[2] or ""):find("Tales under 3 steps (Fewest steps).", 1, true) == 1, "the tab's tooltip says which tales are short")
 TalesDB.fewestSteps = 4
-addon.Series.Build()
+addon.Tale.Build()
 addon.Window.Refresh()
 check(listedNames() == "Short,Finished,Pair,Zone,Logged,High" and tab("short").selected,
-    "Fewest steps 4: the 3-step series are short too")
+    "Fewest steps 4: the 3-step tales are short too")
 tab("tales"):Click()
 check(listedNames() == "Long,Tier 0.5 set", "and the first tab keeps the longer ones")
 tab("short"):Click()
 TalesDB.fewestSteps = 2
-addon.Series.Build()
+addon.Tale.Build()
 addon.Window.Refresh()
 check(not tab("tales"):IsShown() and not tab("short"):IsShown() and row("Pair") ~= nil and row("Long") ~= nil,
     "Fewest steps 2: nothing is short, one list and no tabs")
 check(TalesFrame.list.point[5] == -88 and TalesFrame.detail.point[5] == -88, "without tabs, the panels start higher up")
 TalesDB.fewestSteps = 3
 TalesDB.hideShort = true
-addon.Series.Build()
+addon.Tale.Build()
 addon.Window.Refresh()
-check(addon.Series.Find(61) == nil and not tab("short"):IsShown() and row("Pair") == nil and row("Long") ~= nil,
-    "Hide short series: out of the quest log and the window, no tabs")
+check(addon.Tale.Find(61) == nil and not tab("short"):IsShown() and row("Pair") == nil and row("Long") ~= nil,
+    "Hide short tales: out of the quest log and the window, no tabs")
 harness.showLog({ { 61, "Pair two" } })
 check(harness.buttons[1].Text:GetText() == "Pair two", "their steps lose the tag")
 TalesDB.hideShort = false
-addon.Series.Build()
+addon.Tale.Build()
 addon.Window.Refresh()
-check(addon.Series.Find(61) ~= nil and tab("short"):IsShown() and tab("tales").selected, "off again: the Short tab is back")
+check(addon.Tale.Find(61) ~= nil and tab("short"):IsShown() and tab("tales").selected, "off again: the Short tab is back")
 
 -- Fewest steps in the window: the game's slider with steppers, right of the
 -- search box; the Options page no longer has it.
 local stepsSlider = TalesFrame.fewestSteps
 check(stepsSlider.template == "MinimalSliderWithSteppersTemplate" and stepsSlider.LeftText:GetText() == "Fewest steps"
     and stepsSlider.RightText:GetText() == "3", "the window's Fewest steps slider shows the setting: 3")
-check(addon.Settings.MostSteps() == 4, "the longest series this character can do: the 6-step Horde one and the Tier 0.5 set don't count")
+check(addon.Settings.MostSteps() == 4, "the longest tale this character can do: the 6-step Horde one and the Tier 0.5 set don't count")
 check(stepsSlider.minValue == 2 and stepsSlider.maxValue == 5 and addon.Settings.TierSetStop() == 5,
-    "it goes from 2 to the longest series, and one more stop for the Tier 0.5 set")
+    "it goes from 2 to the longest tale, and one more stop for the Tier 0.5 set")
 stepsSlider.Forward:Click()
 check(TalesDB.fewestSteps == 4 and stepsSlider.RightText:GetText() == "4" and listedNames() == "Long,Tier 0.5 set",
-    "its right arrow: Fewest steps 4, the Tales tab keeps the longer series only")
+    "its right arrow: Fewest steps 4, the Tales tab keeps the longer tales only")
 tab("short"):Click()
-check(row("Short") ~= nil and row("Pair") ~= nil, "and the 3-step series join the Short tab")
+check(row("Short") ~= nil and row("Pair") ~= nil, "and the 3-step tales join the Short tab")
 tab("tales"):Click()
 stepsSlider.Back:Click()
 stepsSlider.Back:Click()
@@ -589,7 +589,7 @@ stepsSlider.Forward:Click()
 check(TalesDB.fewestSteps == 5 and stepsSlider.RightText:GetText() == "T0.5" and listedNames() == "Tier 0.5 set",
     "its last stop, T0.5: the Tales tab holds only the Tier 0.5 set")
 row("Tier 0.5 set"):Click()
-check(stepText(20) ~= nil and stepText(20):IsVisible(), "a series longer than any before shows all its steps: the 20th has its row")
+check(stepText(20) ~= nil and stepText(20):IsVisible(), "a tale longer than any before shows all its steps: the 20th has its row")
 stepsSlider.Back:Click()
 stepsSlider.Back:Click()
 
@@ -628,11 +628,11 @@ check(TalesFrame.title == "Tales", "the title bar names the window")
 check(TalesFrame.heading:GetText() == "Tales" and TalesFrame.heading.parent == listPanel,
     "\"Tales\" heads the list")
 if not TalesFrame:IsShown() then SlashCmdList.TALES("") end
-local pickedRow = find(function(widget) return widget.series and widget:IsVisible() end)
-local pickedName = pickedRow.series.name   -- the click redraws the list: rows change series
+local pickedRow = find(function(widget) return widget.tale and widget:IsVisible() end)
+local pickedName = pickedRow.tale.name   -- the click redraws the list: rows change tale
 pickedRow:Click()
 local detailTitle = find(function(widget)
-    return widget.kind == "FontString" and widget.text == pickedName and not widget.parent.series
+    return widget.kind == "FontString" and widget.text == pickedName and not widget.parent.tale
 end)
 check(detailTitle.parent == detailPanel, "the right side's title stays put while its steps scroll")
 check(TalesFrame.heading.underline.atlas == "Options_HorizontalDivider"

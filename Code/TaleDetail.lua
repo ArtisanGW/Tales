@@ -1,17 +1,17 @@
--- The window's right side: the picked series, each of its steps with the
+-- The window's right side: the picked tale, each of its steps with the
 -- game's quest icons for where the player is, a button to the next step (the
 -- game's map pin on its quest giver, or its quest focused when it's in the
--- log), then the series' rewards and reputation gains (Series.Rewards). A
+-- log), then the tale's rewards and reputation gains (Tale.Rewards). A
 -- reputation line shows the game's green upgrade arrow and the next standing
 -- when the steps left reach it, and, on its right, the player's reputation
--- with the faction. It scrolls when a long series doesn't fit.
+-- with the faction. It scrolls when a long tale doesn't fit.
 -- Its text is in the game's dark fonts for parchment: it lies on a
 -- spellbook page by default (PanelArt.lua).
 --
 -- The step icons are QuestChain's (by Tom, GPL-3.0).
 local _, addon = ...
-local SeriesDetail = {}
-addon.SeriesDetail = SeriesDetail
+local TaleDetail = {}
+addon.TaleDetail = TaleDetail
 
 local STEP_HEIGHT = 20
 local ITEM_SIZE = 30
@@ -21,7 +21,7 @@ local LINE_GAP = 4
 local MAP_BUTTON_WIDTH = 110
 local MAP_BUTTON_HEIGHT = 22
 -- The page's edge darkens about 10 pixels in at the left: the text starts
--- past it, where the parchment is light. The series' name is the panel's
+-- past it, where the parchment is light. The tale's name is the panel's
 -- centered heading (PanelArt.Heading), on one line; the rest scrolls below it.
 local PAGE_INSET_LEFT = 14
 local TEXT_LEFT = 6   -- inside the scrolled part
@@ -37,7 +37,7 @@ local LEVEL_UP_ARROW = "bags-greenarrow"   -- the game's arrow on an upgrade in 
 local LEVEL_UP_ARROW_SIZE = 12
 local REPUTATION_ROW_HEIGHT = 14
 
-local pane, scroll, content, contentWidth, itemPool, shownSeries
+local pane, scroll, content, contentWidth, itemPool, shownTale
 
 local function buildStepRow(index)
     local row = CreateFrame("Frame", nil, content)
@@ -107,7 +107,7 @@ local function sectionLines()
 end
 
 -- Builds the pane inside parent (an inset frame) of the given width.
-function SeriesDetail.Build(parent, width)
+function TaleDetail.Build(parent, width)
     pane = parent
     scroll = CreateFrame("ScrollFrame", "TalesDetailScroll", pane, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", PAGE_INSET_LEFT, -addon.PanelArt.BELOW_HEADING)
@@ -124,11 +124,11 @@ function SeriesDetail.Build(parent, width)
     content.description:SetPoint("RIGHT", -4, 0)
     content.description:SetJustifyH("LEFT")
     content.description:SetSpacing(2)
-    content.steps = {}   -- built as the series shown need them (SeriesDetail.Show)
+    content.steps = {}   -- built as the tales shown need them (TaleDetail.Show)
     -- No tooltip: the controller's focus lands on it first (Window.lua).
     content.mapButton = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
     content.mapButton:SetSize(MAP_BUTTON_WIDTH, MAP_BUTTON_HEIGHT)
-    content.mapButton:SetScript("OnClick", function(self) addon.Series.ShowPlace(self.place) end)
+    content.mapButton:SetScript("OnClick", function(self) addon.Tale.ShowPlace(self.place) end)
     content.rewardsTitle = sectionTitle("Rewards:")
     content.rewardsLines = sectionLines()
     content.reputationTitle = sectionTitle("Reputation:")
@@ -137,22 +137,22 @@ function SeriesDetail.Build(parent, width)
 
     pane.empty = pane:CreateFontString(nil, "ARTWORK", "GameFontDisable")
     pane.empty:SetPoint("CENTER")
-    pane.empty:SetText("Pick a series.")
+    pane.empty:SetText("Pick a tale.")
 end
 
-local function stepName(series, step)
+local function stepName(tale, step)
     local names = {}
-    for _, questID in ipairs(step) do names[#names + 1] = addon.Series.QuestName(series, questID) end
+    for _, questID in ipairs(step) do names[#names + 1] = addon.Tale.QuestName(tale, questID) end
     return table.concat(names, " or ")
 end
 
-local function showStep(row, series, stepNumber, info, inLog)
-    local step = series.steps[stepNumber]
-    local state = addon.Series.StepState(step, inLog)
+local function showStep(row, tale, stepNumber, info, inLog)
+    local step = tale.steps[stepNumber]
+    local state = addon.Tale.StepState(step, inLog)
     if not state and stepNumber == info.nextStep then state = "next" end
     row.icon:SetTexture(STATE_ICON[state])
     row.icon:SetShown(state ~= nil)
-    row.name:SetText(stepNumber .. ". " .. stepName(series, step))
+    row.name:SetText(stepNumber .. ". " .. stepName(tale, step))
     if state then row.name:SetFontObject("GameFontBlack") else row.name:SetFontObject("GameFontDisable") end
     row.state:SetText(STATE_LABEL[state] or "")
     row:Show()
@@ -170,9 +170,9 @@ end
 local function gainText(gain, standing)
     -- The game's FormatLargeNumber puts a comma after a minus sign: the sign goes separately.
     local text = ("%s%s %s"):format(gain.amount < 0 and "-" or "+", FormatLargeNumber(math.abs(gain.amount)),
-        addon.Series.FactionName(gain.factionID))
+        addon.Tale.FactionName(gain.factionID))
     if gain.amount < 0 then return RED_FONT_COLOR:WrapTextInColorCode(text) end
-    local reached = addon.Series.StandingReached(standing, gain.amountLeft)
+    local reached = addon.Tale.StandingReached(standing, gain.amountLeft)
     if reached then
         local standingName = GetText("FACTION_STANDING_LABEL" .. reached, UnitSex("player"))
         text = text .. " " .. CreateAtlasMarkup(LEVEL_UP_ARROW, LEVEL_UP_ARROW_SIZE, LEVEL_UP_ARROW_SIZE)
@@ -211,7 +211,7 @@ local function showReputation(reputation, anchor)
     for _, row in ipairs(content.reputationRows) do row:Hide() end
     for index, gain in ipairs(reputation) do
         local row = reputationRow(index)
-        local standing = addon.Series.Standing(gain.factionID)
+        local standing = addon.Tale.Standing(gain.factionID)
         row.index = index
         row:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -LINE_GAP - (index - 1) * REPUTATION_ROW_HEIGHT)
         row:SetPoint("RIGHT", content, "RIGHT", -4, 0)
@@ -241,14 +241,14 @@ end
 
 -- The button to the next step, under the last step: "Focus quest" when it's
 -- in the log, else "Map pin" (disabled while QuestieDB has no place for its
--- giver); none once the series is done. Returns what goes under it, and its height.
-local function showMapButton(series, info, inLog, lastStep)
+-- giver); none once the tale is done. Returns what goes under it, and its height.
+local function showMapButton(tale, info, inLog, lastStep)
     local button = content.mapButton
     if info.finished then
         button:Hide()
         return lastStep, 0
     end
-    button.place = addon.Series.NextPlace(series, info, inLog)
+    button.place = addon.Tale.NextPlace(tale, info, inLog)
     button:SetText(button.place and button.place.questID and "Focus quest" or "Map pin")
     button:SetEnabled(button.place ~= nil)
     button:SetPoint("TOPLEFT", lastStep, "BOTTOMLEFT", 0, -SECTION_GAP)
@@ -257,13 +257,13 @@ local function showMapButton(series, info, inLog, lastStep)
 end
 
 -- The map button, where the controller's focus lands on the right side.
-function SeriesDetail.MapButton()
+function TaleDetail.MapButton()
     return content.mapButton
 end
 
 -- Rewards and reputation under the anchor; returns their height.
-local function showRewards(series, inLog, anchorAbove)
-    local rewards = addon.Series.Rewards(series, inLog)
+local function showRewards(tale, inLog, anchorAbove)
+    local rewards = addon.Tale.Rewards(tale, inLog)
     local rewardLines = rewardText(rewards)
     local hasReputation = #rewards.reputation > 0
     local hasRewards = rewardLines ~= "" or #rewards.items > 0
@@ -291,34 +291,34 @@ local function showRewards(series, inLog, anchorAbove)
     return height
 end
 
--- Shows series, or the empty message for nil.
-function SeriesDetail.Show(series)
-    pane.empty:SetShown(series == nil)
-    scroll:SetShown(series ~= nil)
-    pane.title:SetShown(series ~= nil)
-    pane.title.underline:SetShown(series ~= nil)
+-- Shows tale, or the empty message for nil.
+function TaleDetail.Show(tale)
+    pane.empty:SetShown(tale == nil)
+    scroll:SetShown(tale ~= nil)
+    pane.title:SetShown(tale ~= nil)
+    pane.title.underline:SetShown(tale ~= nil)
     for _, row in ipairs(content.steps) do row:Hide() end
-    if series ~= shownSeries then scroll:SetVerticalScroll(0) end
-    shownSeries = series
-    if not series then return end
+    if tale ~= shownTale then scroll:SetVerticalScroll(0) end
+    shownTale = tale
+    if not tale then return end
 
-    local inLog = addon.Series.QuestsInLog()
-    local info = addon.Series.Info(series, inLog)
+    local inLog = addon.Tale.QuestsInLog()
+    local info = addon.Tale.Info(tale, inLog)
     -- A long name shrinks to fit on one line.
     pane.title:SetTextScale(1)
-    pane.title:SetText(series.name)
+    pane.title:SetText(tale.name)
     pane.title:SetTextScale(math.min(1, pane.titleWidth / pane.title:GetStringWidth()))
-    local lines = { ("%s, %d steps, level %d"):format(addon.Series.STATUS_LABEL[series.status], #series.steps, series.level) }
-    local zone = addon.Series.ZoneName(series)
+    local lines = { ("%s, %d steps, level %d"):format(addon.Tale.STATUS_LABEL[tale.status], #tale.steps, tale.level) }
+    local zone = addon.Tale.ZoneName(tale)
     if zone ~= "" then lines[#lines + 1] = "Starts in " .. zone end
-    lines[#lines + 1] = ("%d/%d done"):format(info.stepsDone, #series.steps)
+    lines[#lines + 1] = ("%d/%d done"):format(info.stepsDone, #tale.steps)
     content.description:SetText(table.concat(lines, "\n"))
-    for stepNumber = #content.steps + 1, #series.steps do content.steps[stepNumber] = buildStepRow(stepNumber) end
-    for stepNumber = 1, #series.steps do showStep(content.steps[stepNumber], series, stepNumber, info, inLog) end
+    for stepNumber = #content.steps + 1, #tale.steps do content.steps[stepNumber] = buildStepRow(stepNumber) end
+    for stepNumber = 1, #tale.steps do showStep(content.steps[stepNumber], tale, stepNumber, info, inLog) end
 
     local height = content.description:GetStringHeight()
-        + SECTION_GAP + #series.steps * STEP_HEIGHT
-    local anchor, buttonHeight = showMapButton(series, info, inLog, content.steps[#series.steps])
-    height = height + buttonHeight + showRewards(series, inLog, anchor)
+        + SECTION_GAP + #tale.steps * STEP_HEIGHT
+    local anchor, buttonHeight = showMapButton(tale, info, inLog, content.steps[#tale.steps])
+    height = height + buttonHeight + showRewards(tale, inLog, anchor)
     content:SetHeight(height + 6)
 end
