@@ -2,7 +2,7 @@
 
 # Summary
 
-Every quest chain in Azeroth is a tale waiting to be told. Find the ones you can start, follow each step to its end, and see the gold, gear and glory it pays. A 2/15 tag marks every step in your quest log.
+Every quest chain in Azeroth is a tale waiting to be told. Find the ones you can start, follow each step to its end, and see the gold, gear and glory it pays.
 
 # Categories
 
