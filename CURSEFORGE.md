@@ -44,6 +44,6 @@ Many quests are one step of a longer story, but the game never says which, or ho
 
 The series come from Wowhead's quest series, the quest givers' places from QuestieDB, which Tales needs: your addon manager installs it with Tales. Quest names are the game's own once it knows them.
 
-Quest rewards: data from [Efficient Games](https://efficient.games), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: only the series' quests are kept, XP and reputation are worked out as amounts, and Wowhead's values fill what it doesn't have (facts about the game, used in a free addon as fair use). World of Warcraft and its game data belong to Blizzard Entertainment; Tales is not affiliated with Blizzard, Efficient Games or Wowhead.
+Quest rewards: data from [Efficient Games](https://efficient.games), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: only the series' quests are kept, XP and reputation are worked out as amounts, and Wowhead's values fill what it doesn't have (facts about the game, used in a free addon as fair use). A few values neither has come from Blizzard's API, used as free use in a free, non-commercial addon, with no claim on Blizzard's content. World of Warcraft and its game data belong to Blizzard Entertainment; Tales is not affiliated with Blizzard, Efficient Games or Wowhead.
 
 The code is free to copy under the GPL-3.0: credit it and share your changes the same way. Parts are adapted from QuestChain by Tom (GPL-3.0).

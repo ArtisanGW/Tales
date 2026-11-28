@@ -37,8 +37,11 @@ do
     local rewardsText = rewardsFile:read("*a")
     rewardsFile:close()
     check(rewardsText:find("Data from Efficient Games (https://efficient.games), licensed under CC BY 4.0", 1, true)
-        and rewardsText:find("Changed:", 1, true) and rewardsText:find("Wowhead", 1, true),
-        "the rewards file credits EG Link (CC BY 4.0), says what was changed, and names Wowhead")
+        and rewardsText:find("Changed:", 1, true) and rewardsText:find("Wowhead", 1, true)
+        and rewardsText:find("Blizzard's Game Data API", 1, true),
+        "the rewards file credits EG Link (CC BY 4.0), says what was changed, and names Wowhead and Blizzard's API")
+    check(addon.QuestRewards[79007].money == 700 and addon.QuestRewards[8288].money == nil,
+        "money only Blizzard's API has is there; its level 60 payouts are not")
     assert(loadfile("Data/DungeonQuests.lua"))("Tales", addon)
     check(addon.DungeonQuests[166] and not addon.DungeonQuests[95],
         "the generated dungeon quests: The Defias Brotherhood (Deadmines) is one, Sven's Revenge isn't")

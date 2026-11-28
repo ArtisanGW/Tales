@@ -27,11 +27,11 @@ Needs QuestieDB (addon managers install it with Tales): the map pins on quest gi
 
 Only the series your faction and class can do are used. A quest in several series belongs to the longest one.
 "My level" uses the series' first quest: started series always show, others when you can start them and they aren't grey.
-"Gold" comes with the data (`gold = true` in `Data/SeriesData.lua`, set by `tools/build-data.mjs`): a series' money is the sum of its steps' money (a step with several quests counts the first one the rewards list has; a quest that costs money counts as it is). It is marked when that sum is above 0 and above the 80th percentile of the sums of the series whose first quest is within 5 levels of its own, itself included. The percentile is by linear interpolation: the value at position 0.8 x (count - 1) of the sorted sums, between its two neighbours. 143 of the 758 series are marked; the Tier 0.5 set isn't in that list and is never marked.
+"Gold" comes with the data (`gold = true` in `Data/SeriesData.lua`, set by `tools/build-data.mjs`): a series' money is the sum of its steps' money (a step with several quests counts the first one the rewards list has; a quest that costs money counts as it is). It is marked when that sum is above 0 and above the 80th percentile of the sums of the series whose first quest is within 5 levels of its own, itself included. The percentile is by linear interpolation: the value at position 0.8 x (count - 1) of the sorted sums, between its two neighbours. 144 of the 758 series are marked; the Tier 0.5 set isn't in that list and is never marked.
 
 ## Data
 
-`Data/SeriesData.lua` and `Data/QuestRewards.lua` are generated from Story Mode's `_Dev/forever-quest-series.csv` (758 Wowhead series of 2 or more steps) and `_Dev/forever-quest-rewards.csv` (each of their quests' XP, money, items, choices and reputation: EG Link's data, and Wowhead's quest list for what EG Link doesn't have; Story Mode's `_Dev/tools/quest-rewards.mjs` writes it):
+`Data/SeriesData.lua` and `Data/QuestRewards.lua` are generated from Story Mode's `_Dev/forever-quest-series.csv` (758 Wowhead series of 2 or more steps) and `_Dev/forever-quest-rewards.csv` (each of their quests' XP, money, items, choices and reputation: EG Link's data, Wowhead's quest list for what EG Link doesn't have, and Blizzard's Game Data API for what neither has; Story Mode's `_Dev/tools/quest-rewards.mjs` writes it):
 
     node tools/build-data.mjs ../StoryMode/_Dev/forever-quest-series.csv ../StoryMode/_Dev/forever-quest-rewards.csv
 
@@ -49,9 +49,9 @@ Quest names: the game's own once it knows them, else Wowhead's (or cmangos') Eng
 
 Quest rewards:
 
-- Data from [Efficient Games](https://efficient.games), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: only the series' quests and their reward fields are kept, XP and reputation are worked out as amounts (the game's XP table times the quest's multiplier, rounded as the server rounds it; the game's reputation table), and Wowhead's values fill what EG Link doesn't have.
+- Data from [Efficient Games](https://efficient.games), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: only the series' quests and their reward fields are kept, XP and reputation are worked out as amounts (the game's XP table times the quest's multiplier, rounded as the server rounds it; the game's reputation table), and Wowhead's values, then Blizzard's, fill what EG Link doesn't have.
 - From [Wowhead's WoW Forever database](https://www.wowhead.com/forever): the rewards of the 75 quests EG Link doesn't have, and a few item rewards and choices. They are facts about the game and a small part of Wowhead's list, used in a free addon as fair use.
-- The result was checked against Blizzard's Game Data API. None of the API's data is in Tales.
+- From Blizzard's Game Data API: the money of 13 quests and one item reward, which neither of the others has. It is used as free use in a free, non-commercial addon, with no claim on Blizzard's content. The rest was checked against the API.
 - World of Warcraft and its game data belong to Blizzard Entertainment. Tales is not affiliated with or endorsed by Blizzard, Efficient Games or Wowhead.
 
 ## Tests

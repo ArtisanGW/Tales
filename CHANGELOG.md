@@ -6,7 +6,8 @@
 - Quest XP is what the game pays: dungeon quests and others the game pays more for showed too little (The Defias Brotherhood: 6,200 XP, not 2,600), and XP is rounded as the game rounds it
 - The centaur clan quests of Desolace show the reputation lost with the other clan, next to the gain
 - Six quests no longer list an item the game no longer gives
-- Rewards now come from EG Link's open data (Efficient Games, CC BY 4.0), with Wowhead's for the quests it doesn't have
+- Rewards now come from EG Link's open data (Efficient Games, CC BY 4.0), with Wowhead's for the quests it doesn't have and Blizzard's for the little neither has
+- 13 quests show money they didn't before
 
 ## 1.2.0
 
