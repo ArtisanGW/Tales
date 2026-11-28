@@ -16,7 +16,7 @@ Needs QuestieDB (addon managers install it with Tales of the Old Roads): the map
   - An Options button, bottom right: closes the window and opens Options > AddOns > Tales of the Old Roads.
   - On a controller: D-pad, A to pick, B to close (its own focus; Select gives the game back, Select again comes back to the window, also over the map). A on a tale moves into the right side, on its map button (no tooltip opens): the D-pad goes down to its item rewards (tooltips) and scrolls; B goes back to the list.
 - The minimap button: click to open or close the window, drag it around the edge. Options > AddOns > Tales of the Old Roads hides it.
-- The map button: a square book button outside the map window's top-right corner, beside the Quests count, while the quest log is open. Click to open or close the window; it closes with the map. On a controller, the quest log starts on the focused quest, else the top one; D-pad right from a quest reaches the button.
+- The map button: a square treasure map button outside the map window's top-right corner, beside the Quests count, while the quest log is open. Click to open or close the window; it closes with the map. On a controller, the quest log starts on the focused quest, else the top one; D-pad right from a quest reaches the button.
 - Fewest steps (the game's slider right of the window's search box, 3 by default, up to the longest tale your character can do): tales with fewer steps are short, in the window's Short tab. 2 puts all tales in one list. Its last stop, T0.5, keeps only the Tier 0.5 set in the Tales tab.
 - The Tier 0.5 set: the Dungeon Set 2 quest line for your class, 29 steps from An Earnest Proposition.
 - Hide short tales (Options > AddOns > Tales of the Old Roads, off by default): the short tales out of the window and the quest log.
@@ -44,6 +44,10 @@ Where each quest's giver stands comes from QuestieDB (GPLv3), which Tales of the
 `Code/Data/TierSet.lua`, the Tier 0.5 (Dungeon Set 2) quest line that Wowhead's series list doesn't have, one tale per class and faction, comes from cmangos' Classic database (GPLv3, cmangos/classic-db `Full_DB`); from the Tales folder:
 
     node tools/build-tier-set.mjs <ClassicDB .sql.gz>
+
+The window's portrait is the game's world globe (`Interface\WorldMap\UI-World-Icon`) with our pencil trail and two red X marks over it: `Code/Media/portrait-trail.tga`, drawn by `tools/build-portrait-trail.py` (Python 3, Pillow; the same drawing on every run). Only the trail ships, the globe stays the game's own:
+
+    python3 tools/build-portrait-trail.py
 
 Quest names: the game's own once it knows them, else Wowhead's (or cmangos') English ones. Wowhead's data is used with Wowhead's permission, under GPL-3.0.
 

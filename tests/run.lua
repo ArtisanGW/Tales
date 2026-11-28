@@ -625,6 +625,11 @@ harness.settingChanged("Tales_listArt", 1)
 harness.settingChanged("Tales_pageArt", 1)
 check(detailPanel.art.atlas == "spellbook-background-evergreen-right", "back to the spellbook page")
 check(TalesFrame.title == "Tales of the Old Roads", "the title bar names the window")
+local portraitContainer = TalesFrame.PortraitContainer
+check(portraitContainer.portrait.file == "Interface\\WorldMap\\UI-World-Icon", "the portrait is the game's world globe")
+check(TalesFrame.portraitTrail.file == "Interface\\AddOns\\Tales\\Code\\Media\\portrait-trail"
+    and TalesFrame.portraitTrail.allPointsTo == portraitContainer.portrait
+    and TalesFrame.portraitTrail.mask == portraitContainer.CircleMask, "the pencil trail lies over the globe, inside its circle")
 check(TalesFrame.heading:GetText() == "Tales" and TalesFrame.heading.parent == listPanel,
     "\"Tales\" heads the list")
 if not TalesFrame:IsShown() then SlashCmdList.TALES("") end

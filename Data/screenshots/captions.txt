@@ -4,4 +4,4 @@
 04_tier-set.png: The Tier 0.5 set, at the slider's last stop
 05_dungeons.png: Dungeons: the tales that lead into one
 06_panel-art.png: Pick the game's own art for the list and the page
-07_waypoint-ui-pin.jpg: With Waypoint UI: the next quest giver marked, named after the quest
+07_waypoint-ui-pin.png: With Waypoint UI: the next quest giver marked, named after the quest

@@ -22,11 +22,11 @@ Azeroth's old roads were laid long before you set out on them, and each one carr
 
 Many quests are one chapter of a longer story, but the game never says which, or how far along you are. Tales of the Old Roads shows it: 757 tales for your faction and class, each step, where the next one starts, and what the whole tale pays.
 
-[![Support me on Ko-fi](https://images.weserv.nl/?url=storage.ko-fi.com/cdn/kofi5.png&h=36)](https://ko-fi.com/artisangw)
+[![Support me on Ko-fi](https://raw.githubusercontent.com/ArtisanGW/assets/main/kofi-button.png)](https://ko-fi.com/artisangw)
 
 **In your quest log:** a grey `2/15` after each quest that is a step of a tale. Its tooltip names the tale, its status (Trivial to Legendary, in the item quality colors) and the steps you've done.
 
-**The window:** /tales, the minimap button, the book button beside the map's quest log, or the addon compartment.
+**The window:** /tales, the minimap button, the treasure map button beside the map's quest log, or the addon compartment.
 - The tales you can do, started ones first, then by level
 - The game's dungeon icon after each tale that goes into a dungeon
 - The short tales in their own Short tab; Fewest steps (3 by default) sets which are short
