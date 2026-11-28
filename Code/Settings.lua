@@ -77,15 +77,15 @@ end
 function Settings_.Register()
     if not (Settings and Settings.RegisterVerticalLayoutCategory and Settings.RegisterAddOnSetting) then return end
     local layout
-    category, layout = Settings.RegisterVerticalLayoutCategory("Tales")
+    category, layout = Settings.RegisterVerticalLayoutCategory("Tales of the Old Roads")
     local minimapSetting = Settings.RegisterAddOnSetting(category, "Tales_showMinimapButton", "showMinimapButton", Settings_.Get(),
         Settings.VarType.Boolean, "Minimap button", Settings_.DEFAULTS.showMinimapButton)
-    Settings.CreateCheckbox(category, minimapSetting, "A button on the minimap's edge that opens the Tales window.\n\nOff, /tales or the AddOns menu opens it.")
+    Settings.CreateCheckbox(category, minimapSetting, "A button on the minimap's edge that opens Tales of the Old Roads.\n\nOff, /tales or the AddOns menu opens it.")
     Settings.SetOnValueChangedCallback("Tales_showMinimapButton", function() addon.MinimapButton.Refresh() end)
 
     local hideSetting = Settings.RegisterAddOnSetting(category, "Tales_hideShort", "hideShort", Settings_.Get(),
         Settings.VarType.Boolean, "Hide short tales", Settings_.DEFAULTS.hideShort)
-    Settings.CreateCheckbox(category, hideSetting, "Takes the tales under the Tales window's Fewest steps out of the window and the quest log.")
+    Settings.CreateCheckbox(category, hideSetting, "Takes the tales under the window's Fewest steps out of the window and the quest log.")
     Settings.SetOnValueChangedCallback("Tales_hideShort", taleChanged)
 
     local waypointUISetting = Settings.RegisterAddOnSetting(category, "Tales_waypointUIPin", "waypointUIPin",
@@ -95,7 +95,7 @@ function Settings_.Register()
         .. "Off, or without Waypoint UI, the game's own map pin.")
     if not WaypointUIInstalled() and layout and CreateSettingsButtonInitializer then
         layout:AddInitializer(CreateSettingsButtonInitializer(WAYPOINT_UI.TITLE, "Get the addon", ShowWaypointUILink,
-            "Waypoint UI: a beam in the world to your map pin.\n\nA separate addon; Tales works without it.", true))
+            "Waypoint UI: a beam in the world to your map pin.\n\nA separate addon; Tales of the Old Roads works without it.", true))
     end
 
     local function artSlider(key, label, artList, tip)

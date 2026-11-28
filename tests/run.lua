@@ -453,7 +453,7 @@ check(not TalesFrame:IsShown(), "the addon compartment entry closes it again")
 SlashCmdList.TALES("")
 local optionsButton = find(function(widget) return widget.template == "UIPanelButtonTemplate" and widget.text == "Options" end)
 optionsButton:Click()
-check(not TalesFrame:IsShown() and harness.openedOptions == "Tales", "the Options button closes the window and opens its Options page")
+check(not TalesFrame:IsShown() and harness.openedOptions == "Tales of the Old Roads", "the Options button closes the window and opens its Options page")
 
 -- The minimap button: on by default, opens and closes the window, stays where it's dragged.
 local minimapButton = _G.TalesMinimapButton
@@ -624,7 +624,7 @@ check(listPanel.art.file == "Interface\\Common\\bluemenu-main" and ornament.show
 harness.settingChanged("Tales_listArt", 1)
 harness.settingChanged("Tales_pageArt", 1)
 check(detailPanel.art.atlas == "spellbook-background-evergreen-right", "back to the spellbook page")
-check(TalesFrame.title == "Tales", "the title bar names the window")
+check(TalesFrame.title == "Tales of the Old Roads", "the title bar names the window")
 check(TalesFrame.heading:GetText() == "Tales" and TalesFrame.heading.parent == listPanel,
     "\"Tales\" heads the list")
 if not TalesFrame:IsShown() then SlashCmdList.TALES("") end

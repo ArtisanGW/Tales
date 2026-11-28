@@ -1,4 +1,8 @@
-# Tales
+# Tales of the Old Roads
+
+## 1.3.2
+
+- Tales is now Tales of the Old Roads: the window's title, the minimap and map button tooltips, the addon list and Options > AddOns. Your settings stay, and /tales still opens it
 
 ## 1.3.1
 
