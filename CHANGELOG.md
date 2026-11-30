@@ -1,6 +1,6 @@
 # Tales of the Old Roads
 
-## Unreleased
+## 1.5.0
 
 - Options > Text size, from 8 to 20 (12, the game's text size, by default), in place of Window size: the whole window grows or shrinks with it. Your Window size carries over
 - The window's small text (levels, progress, filters, step states, rewards, reputation) is now the game's normal text size
