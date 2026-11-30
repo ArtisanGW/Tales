@@ -48,7 +48,7 @@ Many quests are one chapter of a longer story, but the game never says which, or
 - Minimap button: on by default
 - Hide short tales: takes them out of the window and the quest log, off by default
 - Waypoint UI pin: with the Waypoint UI addon, Map pin goes through it, its beam named after the quest; off by default. Without Waypoint UI, a button gives its CurseForge link
-- Window size: 100% to 150%, the whole window bigger, text included
+- Text size: 8 to 20 (12 by default, the game's), the whole window with it
 - List art and Page art: the game's art behind the list and the steps
 
 The tales are Wowhead's quest series; the quest givers' places come from QuestieDB, which Tales of the Old Roads needs: your addon manager installs it too. Quest names are the game's own once it knows them.

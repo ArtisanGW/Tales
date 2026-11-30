@@ -7,13 +7,16 @@
 --   hideShort: the short tales out of the window and the quest log (Tale.lua; off).
 --   waypointUIPin: the Map pin goes through Waypoint UI's API (its beam named after the
 --     quest) when Waypoint UI is there (Tale.ShowPlace; off).
---   windowScale: the window's size in percent, all of it scaled (Window.ApplyScale; 100).
+--   textSize: the window's text size, 8 to 20; the whole window scales with it, so
+--     nothing overlaps: at 12, the game's text size, it is as built (Window.ApplyScale; 12).
+--     1.4.0 kept windowScale (100 to 150%) instead: Get turns it into the same text size.
 --   listArt, pageArt: the art behind the window's list and steps, a PanelArt.LIST_ART
 --     and PAGE_ART index (Window.ShowArt; 1, the communities list and the spellbook page).
 local _, addon = ...
 local Settings_ = {
     DEFAULTS = { showMinimapButton = true, fewestSteps = 3, hideShort = false, waypointUIPin = false,
-        windowScale = 100, listArt = 1, pageArt = 1 },
+        textSize = 12, listArt = 1, pageArt = 1 },
+    TEXT_SIZE_LOWEST = 8, TEXT_SIZE_HIGHEST = 20,
 }
 addon.Settings = Settings_
 
@@ -46,6 +49,10 @@ local function ShowWaypointUILink()
 end
 
 function Settings_.Get()
+    if TalesDB.windowScale then
+        TalesDB.textSize = TalesDB.textSize or math.floor(TalesDB.windowScale * Settings_.DEFAULTS.textSize / 100 + 0.5)
+        TalesDB.windowScale = nil
+    end
     for key, defaultValue in pairs(Settings_.DEFAULTS) do
         if TalesDB[key] == nil then TalesDB[key] = defaultValue end
     end
@@ -99,15 +106,14 @@ function Settings_.Register()
             "Waypoint UI: a beam in the world to your map pin.\n\nA separate addon; Tales of the Old Roads works without it.", true))
     end
 
-    local scaleSetting = Settings.RegisterAddOnSetting(category, "Tales_windowScale", "windowScale", Settings_.Get(),
-        Settings.VarType.Number, "Window size", Settings_.DEFAULTS.windowScale)
-    local scaleOptions = Settings.CreateSliderOptions(100, 150, 5)
-    scaleOptions:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, function(value)
-        return math.floor(value + 0.5) .. "%"
-    end)
-    Settings.CreateSlider(category, scaleSetting, scaleOptions,
-        "Makes the whole Tales window bigger, text included.\n\nWith a mouse, its bottom right corner also drags it wider or taller.")
-    Settings.SetOnValueChangedCallback("Tales_windowScale", function() addon.Window.ApplyScale() end)
+    local textSizeSetting = Settings.RegisterAddOnSetting(category, "Tales_textSize", "textSize", Settings_.Get(),
+        Settings.VarType.Number, "Text size", Settings_.DEFAULTS.textSize)
+    local textSizeOptions = Settings.CreateSliderOptions(Settings_.TEXT_SIZE_LOWEST, Settings_.TEXT_SIZE_HIGHEST, 1)
+    textSizeOptions:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right)
+    Settings.CreateSlider(category, textSizeSetting, textSizeOptions,
+        "The size of the Tales window and its text. 12 is the game's text size.\n\n"
+        .. "With a mouse, the window's bottom right corner also drags it wider or taller.")
+    Settings.SetOnValueChangedCallback("Tales_textSize", function() addon.Window.ApplyScale() end)
 
     local function artSlider(key, label, artList, tip)
         local setting = Settings.RegisterAddOnSetting(category, "Tales_" .. key, key, Settings_.Get(),
