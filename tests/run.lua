@@ -61,14 +61,14 @@ end
 
 -- Where a quest's giver stands, read from QuestieDB (its LibQuestieDB API).
 do
-    local function freshQuestGivers(data)
+    local function freshQuestieData(data)
         harness.questieDB = data
         local addon = {}
-        assert(loadfile("Code/QuestGivers.lua"))("Tales", addon)
-        return addon.QuestGivers
+        assert(loadfile("Code/QuestieData.lua"))("Tales", addon)
+        return addon.QuestieData
     end
     harness.faction = "Horde"
-    local questGivers = freshQuestGivers({ contract = 4,
+    local questieData = freshQuestieData({ contract = 4,
         quests = {
             [1] = { starters = { { 10, 11 } }, zone = 1519 },          -- Alliance giver first in the list
             [2] = { starters = { { 20 } }, zone = 1519 },              -- giver in two areas
@@ -88,19 +88,19 @@ do
         areas = { [1] = 1426, [1519] = 1453, [1637] = 1454, [1581] = 1415, [2257] = 1426 },
         overrides = { [2257] = 0 },
     })
-    local place = questGivers.Place(1)
+    local place = questieData.Place(1)
     check(place.uiMapID == 1454 and place.x == 0.4 and place.y == 0.6, "a Horde player gets the giver friendly to the Horde")
-    place = questGivers.Place(2)
+    place = questieData.Place(2)
     check(place.uiMapID == 1454 and place.x == 0.2 and place.y == 0.3, "a giver in two areas: the zone QuestieDB says it stands in")
-    place = questGivers.Place(3)
+    place = questieData.Place(3)
     check(place.uiMapID == 1453 and place.x == 0.25 and place.y == 0.75, "an object that starts the quest has a place too")
-    check(questGivers.Place(4) == nil and questGivers.Place(5) == nil and questGivers.Place(6) == nil and questGivers.Place(99) == nil,
+    check(questieData.Place(4) == nil and questieData.Place(5) == nil and questieData.Place(6) == nil and questieData.Place(99) == nil,
         "no place inside an instance, for an item, in a hidden area or for a quest QuestieDB doesn't know")
     harness.faction = "Alliance"
-    check(questGivers.Place(1).uiMapID == 1453, "an Alliance player gets the Alliance giver")
-    questGivers = freshQuestGivers({ contract = 3, quests = { [1] = { starters = { { 10 } } } },
+    check(questieData.Place(1).uiMapID == 1453, "an Alliance player gets the Alliance giver")
+    questieData = freshQuestieData({ contract = 3, quests = { [1] = { starters = { { 10 } } } },
         npcs = { [10] = { spawns = { [1519] = { { 50, 50 } } }, friendly = "AH" } }, objects = {}, areas = { [1519] = 1453 }, overrides = {} })
-    check(questGivers.Place(1) == nil, "a QuestieDB too old for Tales' API version: no places")
+    check(questieData.Place(1) == nil, "a QuestieDB too old for Tales' API version: no places")
 end
 
 local function tale(name, status, faction, classes, level, minLevel, zoneID, steps)
@@ -174,6 +174,28 @@ check(#harness.tooltipLines == 3, "the tooltip hook is added once per button")
 harness.done[6] = true
 local info = addon.Tale.Info(addon.Tale.Find(1).tale, {})
 check(info.stepsDone == 2 and info.nextStep == 2 and info.started, "steps done count either quest of a step; next is the first not done")
+
+-- Steps the player can't take are skipped: a breadcrumb once its quest is done
+-- or in the log (the player came by another road), a quest for other races.
+do
+    local quests = harness.questieDB.quests
+    harness.raceID = 2
+    quests[860] = { breadcrumbFor = 844, races = 8589934770 }   -- Horde, Blood Elves left out
+    quests[900] = { races = 32 }                                -- Tauren only
+    local crossroads = tale("Crossroads", "routine", "Horde", {}, 10, 10, 17, { { 860 }, { 844 }, { 845 }, { 900 } })
+    info = addon.Tale.Info(crossroads, {})
+    check(info.nextStep == 1 and info.stepCount == 3 and addon.Tale.StepState(crossroads.steps[4], {}) == "skipped",
+        "an Orc skips the Tauren quest; the breadcrumb is next while its quest isn't taken")
+    info = addon.Tale.Info(crossroads, { [844] = { complete = false } })
+    check(addon.Tale.StepState(crossroads.steps[1], { [844] = {} }) == "skipped" and info.nextStep == 2 and info.stepCount == 2,
+        "the breadcrumb is skipped once its quest is in the log")
+    harness.done[844], harness.done[845] = true, true
+    info = addon.Tale.Info(crossroads, {})
+    check(info.finished and info.stepsDone == 2 and info.stepCount == 2, "the other steps done: the tale is finished")
+    harness.raceID = 6
+    check(addon.Tale.StepState(crossroads.steps[4], {}) == nil, "a Tauren can take the Tauren quest")
+    harness.raceID, harness.done[844], harness.done[845], quests[860], quests[900] = nil, nil, nil, nil, nil
+end
 for _, questID in ipairs({ 40, 41, 42 }) do harness.done[questID] = true end
 harness.log = { 21 }
 check(addon.Tale.Info(TALES[5], addon.Tale.QuestsInLog()).started, "a quest of it in the log starts a tale")
@@ -294,6 +316,13 @@ local stepTwo = stepText(2).parent
 check(stepTwo.state:GetText() == "Next", "the first step not done is next")
 check(stepText(1).parent.state:GetText() == "Done", "a done step says so")
 check(stepText(4).parent.state:GetText() == "", "a later step has no state")
+harness.questieDB.quests[7] = { races = 32 }
+harness.fire("QUEST_LOG_UPDATE")
+harness.runTimers()
+check(stepText(4).parent.state:GetText() == "Skipped" and stepText(4).parent.state.font == "GameFontDisableSmall",
+    "a step the player can't take says Skipped, in grey")
+check(find(function(widget) return type(widget.text) == "string" and widget.text:find("%d/3 done") end) ~= nil, "a skipped step leaves the count")
+harness.questieDB.quests[7] = nil
 harness.log = { 4 }; harness.complete[4] = true
 harness.fire("QUEST_LOG_UPDATE")
 harness.runTimers()

@@ -37,6 +37,7 @@ function Widget:GetStringHeight() local _, breaks = (self.text or ""):gsub("\n",
 function Widget:SetTexture(file) self.file, self.atlas = file, nil end
 function Widget:GetFrameLevel() return 1 end
 function Widget:SetAtlas(atlas) self.atlas, self.file = atlas, nil end
+function Widget:SetFontObject(font) self.font = font end
 function Widget:SetTextColor(red, green, blue) self.color = { r = red, g = green, b = blue } end
 function Widget:SetScript(name, handler) self.scripts[name] = handler end
 function Widget:GetScript(name) return self.scripts[name] end
@@ -330,13 +331,15 @@ Settings = {
 }
 UnitFactionGroup = function() return harness.faction end
 UnitClass = function() return "Warrior", harness.class end
+UnitRace = function() return "Race", "Race", harness.raceID or 1 end
 UnitLevel = function() return harness.level end
 GetRealZoneText = function() return harness.zone end
 SlashCmdList = {}
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, message) harness.chat[#harness.chat + 1] = message end }
 
 -- QuestieDB as Tales reads it (LibQuestieDB, contract 4), from harness.questieDB:
--- quests [id] = { starters = { npcIDs, objectIDs }, zone }, npcs and objects
+-- quests [id] = { starters = { npcIDs, objectIDs }, zone, races = mask,
+-- breadcrumbFor = questID }, npcs and objects
 -- [id] = { spawns = { [areaID] = { { x, y } } }, zone, friendly = "A"|"H"|"AH" },
 -- areas and overrides [areaID] = uiMapID, as Lua source like QuestieDB keeps them.
 local function luaSource(list)
@@ -352,7 +355,9 @@ local function field(kind, name)
 end
 LibQuestieDB = {
     RequireContract = function(required) return required <= harness.questieDB.contract end,
-    Quest = { startedBy = field("quests", "starters"), zoneOrSort = field("quests", "zone") },
+    Quest = { startedBy = field("quests", "starters"), zoneOrSort = field("quests", "zone"),
+        requiredRaces = field("quests", "races"), breadcrumbForQuestId = field("quests", "breadcrumbFor") },
+    Enum = { raceMaskById = { [1] = 1, [2] = 2, [6] = 32, [96] = 8589934592 } },
     Npc = { spawns = field("npcs", "spawns"), zoneID = field("npcs", "zone"), friendlyToFaction = field("npcs", "friendly") },
     Object = { spawns = field("objects", "spawns"), zoneID = field("objects", "zone") },
     Support = { Get = function(moduleName)

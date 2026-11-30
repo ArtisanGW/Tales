@@ -1,7 +1,7 @@
 // Writes Code/Data/TierSet.lua: the Tier 0.5 (Dungeon Set 2) quest line, one tale
 // per class and faction, which Wowhead's series list doesn't have. The quests,
 // their order and rewards come from cmangos' Classic database (GPLv3). Where
-// each quest's giver stands comes from QuestieDB in the game (Code/QuestGivers.lua).
+// each quest's giver stands comes from QuestieDB in the game (Code/QuestieData.lua).
 //
 //   node tools/build-tier-set.mjs <ClassicDB .sql.gz>
 //

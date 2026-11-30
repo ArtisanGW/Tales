@@ -1,5 +1,9 @@
 # Tales of the Old Roads
 
+## Unreleased
+
+- Steps you can't take show as Skipped, in grey, and leave the count: a quest only other races get, or one that only points you to a quest you already took another way (like Sergra Darkthorn when you came by Crossroads Conscription). A tale with only those left is done
+
 ## 1.3.3
 
 - The window's portrait is now the world globe with a pencil trail across its continents to two red X marks, in place of the book

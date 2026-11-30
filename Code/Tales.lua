@@ -14,7 +14,7 @@
 --   Data/TierSet.lua        generated: the Tier 0.5 quest line
 --   KeyLegend.lua           the bar of controller keys, drawn like the game's own
 --   ControllerFocus.lua     the window's own controller focus
---   QuestGivers.lua         where a quest's giver stands, from QuestieDB
+--   QuestieData.lua         what QuestieDB knows of a quest: giver, breadcrumb, races
 --   Tale.lua                which tale a quest belongs to, and how far you are
 --   QuestLogTags.lua        quest log: "2/15" after each tale step's title
 --   Browse.lua              the window's list: your tales, filtered and in order

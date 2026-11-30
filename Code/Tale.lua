@@ -74,8 +74,17 @@ function Tale.QuestsInLog()
     return inLog
 end
 
--- "done", "turnin" (in the log and complete), "inlog", or nil. Any one quest
--- of a step completes it.
+-- The player can't take the quest: QuestieDB says their race can't, or it's
+-- a breadcrumb to a quest already done or in the log (the game closes a
+-- breadcrumb then, as when the player came by another road).
+local function cannotTake(questID, inLog)
+    if not addon.QuestieData.ForPlayerRace(questID) then return true end
+    local target = addon.QuestieData.BreadcrumbTarget(questID)
+    return target ~= nil and (isQuestDone(target) or inLog[target] ~= nil)
+end
+
+-- "done", "turnin" (in the log and complete), "inlog", "skipped" (none of
+-- its quests can be taken), or nil. Any one quest of a step completes it.
 function Tale.StepState(step, inLog)
     local state
     for _, questID in ipairs(step) do
@@ -87,18 +96,25 @@ function Tale.StepState(step, inLog)
             state = "inlog"
         end
     end
-    return state
+    if state then return state end
+    for _, questID in ipairs(step) do
+        if not cannotTake(questID, inLog) then return nil end
+    end
+    return "skipped"
 end
 
--- Steps done, the first step not done (nil once finished), and whether the
--- player has started it (a step done or one in the log).
+-- Steps done, the steps the player can do (stepCount: the skipped ones left
+-- out), the first step neither done nor skipped (nil once finished), and
+-- whether the player has started it (a step done or one in the log).
 function Tale.Info(tale, inLog)
-    local info = { stepsDone = 0, started = false }
+    local info = { stepsDone = 0, stepCount = #tale.steps, started = false }
     for stepNumber, step in ipairs(tale.steps) do
         local state = Tale.StepState(step, inLog)
         if state == "done" then
             info.stepsDone = info.stepsDone + 1
             info.started = true
+        elseif state == "skipped" then
+            info.stepCount = info.stepCount - 1
         else
             if state then info.started = true end
             info.nextStep = info.nextStep or stepNumber
@@ -134,17 +150,18 @@ local function stepRewards(step)
     end
 end
 
--- A tale's rewards: the XP and money of all its steps, each item with its
--- step (choices: how many the step offers to pick from), and the reputation
--- by faction, most first, with what the steps not done yet still give
--- (amountLeft).
+-- A tale's rewards: the XP and money of its steps (the skipped ones left
+-- out), each item with its step (choices: how many the step offers to pick
+-- from), and the reputation by faction, most first, with what the steps not
+-- done yet still give (amountLeft).
 function Tale.Rewards(tale, inLog)
     local rewards = { xp = 0, money = 0, items = {}, reputation = {} }
     local reputationByFaction, reputationLeftByFaction = {}, {}
     for stepNumber, step in ipairs(tale.steps) do
         local quest = stepRewards(step)
-        if quest then
-            local stepDone = Tale.StepState(step, inLog) == "done"
+        local state = Tale.StepState(step, inLog)
+        if quest and state ~= "skipped" then
+            local stepDone = state == "done"
             rewards.xp = rewards.xp + (quest.xp or 0)
             rewards.money = rewards.money + (quest.money or 0)
             for _, item in ipairs(quest.items or {}) do
@@ -235,7 +252,7 @@ function Tale.StandingReached(standing, gain)
 end
 
 -- Where the tale goes on: its next step's quest when it's in the log, else
--- where that step's quest giver stands, from QuestieDB (addon.QuestGivers).
+-- where that step's quest giver stands, from QuestieDB (addon.QuestieData).
 -- nil when it's done, or QuestieDB has no place the game can pin.
 function Tale.NextPlace(tale, info, inLog)
     local step = info.nextStep and tale.steps[info.nextStep]
@@ -244,7 +261,7 @@ function Tale.NextPlace(tale, info, inLog)
         if inLog[questID] then return { questID = questID } end
     end
     for _, questID in ipairs(step) do
-        local place = addon.QuestGivers.Place(questID)
+        local place = addon.QuestieData.Place(questID)
         if place and C_Map.CanSetUserWaypointOnMap(place.uiMapID) then
             place.name = Tale.QuestName(tale, questID)
             return place

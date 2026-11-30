@@ -16,7 +16,7 @@ Code/Data/DungeonQuests.lua
 Code/Data/TierSet.lua
 Code/KeyLegend.lua
 Code/ControllerFocus.lua
-Code/QuestGivers.lua
+Code/QuestieData.lua
 Code/Tale.lua
 Code/QuestLogTags.lua
 Code/Browse.lua
