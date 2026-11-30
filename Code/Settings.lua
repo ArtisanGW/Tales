@@ -7,12 +7,13 @@
 --   hideShort: the short tales out of the window and the quest log (Tale.lua; off).
 --   waypointUIPin: the Map pin goes through Waypoint UI's API (its beam named after the
 --     quest) when Waypoint UI is there (Tale.ShowPlace; off).
+--   windowScale: the window's size in percent, all of it scaled (Window.ApplyScale; 100).
 --   listArt, pageArt: the art behind the window's list and steps, a PanelArt.LIST_ART
 --     and PAGE_ART index (Window.ShowArt; 1, the communities list and the spellbook page).
 local _, addon = ...
 local Settings_ = {
     DEFAULTS = { showMinimapButton = true, fewestSteps = 3, hideShort = false, waypointUIPin = false,
-        listArt = 1, pageArt = 1 },
+        windowScale = 100, listArt = 1, pageArt = 1 },
 }
 addon.Settings = Settings_
 
@@ -97,6 +98,16 @@ function Settings_.Register()
         layout:AddInitializer(CreateSettingsButtonInitializer(WAYPOINT_UI.TITLE, "Get the addon", ShowWaypointUILink,
             "Waypoint UI: a beam in the world to your map pin.\n\nA separate addon; Tales of the Old Roads works without it.", true))
     end
+
+    local scaleSetting = Settings.RegisterAddOnSetting(category, "Tales_windowScale", "windowScale", Settings_.Get(),
+        Settings.VarType.Number, "Window size", Settings_.DEFAULTS.windowScale)
+    local scaleOptions = Settings.CreateSliderOptions(100, 150, 5)
+    scaleOptions:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, function(value)
+        return math.floor(value + 0.5) .. "%"
+    end)
+    Settings.CreateSlider(category, scaleSetting, scaleOptions,
+        "Makes the whole Tales window bigger, text included.\n\nWith a mouse, its bottom right corner also drags it wider or taller.")
+    Settings.SetOnValueChangedCallback("Tales_windowScale", function() addon.Window.ApplyScale() end)
 
     local function artSlider(key, label, artList, tip)
         local setting = Settings.RegisterAddOnSetting(category, "Tales_" .. key, key, Settings_.Get(),

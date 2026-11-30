@@ -1,7 +1,8 @@
 # Tales of the Old Roads
 
-## Unreleased
+## 1.4.0
 
+- The window can be bigger: drag its bottom right corner wider or taller (the size is kept), or set Options > Window size, up to 150%, text included
 - Steps you can't take show as Skipped, in grey, and leave the count: a quest only other races get, or one that only points you to a quest you already took another way (like Sergra Darkthorn when you came by Crossroads Conscription). A tale with only those left is done
 
 ## 1.3.3
