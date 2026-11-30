@@ -31,6 +31,16 @@ function Widget:GetText() return self.text end
 function Widget:GetStringWidth() return #(self.text or "") * 6 end
 function Widget:GetUnboundedStringWidth() return #(self.text or "") * 6 end
 function Widget:SetWidth(width) self.width = width end
+-- As in the game, a new size fires OnSizeChanged.
+function Widget:SetSize(width, height)
+    local changed = width ~= self.width or height ~= self.height
+    self.width, self.height = width, height
+    if changed and self.scripts.OnSizeChanged then self.scripts.OnSizeChanged(self, width, height) end
+end
+function Widget:GetSize() return self.width, self.height end
+function Widget:GetWidth() return self.width end
+function Widget:GetHeight() return self.height end
+function Widget:SetScale(scale) self.scale = scale end
 function Widget:SetEnabled(enabled) self.disabled = not enabled end
 function Widget:IsEnabled() return not self.disabled end
 function Widget:GetStringHeight() local _, breaks = (self.text or ""):gsub("\n", ""); return (breaks + 1) * 12 end
@@ -103,6 +113,7 @@ CreateFramePool = function(kind, parent, _, _, _, postCreate)
     return pool
 end
 UIParent = widget("Frame")
+UIParent.width, UIParent.height = 1920, 1080
 GetScreenWidth = function() return 1600 end
 -- Every widget sits at the screen's left edge unless a test moves it.
 function Widget:GetLeft() return 0 end

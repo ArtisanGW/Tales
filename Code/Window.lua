@@ -12,14 +12,19 @@
 -- On a controller, A on a tale moves the focus into the right side, on its
 -- map button (no tooltip opens); the D-pad goes down to the item rewards and
 -- scrolls; B brings it back to the list.
--- It can be dragged by its title; where it was left is kept. Opened while the
+-- It can be dragged by its title; where it was left is kept. Its bottom
+-- right corner holds the game's resize grip (PanelResizeButtonTemplate):
+-- wider gives the steps more room, taller shows more tales; the size is kept.
+-- Options > Window size scales all of it (Settings.lua). Opened while the
 -- map is open, it closes with the map. Its Options button opens Options >
 -- AddOns > Tales.
 local _, addon = ...
 local Window = {}
 addon.Window = Window
 
+-- The smallest size, and the size it opens at until resized.
 local WIDTH, HEIGHT = 700, 544
+local RESIZE_GRIP_SIZE = 16
 local LIST_WIDTH = 340
 -- The header, top to bottom: the filters, the search box (Fewest steps on its right).
 local FILTERS_TOP, SEARCH_TOP = 30, 58
@@ -55,7 +60,20 @@ local function savePosition()
     saved().position = { point = point, relativePoint = relativePoint, x = x, y = y }
 end
 
+-- The size it was left at, the scale picked in the Options, and the
+-- grip's largest size: the screen, at that scale.
+local function sizeWindow()
+    local scale = addon.Settings.Get().windowScale / 100
+    local maxWidth, maxHeight = UIParent:GetWidth() / scale, UIParent:GetHeight() / scale
+    frame.resizeGrip.maxWidth, frame.resizeGrip.maxHeight = maxWidth, maxHeight
+    frame:SetScale(scale)
+    local size = saved().size
+    frame:SetSize(math.min(math.max(size and size.width or WIDTH, WIDTH), maxWidth),
+        math.min(math.max(size and size.height or HEIGHT, HEIGHT), maxHeight))
+end
+
 local function placeWindow()
+    sizeWindow()
     frame:ClearAllPoints()
     local position = saved().position
     if position then
@@ -224,12 +242,37 @@ local function buildList()
     frame.count:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 14, 11)
 end
 
+-- The picked tale's side: what the list and the window's edges leave.
+local function detailWidth(windowWidth)
+    return windowWidth - LIST_WIDTH - 22
+end
+
 local function buildDetail()
     local inset = CreateFrame("Frame", nil, frame, "InsetFrameTemplate")
     inset:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -8, 30)
     addon.PanelArt.Page(inset)
     frame.detail = inset
-    addon.TaleDetail.Build(inset, WIDTH - LIST_WIDTH - 22)
+    addon.TaleDetail.Build(inset, detailWidth(WIDTH))
+end
+
+-- The game's resize grip, as on its chat windows. While it drags, only the
+-- picked tale's side is laid out again; the size is kept when it's let go.
+local function buildResizeGrip()
+    frame:SetResizable(true)
+    frame:SetScript("OnSizeChanged", function(_, width)
+        addon.TaleDetail.SetWidth(detailWidth(width))
+        if frame:IsShown() then addon.TaleDetail.Show(pickedTale) end
+    end)
+    local grip = CreateFrame("Button", nil, frame, "PanelResizeButtonTemplate")
+    grip:SetSize(RESIZE_GRIP_SIZE, RESIZE_GRIP_SIZE)
+    grip:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -2, 2)
+    grip:Init(frame, WIDTH, HEIGHT)
+    frame.onResizeStopCallback = function()
+        local width, height = frame:GetSize()
+        saved().size = { width = width, height = height }
+        return true
+    end
+    frame.resizeGrip = grip
 end
 
 -- The game's top tabs (PanelTopTabButtonTemplate, as in its macro window)
@@ -314,12 +357,12 @@ local function showTabs()
     frame.detail:SetPoint("TOPLEFT", frame, "TOPLEFT", 8 + LIST_WIDTH + 6, -top)
 end
 
--- Bottom right, as the game's Exit in its macro window. It closes the window
+-- Bottom right, as the game's Exit in its macro window, left of the resize grip. It closes the window
 -- first: open, its controller focus would keep the buttons from the Options.
 local function buildOptionsButton()
     local button = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     button:SetSize(80, 22)
-    button:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -5, 4)
+    button:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -5 - RESIZE_GRIP_SIZE, 4)
     button:SetText("Options")
     button:SetScript("OnClick", function()
         frame:Hide()
@@ -365,6 +408,7 @@ local function build()
     buildDetail()
     buildTabs()
     buildOptionsButton()
+    buildResizeGrip()
     Window.ShowArt()
     controllerFocus = addon.ControllerFocus.New(frame, { firstControl = firstListRow, areas = { frame.detail } })
     if WorldMapFrame and not WorldMapFrame:IsForbidden() then
@@ -383,6 +427,13 @@ function Window.ShowArt()
     local pageArt = addon.PanelArt.PAGE_ART[math.floor(settings.pageArt + 0.5)] or addon.PanelArt.PAGE_ART[1]
     addon.PanelArt.Show(frame.list, listArt)
     addon.PanelArt.Show(frame.detail, pageArt)
+end
+
+-- Options > Window size changed.
+function Window.ApplyScale()
+    if not frame then return end
+    sizeWindow()
+    Window.Refresh()
 end
 
 function Window.Refresh()

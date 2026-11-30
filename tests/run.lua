@@ -624,6 +624,30 @@ check(listPanel.art.file == "Interface\\Common\\bluemenu-main" and ornament.show
 harness.settingChanged("Tales_listArt", 1)
 harness.settingChanged("Tales_pageArt", 1)
 check(detailPanel.art.atlas == "spellbook-background-evergreen-right", "back to the spellbook page")
+
+-- Window size: the game's resize grip in the corner, and Options > Window size.
+check(TalesFrame.width == 700 and TalesFrame.height == 544 and TalesFrame.scale == 1, "the window opens at 700 x 544, unscaled")
+local grip = TalesFrame.resizeGrip
+check(grip.template == "PanelResizeButtonTemplate" and grip.maxWidth == 1920 and grip.maxHeight == 1080,
+    "the game's resize grip, as large as the screen")
+local detailContent = TalesDetailScroll.children[1]
+local narrowContent = detailContent.width
+TalesFrame:SetSize(900, 700)
+check(detailContent.width == narrowContent + 200, "a wider window gives the steps the room")
+TalesFrame.onResizeStopCallback()
+check(TalesDB.size.width == 900 and TalesDB.size.height == 700, "the size is kept once the grip is let go")
+local scaleSlider = harness.sliders["Window size"]
+check(scaleSlider.minValue == 100 and scaleSlider.maxValue == 150 and scaleSlider.formatter(120) == "120%" and TalesDB.windowScale == 100,
+    "Window size: 100% to 150%, 100% by default")
+harness.settingChanged("Tales_windowScale", 150)
+check(TalesFrame.scale == 1.5 and grip.maxWidth == 1280 and grip.maxHeight == 720 and TalesFrame.height == 700,
+    "150%: the window scales, and can't grow past the screen")
+TalesDB.size = { width = 2000, height = 300 }
+harness.settingChanged("Tales_windowScale", 100)
+check(TalesFrame.width == 1920 and TalesFrame.height == 544, "a kept size past the screen or under the smallest is brought back in")
+TalesDB.size = nil
+harness.settingChanged("Tales_windowScale", 100)
+check(TalesFrame.width == 700 and detailContent.width == narrowContent, "no kept size: back to 700 x 544")
 check(TalesFrame.title == "Tales of the Old Roads", "the title bar names the window")
 local portraitContainer = TalesFrame.PortraitContainer
 check(portraitContainer.portrait.file == "Interface\\WorldMap\\UI-World-Icon", "the portrait is the game's world globe")

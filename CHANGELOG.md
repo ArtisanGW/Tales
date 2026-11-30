@@ -1,5 +1,9 @@
 # Tales of the Old Roads
 
+## Unreleased
+
+- The window can be bigger: drag its bottom right corner wider or taller (the size is kept), or set Options > Window size, up to 150%, text included
+
 ## 1.3.3
 
 - The window's portrait is now the world globe with a pencil trail across its continents to two red X marks, in place of the book

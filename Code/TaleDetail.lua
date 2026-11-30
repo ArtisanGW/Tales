@@ -106,19 +106,26 @@ local function sectionLines()
     return lines
 end
 
+-- The pane's width changed (the window's resize grip): its text and items
+-- fit the new width on the next Show.
+function TaleDetail.SetWidth(width)
+    contentWidth = width - PAGE_INSET_LEFT - 26
+    content:SetWidth(contentWidth)
+    pane.titleWidth = width - 2 * addon.PanelArt.HEADING_INSET
+end
+
 -- Builds the pane inside parent (an inset frame) of the given width.
 function TaleDetail.Build(parent, width)
     pane = parent
     scroll = CreateFrame("ScrollFrame", "TalesDetailScroll", pane, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", PAGE_INSET_LEFT, -addon.PanelArt.BELOW_HEADING)
     scroll:SetPoint("BOTTOMRIGHT", -26, 4)
-    contentWidth = width - PAGE_INSET_LEFT - 26
     content = CreateFrame("Frame", nil, scroll)
-    content:SetSize(contentWidth, STEP_HEIGHT)
+    content:SetHeight(STEP_HEIGHT)
     scroll:SetScrollChild(content)
 
     pane.title = addon.PanelArt.Heading(pane)
-    pane.titleWidth = width - 2 * addon.PanelArt.HEADING_INSET
+    TaleDetail.SetWidth(width)
     content.description = content:CreateFontString(nil, "ARTWORK", "GameFontBlackSmall")
     content.description:SetPoint("TOPLEFT", TEXT_LEFT, 0)
     content.description:SetPoint("RIGHT", -4, 0)
