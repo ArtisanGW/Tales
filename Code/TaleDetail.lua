@@ -32,7 +32,7 @@ local STATE_ICON = {
     inlog = "Interface\\GossipFrame\\IncompleteQuestIcon",
     next = "Interface\\GossipFrame\\AvailableQuestIcon",
 }
-local STATE_LABEL = { done = "Done", turnin = "Turn in", inlog = "In log", next = "Next" }
+local STATE_LABEL = { done = "Done", turnin = "Turn in", inlog = "In log", next = "Next", skipped = "Skipped" }
 local LEVEL_UP_ARROW = "bags-greenarrow"   -- the game's arrow on an upgrade in the bags
 local LEVEL_UP_ARROW_SIZE = 12
 local REPUTATION_ROW_HEIGHT = 14
@@ -150,10 +150,13 @@ local function showStep(row, tale, stepNumber, info, inLog)
     local step = tale.steps[stepNumber]
     local state = addon.Tale.StepState(step, inLog)
     if not state and stepNumber == info.nextStep then state = "next" end
+    -- A skipped step is greyed like a step still ahead, with no icon.
+    local active = state ~= nil and state ~= "skipped"
     row.icon:SetTexture(STATE_ICON[state])
-    row.icon:SetShown(state ~= nil)
+    row.icon:SetShown(active)
     row.name:SetText(stepNumber .. ". " .. stepName(tale, step))
-    if state then row.name:SetFontObject("GameFontBlack") else row.name:SetFontObject("GameFontDisable") end
+    row.name:SetFontObject(active and "GameFontBlack" or "GameFontDisable")
+    row.state:SetFontObject(state == "skipped" and "GameFontDisableSmall" or "GameFontBlackSmall")
     row.state:SetText(STATE_LABEL[state] or "")
     row:Show()
 end
@@ -311,7 +314,7 @@ function TaleDetail.Show(tale)
     local lines = { ("%s, %d steps, level %d"):format(addon.Tale.STATUS_LABEL[tale.status], #tale.steps, tale.level) }
     local zone = addon.Tale.ZoneName(tale)
     if zone ~= "" then lines[#lines + 1] = "Starts in " .. zone end
-    lines[#lines + 1] = ("%d/%d done"):format(info.stepsDone, #tale.steps)
+    lines[#lines + 1] = ("%d/%d done"):format(info.stepsDone, info.stepCount)
     content.description:SetText(table.concat(lines, "\n"))
     for stepNumber = #content.steps + 1, #tale.steps do content.steps[stepNumber] = buildStepRow(stepNumber) end
     for stepNumber = 1, #tale.steps do showStep(content.steps[stepNumber], tale, stepNumber, info, inLog) end

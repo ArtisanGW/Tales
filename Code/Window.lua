@@ -93,7 +93,7 @@ end
 
 local function progressText(tale, info)
     if info.finished then return "|cff9d9d9dDone|r" end
-    if info.started then return ("%d/%d"):format(info.stepsDone, #tale.steps) end
+    if info.started then return ("%d/%d"):format(info.stepsDone, info.stepCount) end
     if tale.minLevel > UnitLevel("player") then return ("|cffff2020Level %d|r"):format(tale.minLevel) end
     return ("|cff9d9d9d%d steps|r"):format(#tale.steps)
 end

@@ -2,7 +2,7 @@
 
 Every WoW Forever quest chain as a tale (Wowhead's quest series): a window to browse them, and their steps in the game's own quest log.
 
-Needs QuestieDB (addon managers install it with Tales of the Old Roads): the map pins on quest givers come from it.
+Needs QuestieDB (addon managers install it with Tales of the Old Roads): the map pins on quest givers come from it, and which steps your race or road skips.
 
 - The window (`/tales`, the minimap button, the map button or the addon compartment): the tales you can do, started ones first, then by level.
   - The game's dungeon icon after the name of a tale that goes into a dungeon (one of its quests has the game's Dungeon tag).
@@ -35,7 +35,7 @@ Only the tales your faction and class can do are used. A quest in several tales 
 
     node tools/build-data.mjs ../StoryMode/_Dev/forever-quest-series.csv ../StoryMode/_Dev/forever-quest-rewards.csv
 
-Where each quest's giver stands comes from QuestieDB (GPLv3), which Tales of the Old Roads needs installed: `Code/QuestGivers.lua` reads it in game through its public API (`LibQuestieDB`, contract 4), as the QuestieDB team asks, so each QuestieDB update's fixes reach Tales of the Old Roads. It picks a giver friendly to your faction first, then an object that starts the quest, then the other givers, in the zone QuestieDB says the giver stands in.
+Where each quest's giver stands comes from QuestieDB (GPLv3), which Tales of the Old Roads needs installed: `Code/QuestieData.lua` reads it in game through its public API (`LibQuestieDB`, contract 4), as the QuestieDB team asks, so each QuestieDB update's fixes reach Tales of the Old Roads. It picks a giver friendly to your faction first, then an object that starts the quest, then the other givers, in the zone QuestieDB says the giver stands in. From QuestieDB too: the races that can take a quest and the quest a breadcrumb leads to, so a step you can't take shows as Skipped.
 
 `Code/Data/DungeonQuests.lua` holds the tales' quests the game tags Dungeon. The game knows few quests' tags until each is loaded, so the DevTools scan DevQuestTagProbe reads them all in game (its `QuestIDs.lua` lists the tales' quests); after its reload:
 

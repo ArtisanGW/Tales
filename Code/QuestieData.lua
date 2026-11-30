@@ -1,9 +1,11 @@
--- Where a quest's giver stands, read from QuestieDB through its public API
--- (LibQuestieDB) when it's asked for, so every QuestieDB update reaches Tales.
+-- What QuestieDB knows of a quest: where its giver stands, the quest a
+-- breadcrumb leads to, and the races that can take it. Read through its
+-- public API (LibQuestieDB) when it's asked for, so every QuestieDB update
+-- reaches Tales.
 local _, addon = ...
 
-local QuestGivers = {}
-addon.QuestGivers = QuestGivers
+local QuestieData = {}
+addon.QuestieData = QuestieData
 
 -- The LibQuestieDB API version this file is written for.
 local QUESTIEDB_CONTRACT = 4
@@ -67,7 +69,7 @@ end
 -- Where the quest's giver stands: { uiMapID, x, y } with x and y from 0 to 1,
 -- nil when QuestieDB isn't there or has no place for it. Givers friendly to
 -- the player's faction first, then objects, then the other givers.
-function QuestGivers.Place(questID)
+function QuestieData.Place(questID)
     local database = QuestieDB()
     local startedBy = database and database.Quest.startedBy(questID)
     if not startedBy then return nil end
@@ -91,4 +93,23 @@ function QuestGivers.Place(questID)
         local place = SpawnPlace(database.Npc.spawns(npcID), database.Npc.zoneID(npcID), questZone)
         if place then return place end
     end
+end
+
+-- The quest this breadcrumb leads to, nil when it isn't one (or QuestieDB isn't there).
+function QuestieData.BreadcrumbTarget(questID)
+    local database = QuestieDB()
+    return database and database.Quest.breadcrumbForQuestId(questID)
+end
+
+-- The player's race can take the quest: QuestieDB's race mask has the
+-- player's race bit (no mask or 0: any race). true when QuestieDB isn't
+-- there or doesn't know the race. The masks go past 32 bits, so no bit.band.
+function QuestieData.ForPlayerRace(questID)
+    local database = QuestieDB()
+    local races = database and database.Quest.requiredRaces(questID)
+    if not races or races == 0 then return true end
+    local _, _, raceID = UnitRace("player")
+    local raceBit = database.Enum.raceMaskById[raceID]
+    if not raceBit then return true end
+    return math.floor(races / raceBit) % 2 == 1
 end
