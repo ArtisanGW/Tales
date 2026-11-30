@@ -319,7 +319,7 @@ check(stepText(4).parent.state:GetText() == "", "a later step has no state")
 harness.questieDB.quests[7] = { races = 32 }
 harness.fire("QUEST_LOG_UPDATE")
 harness.runTimers()
-check(stepText(4).parent.state:GetText() == "Skipped" and stepText(4).parent.state.font == "GameFontDisableSmall",
+check(stepText(4).parent.state:GetText() == "Skipped" and stepText(4).parent.state.font == "GameFontDisable",
     "a step the player can't take says Skipped, in grey")
 check(find(function(widget) return type(widget.text) == "string" and widget.text:find("%d/3 done") end) ~= nil, "a skipped step leaves the count")
 harness.questieDB.quests[7] = nil
@@ -654,7 +654,7 @@ harness.settingChanged("Tales_listArt", 1)
 harness.settingChanged("Tales_pageArt", 1)
 check(detailPanel.art.atlas == "spellbook-background-evergreen-right", "back to the spellbook page")
 
--- Window size: the game's resize grip in the corner, and Options > Window size.
+-- Window size: the game's resize grip in the corner, and Options > Text size.
 check(TalesFrame.width == 700 and TalesFrame.height == 544 and TalesFrame.scale == 1, "the window opens at 700 x 544, unscaled")
 local grip = TalesFrame.resizeGrip
 check(grip.template == "PanelResizeButtonTemplate" and grip.maxWidth == 1920 and grip.maxHeight == 1080,
@@ -665,18 +665,28 @@ TalesFrame:SetSize(900, 700)
 check(detailContent.width == narrowContent + 200, "a wider window gives the steps the room")
 TalesFrame.onResizeStopCallback()
 check(TalesDB.size.width == 900 and TalesDB.size.height == 700, "the size is kept once the grip is let go")
-local scaleSlider = harness.sliders["Window size"]
-check(scaleSlider.minValue == 100 and scaleSlider.maxValue == 150 and scaleSlider.formatter(120) == "120%" and TalesDB.windowScale == 100,
-    "Window size: 100% to 150%, 100% by default")
-harness.settingChanged("Tales_windowScale", 150)
+local textSizeSlider = harness.sliders["Text size"]
+check(textSizeSlider.minValue == 8 and textSizeSlider.maxValue == 20 and TalesDB.textSize == 12,
+    "Text size: 8 to 20, 12 (the game's) by default")
+harness.settingChanged("Tales_textSize", 18)
 check(TalesFrame.scale == 1.5 and grip.maxWidth == 1280 and grip.maxHeight == 720 and TalesFrame.height == 700,
-    "150%: the window scales, and can't grow past the screen")
+    "text size 18: the window scales by 18/12, and can't grow past the screen")
+harness.settingChanged("Tales_textSize", 8)
+check(math.abs(TalesFrame.scale - 8 / 12) < 1e-9, "text size 8: the game's 12 px text drawn at 8")
 TalesDB.size = { width = 2000, height = 300 }
-harness.settingChanged("Tales_windowScale", 100)
+harness.settingChanged("Tales_textSize", 12)
 check(TalesFrame.width == 1920 and TalesFrame.height == 544, "a kept size past the screen or under the smallest is brought back in")
 TalesDB.size = nil
-harness.settingChanged("Tales_windowScale", 100)
+harness.settingChanged("Tales_textSize", 12)
 check(TalesFrame.width == 700 and detailContent.width == narrowContent, "no kept size: back to 700 x 544")
+TalesDB.textSize, TalesDB.windowScale = nil, 125
+check(addon.Settings.Get().textSize == 15 and TalesDB.windowScale == nil, "1.4.0's Window size 125% becomes text size 15")
+TalesDB.textSize = 12
+local smallFonts = {}
+for _, widget in ipairs(children(TalesFrame)) do
+    if type(widget.font) == "string" and widget.font:find("Small") then smallFonts[#smallFonts + 1] = widget.font end
+end
+check(#smallFonts == 0, "no 10 px text in the window: 12 px at the least by default")
 check(TalesFrame.title == "Tales of the Old Roads", "the title bar names the window")
 local portraitContainer = TalesFrame.PortraitContainer
 check(portraitContainer.portrait.file == "Interface\\WorldMap\\UI-World-Icon", "the portrait is the game's world globe")

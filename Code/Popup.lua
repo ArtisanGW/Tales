@@ -72,7 +72,7 @@ local function build()
         if self.beforeReload then pcall(self.beforeReload) end
     end)
     -- The controller hint, under the buttons.
-    frame.hint = frame:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    frame.hint = frame:CreateFontString(nil, "ARTWORK", "GameFontDisable")
     frame.hint:SetPoint("BOTTOM", frame, "BOTTOM", 0, 12)
     -- Closing gives the controller's buttons back (after the fight if in one).
     frame:SetScript("OnHide", function() Popup.ReleaseControllerButtons() end)

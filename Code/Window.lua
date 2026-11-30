@@ -15,7 +15,7 @@
 -- It can be dragged by its title; where it was left is kept. Its bottom
 -- right corner holds the game's resize grip (PanelResizeButtonTemplate):
 -- wider gives the steps more room, taller shows more tales; the size is kept.
--- Options > Window size scales all of it (Settings.lua). Opened while the
+-- Options > Text size scales all of it (Settings.lua). Opened while the
 -- map is open, it closes with the map. Its Options button opens Options >
 -- AddOns > Tales.
 local _, addon = ...
@@ -60,10 +60,10 @@ local function savePosition()
     saved().position = { point = point, relativePoint = relativePoint, x = x, y = y }
 end
 
--- The size it was left at, the scale picked in the Options, and the
--- grip's largest size: the screen, at that scale.
+-- The size it was left at, the scale of the text size picked in the Options
+-- (12, the game's, is as built), and the grip's largest size: the screen, at that scale.
 local function sizeWindow()
-    local scale = addon.Settings.Get().windowScale / 100
+    local scale = addon.Settings.Get().textSize / addon.Settings.DEFAULTS.textSize
     local maxWidth, maxHeight = UIParent:GetWidth() / scale, UIParent:GetHeight() / scale
     frame.resizeGrip.maxWidth, frame.resizeGrip.maxHeight = maxWidth, maxHeight
     frame:SetScale(scale)
@@ -87,11 +87,11 @@ end
 local function buildRow(row)
     row:SetHeight(ROW_HEIGHT)
     row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
-    row.level = row:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    row.level = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     row.level:SetPoint("LEFT", LEVEL_LEFT, 0)
     row.level:SetWidth(LEVEL_WIDTH)
     row.level:SetJustifyH("LEFT")
-    row.progress = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    row.progress = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     row.progress:SetPoint("RIGHT", -6, 0)
     row.progress:SetJustifyH("RIGHT")
     row.name = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
@@ -144,7 +144,7 @@ local function buildFilters()
         local checkbox = CreateFrame("CheckButton", nil, frame, "UICheckButtonTemplate")
         checkbox:SetSize(24, 24)
         checkbox:SetPoint("TOPLEFT", frame, "TOPLEFT", left, -FILTERS_TOP)
-        checkbox.Text:SetFontObject("GameFontHighlightSmall")
+        checkbox.Text:SetFontObject("GameFontHighlight")
         checkbox.Text:SetText(filter.label)
         checkbox:SetChecked(addon.Browse.FilterOn(saved().filters, filter.key))
         checkbox:SetScript("OnClick", function(self)
@@ -194,8 +194,8 @@ local function buildFewestSteps()
     local stepsSlider = CreateFrame("Frame", nil, frame, "MinimalSliderWithSteppersTemplate")
     stepsSlider:SetSize(FEWEST_STEPS_WIDTH, 20)
     stepsSlider:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -FEWEST_STEPS_RIGHT, -SEARCH_TOP)
-    stepsSlider.LeftText:SetFontObject("GameFontHighlightSmall")
-    stepsSlider.RightText:SetFontObject("GameFontHighlightSmall")
+    stepsSlider.LeftText:SetFontObject("GameFontHighlight")
+    stepsSlider.RightText:SetFontObject("GameFontHighlight")
     local tierSetStop = addon.Settings.TierSetStop()
     local topStop = tierSetStop or addon.Settings.MostSteps()
     local Label = MinimalSliderWithSteppersMixin.Label
@@ -238,7 +238,7 @@ local function buildList()
     rowPool = CreateFramePool("Button", frame.listContent, nil, nil, false, buildRow)
     frame.empty = inset:CreateFontString(nil, "ARTWORK", "GameFontDisable")
     frame.empty:SetPoint("CENTER")
-    frame.count = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    frame.count = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     frame.count:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 14, 11)
 end
 
@@ -429,7 +429,7 @@ function Window.ShowArt()
     addon.PanelArt.Show(frame.detail, pageArt)
 end
 
--- Options > Window size changed.
+-- Options > Text size changed.
 function Window.ApplyScale()
     if not frame then return end
     sizeWindow()

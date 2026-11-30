@@ -35,7 +35,7 @@ local STATE_ICON = {
 local STATE_LABEL = { done = "Done", turnin = "Turn in", inlog = "In log", next = "Next", skipped = "Skipped" }
 local LEVEL_UP_ARROW = "bags-greenarrow"   -- the game's arrow on an upgrade in the bags
 local LEVEL_UP_ARROW_SIZE = 12
-local REPUTATION_ROW_HEIGHT = 14
+local REPUTATION_ROW_HEIGHT = 16
 
 local pane, scroll, content, contentWidth, itemPool, shownTale
 
@@ -47,7 +47,7 @@ local function buildStepRow(index)
     row.icon = row:CreateTexture(nil, "ARTWORK")
     row.icon:SetSize(16, 16)
     row.icon:SetPoint("LEFT")
-    row.state = row:CreateFontString(nil, "ARTWORK", "GameFontBlackSmall")
+    row.state = row:CreateFontString(nil, "ARTWORK", "GameFontBlack")
     row.state:SetPoint("RIGHT")
     row.state:SetJustifyH("RIGHT")
     row.name = row:CreateFontString(nil, "ARTWORK", "GameFontBlack")
@@ -100,7 +100,7 @@ local function sectionTitle(text)
 end
 
 local function sectionLines()
-    local lines = content:CreateFontString(nil, "ARTWORK", "GameFontBlackSmall")
+    local lines = content:CreateFontString(nil, "ARTWORK", "GameFontBlack")
     lines:SetJustifyH("LEFT")
     lines:SetSpacing(2)
     return lines
@@ -126,7 +126,7 @@ function TaleDetail.Build(parent, width)
 
     pane.title = addon.PanelArt.Heading(pane)
     TaleDetail.SetWidth(width)
-    content.description = content:CreateFontString(nil, "ARTWORK", "GameFontBlackSmall")
+    content.description = content:CreateFontString(nil, "ARTWORK", "GameFontBlack")
     content.description:SetPoint("TOPLEFT", TEXT_LEFT, 0)
     content.description:SetPoint("RIGHT", -4, 0)
     content.description:SetJustifyH("LEFT")
@@ -163,7 +163,7 @@ local function showStep(row, tale, stepNumber, info, inLog)
     row.icon:SetShown(active)
     row.name:SetText(stepNumber .. ". " .. stepName(tale, step))
     row.name:SetFontObject(active and "GameFontBlack" or "GameFontDisable")
-    row.state:SetFontObject(state == "skipped" and "GameFontDisableSmall" or "GameFontBlackSmall")
+    row.state:SetFontObject(state == "skipped" and "GameFontDisable" or "GameFontBlack")
     row.state:SetText(STATE_LABEL[state] or "")
     row:Show()
 end
@@ -204,10 +204,10 @@ local function reputationRow(index)
     if row then return row end
     row = CreateFrame("Frame", nil, content)
     row:SetHeight(REPUTATION_ROW_HEIGHT)
-    row.current = row:CreateFontString(nil, "ARTWORK", "GameFontBlackSmall")
+    row.current = row:CreateFontString(nil, "ARTWORK", "GameFontBlack")
     row.current:SetPoint("RIGHT")
     row.current:SetJustifyH("RIGHT")
-    row.gain = row:CreateFontString(nil, "ARTWORK", "GameFontBlackSmall")
+    row.gain = row:CreateFontString(nil, "ARTWORK", "GameFontBlack")
     row.gain:SetPoint("LEFT")
     row.gain:SetPoint("RIGHT", row.current, "LEFT", -6, 0)
     row.gain:SetJustifyH("LEFT")
