@@ -740,6 +740,18 @@ harness.fire("PLAYER_REGEN_ENABLED")
 check(popup.shown and popup.text.text == "Popup again" and #harness.blocked == 0,
     "a popup opened after a fight's close stays open when the fight's end comes")
 addon.Popup.Hide()
+-- Reload is registered for press and release; the macro runs on one of the two
+-- clicks, and what's done before the reload runs once, with that click.
+for _, useKeyDown in ipairs({ true, false }) do
+    local beforeReloadRuns = 0
+    addon.Popup.Show({ text = "Popup", buttons = { { text = "Reload", reload = true,
+        beforeReload = function() beforeReloadRuns = beforeReloadRuns + 1 end } } })
+    harness.actionButtonUseKeyDown = useKeyDown
+    harness.pressAndRelease(popup.reloadButton)
+    check(beforeReloadRuns == 1, "before the reload: run once, ActionButtonUseKeyDown " .. tostring(useKeyDown))
+end
+harness.actionButtonUseKeyDown = true
+addon.Popup.Hide()
 
 print(failures == 0 and "all passed" or (failures .. " failed"))
 os.exit(failures == 0 and 0 or 1)

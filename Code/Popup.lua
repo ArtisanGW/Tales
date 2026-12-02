@@ -96,7 +96,15 @@ local function build()
     frame.reloadButton:SetAttribute("type", "macro")
     frame.reloadButton:SetAttribute("macrotext", "/reload")
     frame.reloadButton:RegisterForClicks("AnyUp", "AnyDown")
-    frame.reloadButton:SetScript("PreClick", function(self)
+    -- Registered for both, a press and release are two clicks, each with its
+    -- PreClick; the macro runs on one: the press when the button's useOnKeyDown
+    -- or the ActionButtonUseKeyDown CVar says so, else the release
+    -- (SecureActionButton_OnClick, SecureTemplates.lua:802, forever branch).
+    -- What's done before the reload goes with that click only.
+    frame.reloadButton:SetScript("PreClick", function(self, _, down)
+        local isPress = down == true
+        local reloadsOnPress = SecureActionButton_ShouldUseOnKeyDown(self) == true
+        if isPress ~= reloadsOnPress then return end
         if self.beforeReload then pcall(self.beforeReload) end
     end)
     -- The controller hint, under the buttons.

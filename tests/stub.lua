@@ -31,6 +31,17 @@ function Widget:IsProtected()
     return false
 end
 harness.blocked = {}
+-- Whether a secure action button acts on the press (the ActionButtonUseKeyDown
+-- CVar), as SecureTemplates.lua:792 (forever branch) answers it.
+harness.actionButtonUseKeyDown = true
+SecureActionButton_ShouldUseOnKeyDown = function() return harness.actionButtonUseKeyDown end
+-- A press and release of a button registered for both: two clicks, each with
+-- its PreClick (down true, then false).
+function harness.pressAndRelease(button)
+    for _, down in ipairs({ true, false }) do
+        if button.scripts.PreClick then button.scripts.PreClick(button, "LeftButton", down) end
+    end
+end
 local function blocked(object, action)
     if not (harness.inCombat and object:IsProtected()) then return false end
     harness.blocked[#harness.blocked + 1] = action
