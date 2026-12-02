@@ -51,13 +51,13 @@ local openedOverMap = false
 local selectedTab = "tales"   -- a Browse.TabOf key
 local searchText = ""
 
-local function saved()
+local function savedVariables()
     return TalesDB
 end
 
 local function savePosition()
     local point, _, relativePoint, x, y = frame:GetPoint(1)
-    saved().position = { point = point, relativePoint = relativePoint, x = x, y = y }
+    savedVariables().position = { point = point, relativePoint = relativePoint, x = x, y = y }
 end
 
 -- The size it was left at, the scale of the text size picked in the Options
@@ -67,7 +67,7 @@ local function sizeWindow()
     local maxWidth, maxHeight = UIParent:GetWidth() / scale, UIParent:GetHeight() / scale
     frame.resizeGrip.maxWidth, frame.resizeGrip.maxHeight = maxWidth, maxHeight
     frame:SetScale(scale)
-    local size = saved().size
+    local size = savedVariables().size
     frame:SetSize(math.min(math.max(size and size.width or WIDTH, WIDTH), maxWidth),
         math.min(math.max(size and size.height or HEIGHT, HEIGHT), maxHeight))
 end
@@ -75,7 +75,7 @@ end
 local function placeWindow()
     sizeWindow()
     frame:ClearAllPoints()
-    local position = saved().position
+    local position = savedVariables().position
     if position then
         frame:SetPoint(position.point, UIParent, position.relativePoint, position.x, position.y)
     else
@@ -146,9 +146,9 @@ local function buildFilters()
         checkbox:SetPoint("TOPLEFT", frame, "TOPLEFT", left, -FILTERS_TOP)
         checkbox.Text:SetFontObject("GameFontHighlight")
         checkbox.Text:SetText(filter.label)
-        checkbox:SetChecked(addon.Browse.FilterOn(saved().filters, filter.key))
+        checkbox:SetChecked(addon.Browse.FilterOn(savedVariables().filters, filter.key))
         checkbox:SetScript("OnClick", function(self)
-            saved().filters[filter.key] = self:GetChecked()
+            savedVariables().filters[filter.key] = self:GetChecked()
             -- My rep on opens the faction's tab.
             if filter.key == "myReputation" then selectedTab = self:GetChecked() and "faction" or "tales" end
             -- Dungeons on lists them all, whatever their length: Fewest steps goes
@@ -269,7 +269,7 @@ local function buildResizeGrip()
     grip:Init(frame, WIDTH, HEIGHT)
     frame.onResizeStopCallback = function()
         local width, height = frame:GetSize()
-        saved().size = { width = width, height = height }
+        savedVariables().size = { width = width, height = height }
         return true
     end
     frame.resizeGrip = grip
@@ -327,9 +327,9 @@ end
 -- PanelTemplates_AnchorTabs places them, when there are two or more; the
 -- panels under them. The list's heading names the open tab.
 local function showTabs()
-    local tabsWithTales = addon.Browse.TabsWithTales(saved().filters)
+    local tabsWithTales = addon.Browse.TabsWithTales(savedVariables().filters)
     tabsWithTales.tales = true
-    if addon.Browse.FilterOn(saved().filters, "myReputation") then tabsWithTales.faction = true end
+    if addon.Browse.FilterOn(savedVariables().filters, "myReputation") then tabsWithTales.faction = true end
     if not tabsWithTales[selectedTab] then selectedTab = "tales" end
     local shownCount = 0
     for _ in pairs(tabsWithTales) do shownCount = shownCount + 1 end
@@ -439,7 +439,7 @@ end
 function Window.Refresh()
     if not frame or not frame:IsShown() then return end
     showTabs()
-    local entries = addon.Browse.List(saved().filters, searchText, selectedTab)
+    local entries = addon.Browse.List(savedVariables().filters, searchText, selectedTab)
     if not pickedTale and entries[1] then pickedTale = entries[1].tale end
     rowPool:ReleaseAll()
     for index, entry in ipairs(entries) do showRow(rowPool:Acquire(), index, entry) end
@@ -466,12 +466,12 @@ end
 
 -- The log, the level, the zone or a reputation (or the watched faction) changed: redraw once, a moment later.
 local refreshQueued = false
-local events = CreateFrame("Frame")
-events:RegisterEvent("QUEST_LOG_UPDATE")
-events:RegisterEvent("PLAYER_LEVEL_UP")
-events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-events:RegisterEvent("UPDATE_FACTION")
-events:SetScript("OnEvent", function()
+local eventFrame = CreateFrame("Frame")
+eventFrame:RegisterEvent("QUEST_LOG_UPDATE")
+eventFrame:RegisterEvent("PLAYER_LEVEL_UP")
+eventFrame:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+eventFrame:RegisterEvent("UPDATE_FACTION")
+eventFrame:SetScript("OnEvent", function()
     if refreshQueued or not frame or not frame:IsShown() then return end
     refreshQueued = true
     C_Timer.After(0.2, function()
