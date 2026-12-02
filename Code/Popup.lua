@@ -37,6 +37,7 @@ local function waitForCombatEnd()
         combatEnd = CreateFrame("Frame")
         combatEnd:SetScript("OnEvent", function(self)
             self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+            -- the close first: a popup asked for after it opens
             if closeAfterCombat then closeAfterCombat = false; frame:Hide() end
             if releaseAfterCombat then
                 releaseAfterCombat = false
@@ -49,6 +50,7 @@ local function waitForCombatEnd()
 end
 
 local function close()
+    frame.editBox:ClearFocus()   -- the keys go back to the game now, also in a fight
     if InCombatLockdown() then
         closeAfterCombat = true
         waitForCombatEnd()

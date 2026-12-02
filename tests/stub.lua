@@ -21,8 +21,9 @@ local function widget(kind, parent)
 end
 
 -- As in the game, a secure template makes a frame protected, and its parents
--- with it; in combat, showing or hiding a protected frame from addon code is
--- blocked (kept in harness.blocked) and does nothing.
+-- with it (API ScriptRegion:IsProtected); in combat, showing, hiding or placing
+-- a protected frame from addon code, or clearing its override bindings, is
+-- blocked (ADDON_ACTION_BLOCKED, kept in harness.blocked) and does nothing.
 function Widget:IsProtected()
     if self.template and self.template:find("Secure") then return true end
     for _, child in ipairs(self.children) do
@@ -63,9 +64,11 @@ function Widget:SetTitle(title) self.title = title end
 function Widget:GetText() return self.text end
 function Widget:GetStringWidth() return #(self.text or "") * 6 end
 function Widget:GetUnboundedStringWidth() return #(self.text or "") * 6 end
-function Widget:SetWidth(width) self.width = width end
+function Widget:SetWidth(width) if not blocked(self, "SetWidth") then self.width = width end end
+function Widget:SetHeight(height) if not blocked(self, "SetHeight") then self.height = height end end
 -- As in the game, a new size fires OnSizeChanged.
 function Widget:SetSize(width, height)
+    if blocked(self, "SetSize") then return end
     local changed = width ~= self.width or height ~= self.height
     self.width, self.height = width, height
     if changed and self.scripts.OnSizeChanged then self.scripts.OnSizeChanged(self, width, height) end
@@ -104,7 +107,7 @@ end
 function Widget:CreateTexture() return widget("Texture", self) end
 function Widget:GetPortrait() return self.PortraitContainer.portrait end
 function Widget:SetPortraitToAsset(file) self.PortraitContainer.portrait:SetTexture(file) end
-function Widget:SetAllPoints(region) self.allPointsTo = region end
+function Widget:SetAllPoints(region) if not blocked(self, "SetAllPoints") then self.allPointsTo = region end end
 function Widget:AddMaskTexture(mask) self.mask = mask end
 function Widget:GetChildren() return unpack(self.children) end
 
@@ -192,7 +195,13 @@ function Widget:GetNormalTexture() return self.normalTexture end
 function Widget:SetNormalTexture(file) self.normalTexture = widget("Texture", self); self.normalTexture.file = file end
 harness.cursor = { 0, 0 }
 GetCursorPosition = function() return harness.cursor[1], harness.cursor[2] end
-function Widget:SetPoint(point, relativeTo, relativePoint, x, y) self.point = { point, relativeTo, relativePoint, x, y } end
+function Widget:SetPoint(point, relativeTo, relativePoint, x, y)
+    if not blocked(self, "SetPoint") then self.point = { point, relativeTo, relativePoint, x, y } end
+end
+function Widget:ClearAllPoints() if not blocked(self, "ClearAllPoints") then self.point = nil end end
+ClearOverrideBindings = function(owner) blocked(owner, "ClearOverrideBindings") end
+function Widget:SetFocus() self.focused = true end
+function Widget:ClearFocus() self.focused = false end
 function Widget:GetPoint() if self.point then return unpack(self.point) end end
 -- As in the game, a stop after moving or sizing anchors the frame again, to the
 -- screen point closest to it (harness.anchorAfterStop, when a test sets one).

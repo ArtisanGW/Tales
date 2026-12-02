@@ -717,19 +717,28 @@ check(detailTitle.color == nil, "the right side's title keeps the parchment font
 
 -- The popup (Popup.lua): its secure Reload makes it protected, so in a fight
 -- the game blocks hiding it. Closing it there waits for the fight's end.
-addon.Popup.Show({ text = "Popup", buttons = { { text = "Reload", reload = true }, { text = "Close" } } })
+addon.Popup.Show({ text = "Popup", copyText = "https://example", buttons = { { text = "Reload", reload = true }, { text = "Close" } } })
 local popup = addon.Popup.frame
 local closeButton
 for _, button in ipairs(popup.buttons) do
     if button.text == "Close" and button.shown then closeButton = button end
 end
-check(popup.shown and closeButton ~= nil, "the popup opens with its Close")
+check(popup.shown and closeButton ~= nil and popup.editBox.focused, "the popup opens with its Close, the copy line taking the keys")
 harness.inCombat = true
 closeButton:Click()
 check(#harness.blocked == 0 and popup.shown, "Close in a fight: nothing the game blocks, the popup still open")
+check(popup.editBox.focused == false, "Close in a fight: the copy line lets the keys go at once")
 harness.inCombat = false
 harness.fire("PLAYER_REGEN_ENABLED")
-check(not popup.shown, "the fight over: the popup closes")
+check(not popup.shown and #harness.blocked == 0, "the fight over: the popup closes, nothing blocked")
+addon.Popup.Show({ text = "Popup", copyText = "https://example", buttons = { { text = "Reload", reload = true }, { text = "Later" } } })
+harness.inCombat = true
+popup.editBox.scripts.OnEscapePressed(popup.editBox)
+addon.Popup.Show({ text = "Second popup", buttons = { { text = "Close" } } })
+harness.inCombat = false
+harness.fire("PLAYER_REGEN_ENABLED")
+check(#harness.blocked == 0 and popup.shown and popup.text.text == "Second popup" and popup.buttons[1].text == "Close",
+    "Escape in a fight, another popup asked for: closed, then the new one opens after the fight")
 harness.blocked = {}
 addon.Popup.Show({ text = "Popup" })
 harness.inCombat = true
