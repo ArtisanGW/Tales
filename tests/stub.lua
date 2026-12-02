@@ -85,6 +85,7 @@ CreateFrame = function(kind, name, parent, template)
         frame.PortraitContainer.CircleMask = widget("MaskTexture", frame.PortraitContainer)
     end
     if template == "MinimalSliderWithSteppersTemplate" then harness.sliderWithSteppers(frame) end
+    if template == "PanelResizeButtonTemplate" then harness.resizeGrip(frame) end
     if name then _G[name] = frame; frame.globalName = name end
     frames[#frames + 1] = frame
     return frame
@@ -158,6 +159,21 @@ function Widget:SetNormalTexture(file) self.normalTexture = widget("Texture", se
 harness.cursor = { 0, 0 }
 GetCursorPosition = function() return harness.cursor[1], harness.cursor[2] end
 function Widget:SetPoint(point, relativeTo, relativePoint, x, y) self.point = { point, relativeTo, relativePoint, x, y } end
+function Widget:GetPoint() if self.point then return unpack(self.point) end end
+-- As in the game, a stop after moving or sizing anchors the frame again, to the
+-- screen point closest to it (harness.anchorAfterStop, when a test sets one).
+function Widget:StopMovingOrSizing() if harness.anchorAfterStop then self:SetPoint(unpack(harness.anchorAfterStop)) end end
+-- The game's resize grip (PanelResizeButtonMixin, SharedUIPanelTemplates.lua:1635,
+-- forever branch): letting go asks its window's onResizeStopCallback, stops the
+-- sizing if it says so, then calls the grip's resizeStoppedCallback.
+function harness.resizeGrip(grip)
+    function grip:Init(target) self.target = target end
+    function grip:OnMouseUp()
+        local target = self.target
+        if target.onResizeStopCallback == nil or target.onResizeStopCallback(self) then target:StopMovingOrSizing() end
+        if self.resizeStoppedCallback ~= nil then self.resizeStoppedCallback(self.target) end
+    end
+end
 
 function harness.fire(event, ...)
     for _, frame in ipairs(frames) do

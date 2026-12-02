@@ -663,8 +663,15 @@ local detailContent = TalesDetailScroll.children[1]
 local narrowContent = detailContent.width
 TalesFrame:SetSize(900, 700)
 check(detailContent.width == narrowContent + 200, "a wider window gives the steps the room")
-TalesFrame.onResizeStopCallback()
+-- Letting go of the grip anchors the window again (StopMovingOrSizing): its new
+-- anchor is kept too, or the next login places the new size by the old anchor.
+harness.anchorAfterStop = { "TOPLEFT", UIParent, "TOPLEFT", 120, -80 }
+grip:OnMouseUp()
+harness.anchorAfterStop = nil
 check(TalesDB.size.width == 900 and TalesDB.size.height == 700, "the size is kept once the grip is let go")
+local keptPosition = TalesDB.position
+check(keptPosition and keptPosition.point == "TOPLEFT" and keptPosition.relativePoint == "TOPLEFT"
+    and keptPosition.x == 120 and keptPosition.y == -80, "the place is kept too once the grip is let go")
 local textSizeSlider = harness.sliders["Text size"]
 check(textSizeSlider.minValue == 8 and textSizeSlider.maxValue == 20 and TalesDB.textSize == 12,
     "Text size: 8 to 20, 12 (the game's) by default")

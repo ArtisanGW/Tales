@@ -256,7 +256,10 @@ local function buildDetail()
 end
 
 -- The game's resize grip, as on its chat windows. While it drags, only the
--- picked tale's side is laid out again; the size is kept when it's let go.
+-- picked tale's side is laid out again; the size is kept when it's let go,
+-- and the place too: the stop anchors the window again, to the screen point
+-- closest to it (StopMovingOrSizing, run by the grip between the two callbacks,
+-- PanelResizeButtonMixin:OnMouseUp, SharedUIPanelTemplates.lua:1716, forever branch).
 local function buildResizeGrip()
     frame:SetResizable(true)
     frame:SetScript("OnSizeChanged", function(_, width)
@@ -272,6 +275,7 @@ local function buildResizeGrip()
         savedVariables().size = { width = width, height = height }
         return true
     end
+    grip.resizeStoppedCallback = savePosition
     frame.resizeGrip = grip
 end
 
