@@ -761,6 +761,25 @@ for _, useKeyDown in ipairs({ true, false }) do
 end
 harness.actionButtonUseKeyDown = true
 addon.Popup.Hide()
+-- With the controller, A clicks the first button and B the last. B or a click
+-- closing it in a fight lets them go at once: A (often Jump) no longer reloads.
+InputUtil = { IsGamepadUIEnabled = function() return true end }
+local reloadLater = { text = "Popup", buttons = { { text = "Reload", reload = true }, { text = "Later" } } }
+addon.Popup.Show(reloadLater)
+harness.pressKey("PAD1")
+check(harness.reloads == 1, "controller: A clicks Reload")
+for _, closeWith in ipairs({ "B", "a click on Later" }) do
+    harness.reloads, harness.blocked = 0, {}
+    addon.Popup.Show(reloadLater)
+    harness.inCombat = true
+    if closeWith == "B" then harness.pressKey("PAD2") else popup.buttons[1]:Click() end
+    harness.pressKey("PAD1")
+    check(harness.reloads == 0 and #harness.blocked == 0, "closed with " .. closeWith .. " in a fight: A no longer reloads")
+    harness.inCombat = false
+    harness.fire("PLAYER_REGEN_ENABLED")
+    check(not popup.shown and #harness.blocked == 0, "closed with " .. closeWith .. " in a fight: closed after it")
+end
+InputUtil = nil
 
 print(failures == 0 and "all passed" or (failures .. " failed"))
 os.exit(failures == 0 and 0 or 1)

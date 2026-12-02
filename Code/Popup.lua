@@ -22,6 +22,17 @@
 -- StaticPopup (shared windows the controller steers: our code in them breaks its
 -- navigation). Holding a secure button makes it protected: in a fight the game
 -- blocks showing or hiding it, so it opens, or closes, once the fight is over.
+--
+-- A and B are let go at once, also in a fight, where addon code can't clear
+-- bindings (ClearOverrideBindings is blocked): the popup is a secure handler
+-- header (SecureHandlerBaseTemplate), and each plain button's click first runs
+-- owner:ClearBindings() in the game's restricted environment
+-- (SecureHandlerWrapScript, SecureHandlers.lua:602; HANDLE:ClearBindings,
+-- RestrictedFrames.lua:537, forever branch). That only runs for a protected
+-- button clicked by the player (mouse or bound key), so the plain buttons are
+-- protected too (SecureFrameTemplate). Else A, often Jump, would click Reload
+-- until the fight ends. Escape or Popup.Hide() in a fight is addon code: the
+-- popup, A and B stay until the fight ends.
 local _, addon = ...
 
 local Popup = { WIDTH = 440, BUTTON_WIDTH = 170, BUTTON_HEIGHT = 24, BUTTONS = 3, HINT_HEIGHT = 18 }
@@ -60,7 +71,7 @@ local function close()
 end
 
 local function build()
-    frame = CreateFrame("Frame", "TalesPopup", UIParent)
+    frame = CreateFrame("Frame", "TalesPopup", UIParent, "SecureHandlerBaseTemplate")
     frame:SetFrameStrata("DIALOG")
     frame:SetToplevel(true)
     frame:EnableMouse(true)
@@ -79,10 +90,12 @@ local function build()
     frame.editBox:SetAutoFocus(false)
     frame.editBox:SetScript("OnEscapePressed", close)
 
-    -- Plain buttons, and one secure Reload (created now, out of combat).
+    -- Plain buttons (protected, to let A and B go in a fight), and one secure
+    -- Reload (created now, out of combat).
     frame.buttons = {}
     for index = 1, Popup.BUTTONS do
-        local button = CreateFrame("Button", "TalesPopupButton" .. index, frame, "UIPanelButtonTemplate")
+        local button = CreateFrame("Button", "TalesPopupButton" .. index, frame,
+            "SecureFrameTemplate,UIPanelButtonTemplate")
         button:SetSize(Popup.BUTTON_WIDTH, Popup.BUTTON_HEIGHT)
         button:RegisterForClicks("AnyUp")
         button:SetScript("OnClick", function(self)
@@ -90,6 +103,8 @@ local function build()
             close()
             if onClick then onClick() end
         end)
+        -- Before the click above: A and B let go, in a fight too.
+        SecureHandlerWrapScript(button, "OnClick", frame, "owner:ClearBindings()")
         frame.buttons[index] = button
     end
     frame.reloadButton = CreateFrame("Button", "TalesPopupReload", frame,

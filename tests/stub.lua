@@ -20,16 +20,17 @@ local function widget(kind, parent)
     return object
 end
 
--- As in the game, a secure template makes a frame protected, and its parents
--- with it (API ScriptRegion:IsProtected); in combat, showing, hiding or placing
--- a protected frame from addon code, or clearing its override bindings, is
--- blocked (ADDON_ACTION_BLOCKED, kept in harness.blocked) and does nothing.
+-- As in the game, a secure template makes a frame protected (explicitly, the
+-- second value), and its parents with it (API ScriptRegion:IsProtected); in
+-- combat, showing, hiding or placing a protected frame from addon code, or
+-- setting or clearing override bindings, is blocked (ADDON_ACTION_BLOCKED, kept
+-- in harness.blocked) and does nothing.
 function Widget:IsProtected()
-    if self.template and self.template:find("Secure") then return true end
+    if self.template and self.template:find("Secure") then return true, true end
     for _, child in ipairs(self.children) do
-        if child:IsProtected() then return true end
+        if child:IsProtected() then return true, false end
     end
-    return false
+    return false, false
 end
 harness.blocked = {}
 -- Whether a secure action button acts on the press (the ActionButtonUseKeyDown
@@ -199,7 +200,56 @@ function Widget:SetPoint(point, relativeTo, relativePoint, x, y)
     if not blocked(self, "SetPoint") then self.point = { point, relativeTo, relativePoint, x, y } end
 end
 function Widget:ClearAllPoints() if not blocked(self, "ClearAllPoints") then self.point = nil end end
-ClearOverrideBindings = function(owner) blocked(owner, "ClearOverrideBindings") end
+-- The override bindings: key -> { owner = the frame that set it, buttonName = the button it clicks }.
+harness.bindings = {}
+local function blockedInCombat(action)
+    if not harness.inCombat then return false end
+    harness.blocked[#harness.blocked + 1] = action
+    return true
+end
+local function clearBindings(owner)
+    for key, binding in pairs(harness.bindings) do
+        if binding.owner == owner then harness.bindings[key] = nil end
+    end
+end
+SetOverrideBindingClick = function(owner, _, key, buttonName)
+    if not blockedInCombat("SetOverrideBindingClick") then harness.bindings[key] = { owner = owner, buttonName = buttonName } end
+end
+ClearOverrideBindings = function(owner)
+    if not blockedInCombat("ClearOverrideBindings") then clearBindings(owner) end
+end
+-- The game's secure wraps (SecureHandlers.lua:267-290 and 602, forever branch): the
+-- snippet runs before the frame's own click, in a fight only on an explicitly
+-- protected frame, and there its owner (the header) clears its bindings, in a fight too.
+SecureHandlerWrapScript = function(frame, script, header, preBody)
+    assert(not harness.inCombat, "SecureHandlerWrapScript in a fight")
+    assert(select(2, header:IsProtected()), "Header frame must be explicitly protected")
+    local ownScript = frame.scripts[script]
+    frame.scripts[script] = function(self, ...)
+        if not harness.inCombat or select(2, self:IsProtected()) then
+            local snippet = assert(loadstring(preBody))
+            setfenv(snippet, { owner = { ClearBindings = function() clearBindings(header) end } })
+            if snippet() == false then return end
+        end
+        if ownScript then ownScript(self, ...) end
+    end
+end
+function Widget:GetName() return self.globalName end
+function Widget:SetAttribute(name, value) self.attributes = self.attributes or {}; self.attributes[name] = value end
+-- A controller button pressed: it clicks the button bound to it, if any; the
+-- secure Reload's own click runs its /reload macro (counted in harness.reloads).
+harness.reloads = 0
+function harness.pressKey(key)
+    local binding = harness.bindings[key]
+    if not binding then return end
+    local button = _G[binding.buttonName]
+    if button.scripts.PreClick then button.scripts.PreClick(button, "LeftButton", false) end
+    if button.scripts.OnClick then
+        button.scripts.OnClick(button, "LeftButton", false)
+    elseif button.attributes and button.attributes.macrotext == "/reload" then
+        harness.reloads = harness.reloads + 1
+    end
+end
 function Widget:SetFocus() self.focused = true end
 function Widget:ClearFocus() self.focused = false end
 function Widget:GetPoint() if self.point then return unpack(self.point) end end
