@@ -17,7 +17,7 @@
 -- wider gives the steps more room, taller shows more tales; the size is kept.
 -- Options > Text size scales all of it (Settings.lua). Opened while the
 -- map is open, it closes with the map. Its Options button opens Options >
--- AddOns > Tales.
+-- AddOns > Quests > Tales.
 local _, addon = ...
 local Window = {}
 addon.Window = Window
@@ -418,7 +418,7 @@ local function build()
     end
 end
 
--- The panels' art picked in Options > AddOns > Tales (an index out of the
+-- The panels' art picked in Options > AddOns > Quests > Tales (an index out of the
 -- list, from an older version, falls back to the first).
 function Window.ShowArt()
     if not frame then return end

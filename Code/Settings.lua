@@ -1,4 +1,4 @@
--- The Options page (Options > AddOns > Tales): plain settings only, so
+-- The Options page (Options > AddOns > Quests > Tales): plain settings only, so
 -- the page stays controller-safe. The window's Options button opens it
 -- (Settings_.Open).
 --   showMinimapButton: the minimap button (MinimapButton.lua; on).
@@ -85,7 +85,7 @@ end
 function Settings_.Register()
     if not (Settings and Settings.RegisterVerticalLayoutCategory and Settings.RegisterAddOnSetting) then return end
     local layout
-    category, layout = Settings.RegisterVerticalLayoutCategory("Tales of the Old Roads")
+    category, layout = addon.SettingsGroup.Register("Quests", "Tales of the Old Roads")
     local minimapSetting = Settings.RegisterAddOnSetting(category, "Tales_showMinimapButton", "showMinimapButton", Settings_.Get(),
         Settings.VarType.Boolean, "Minimap button", Settings_.DEFAULTS.showMinimapButton)
     Settings.CreateCheckbox(category, minimapSetting, "A button on the minimap's edge that opens Tales of the Old Roads.\n\nOff, /tales or the AddOns menu opens it.")
@@ -127,7 +127,6 @@ function Settings_.Register()
     end
     artSlider("listArt", "List art", addon.PanelArt.LIST_ART, "The game's art behind the Tales window's list.")
     artSlider("pageArt", "Page art", addon.PanelArt.PAGE_ART, "The game's art behind the Tales window's steps.")
-    Settings.RegisterAddOnCategory(category)
 end
 
 -- The window's Fewest steps slider.
@@ -137,7 +136,7 @@ function Settings_.SetFewestSteps(value)
     taleChanged()
 end
 
--- Opens Options > AddOns > Tales.
+-- Opens Options > AddOns > Quests > Tales.
 function Settings_.Open()
     if category then Settings.OpenToCategory(category:GetID()) end
 end

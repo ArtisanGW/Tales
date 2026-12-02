@@ -1,5 +1,9 @@
 # Tales of the Old Roads
 
+## Unreleased
+
+- Options > AddOns: the settings page is now under Quests, with our other quest addons, so the list stays short
+
 ## 1.5.0
 
 - Options > Text size, from 8 to 20 (12, the game's text size, by default), in place of Window size: the whole window grows or shrinks with it. Your Window size carries over

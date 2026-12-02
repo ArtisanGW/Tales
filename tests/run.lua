@@ -478,7 +478,7 @@ check(UISpecialFrames[1] == "TalesFrame", "Escape closes the window")
 Tales_OnAddonCompartmentClick()
 check(not TalesFrame:IsShown(), "the addon compartment entry closes it again")
 
--- The Options button: closes the window, opens Options > AddOns > Tales.
+-- The Options button: closes the window, opens Options > AddOns > Quests > Tales.
 SlashCmdList.TALES("")
 local optionsButton = find(function(widget) return widget.template == "UIPanelButtonTemplate" and widget.text == "Options" end)
 optionsButton:Click()
@@ -634,7 +634,7 @@ check(not listPanel.Bg.shown and panelHasTexture(listPanel, function(texture) re
     "the list lies on the communities list's art")
 check(not detailPanel.Bg.shown and panelHasTexture(detailPanel, function(texture) return texture.atlas == "spellbook-background-evergreen-right" end),
     "the steps lie on a spellbook page")
--- Options > AddOns > Tales: List art and Page art, sliders over the game's art.
+-- Options > AddOns > Quests > Tales: List art and Page art, sliders over the game's art.
 local listArtSlider, pageArtSlider = harness.sliders["List art"], harness.sliders["Page art"]
 check(listArtSlider.minValue == 1 and listArtSlider.maxValue == #addon.PanelArt.LIST_ART
     and listArtSlider.formatter(1) == "Communities" and pageArtSlider.formatter(1) == "Spellbook",

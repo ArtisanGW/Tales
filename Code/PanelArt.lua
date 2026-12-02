@@ -5,7 +5,7 @@
 --   loads with the Communities window. A navy background, gold filigree at
 --   the top and bottom, gold corners and bars around it (its ornaments);
 -- - the steps on a spellbook page (spellbook-background-evergreen-right) by default.
--- Options > AddOns > Tales picks each panel's art from the game's own
+-- Options > AddOns > Quests > Tales picks each panel's art from the game's own
 -- (PanelArt.LIST_ART, PanelArt.PAGE_ART). The list's art is always dark (its
 -- text is light) and the page's always light (its text is dark ink); the
 -- gold ornaments go with the communities list's art only.

@@ -337,6 +337,13 @@ Settings = {
     end,
     CreateSlider = function(_, setting, options) harness.sliders[setting.label] = options end,
     SetOnValueChangedCallback = function(variable, callback) harness.settingCallbacks[variable] = callback end,
+    -- SettingsGroup.lua: the page goes under its system's row
+    RegisterVerticalLayoutSubcategory = function(row, name)
+        local category, layout = Settings.RegisterVerticalLayoutCategory(name)
+        category.row = row
+        return category, layout
+    end,
+    RegisterInitializer = function() end,
     RegisterAddOnCategory = function() end,
     OpenToCategory = function(categoryID) harness.openedOptions = categoryID end,
 }

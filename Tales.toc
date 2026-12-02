@@ -10,6 +10,7 @@
 ## AddonCompartmentFunc: Tales_OnAddonCompartmentClick
 ## X-License: GPL-3.0
 
+Code/SettingsGroup.lua
 Code/Data/TaleData.lua
 Code/Data/QuestRewards.lua
 Code/Data/DungeonQuests.lua

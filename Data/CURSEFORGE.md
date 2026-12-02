@@ -39,12 +39,12 @@ Many quests are one chapter of a longer story, but the game never says which, or
 - A button to the next step: Focus quest when it's in your log, else a map pin on its quest giver
 - What the whole tale gives: XP, money, items (Shift-click links, Ctrl-click tries on) and reputation by faction
 - A green arrow and the next standing when the steps left would reach it; your reputation with each faction on the right
-- An Options button: opens Options > AddOns > Tales of the Old Roads
+- An Options button: opens Options > AddOns > Quests > Tales of the Old Roads
 - A resize grip in the bottom right corner: drag it wider or taller; the size is kept
 
 **On a controller:** the D-pad moves, A picks, B closes. Select switches between the window and the game, over the map too.
 
-**Options > AddOns > Tales of the Old Roads:**
+**Options > AddOns > Quests > Tales of the Old Roads:**
 - Minimap button: on by default
 - Hide short tales: takes them out of the window and the quest log, off by default
 - Waypoint UI pin: with the Waypoint UI addon, Map pin goes through it, its beam named after the quest; off by default. Without Waypoint UI, a button gives its CurseForge link
