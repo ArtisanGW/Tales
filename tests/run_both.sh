@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.." || exit 1
 WOW_FOLDER="$(while [ ! -d External ] && [ "$PWD" != / ]; do cd ..; done; pwd)"
 ELUNE="${ELUNE:-$WOW_FOLDER/External/elune/build/linux/bin/Release/lua5.1}"
 echo "== luajit =="
-luajit tests/run.lua || exit 1
+luajit tests/run.lua && luajit tests/release_test.lua || exit 1
 echo "== elune =="
 [ -x "$ELUNE" ] || { echo "elune not found at $ELUNE" >&2; exit 2; }
 "$ELUNE" tests/run.lua
