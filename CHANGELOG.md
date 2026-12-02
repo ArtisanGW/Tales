@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Options > AddOns: the settings page is now under Quests, with our other quest addons, so the list stays short
+- Leveling guides and other addons can open the window on a tale (`Tales_Show(questID)`): the tale that quest belongs to, shown even when your filters hide it
 
 ## 1.5.0
 

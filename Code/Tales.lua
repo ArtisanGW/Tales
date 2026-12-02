@@ -50,6 +50,15 @@ end)
 SLASH_TALES1 = "/tales"
 SlashCmdList.TALES = function() addon.Window.Toggle() end
 
+-- For other addons, such as a leveling guide: opens the window (never closes
+-- it) on the tale that has this quest as a step; with no quest, or a quest in
+-- no tale, just opens it. Returns true when a tale was picked.
+function Tales_Show(questID)
+    local place = questID and addon.Tale.Find(questID)
+    addon.Window.Show(place and place.tale)
+    return place ~= nil
+end
+
 -- The toc's AddonCompartmentFunc.
 function Tales_OnAddonCompartmentClick()
     addon.Window.Toggle()
