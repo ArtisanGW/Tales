@@ -40,7 +40,7 @@ Only the tales your faction and class can do are used. A quest in several tales 
 
 Where each quest's giver stands comes from QuestieDB (GPLv3), which Tales of the Old Roads needs installed: `Code/QuestieData.lua` reads it in game through its public API (`LibQuestieDB`, contract 4), as the QuestieDB team asks, so each QuestieDB update's fixes reach Tales of the Old Roads. It picks a giver friendly to your faction first, then an object that starts the quest, then the other givers, in the zone QuestieDB says the giver stands in. From QuestieDB too: the races that can take a quest and the quest a breadcrumb leads to, so a step you can't take shows as Skipped.
 
-`Code/Data/DungeonQuests.lua` holds the tales' quests the game tags Dungeon. The game knows few quests' tags until each is loaded, so the DevTools scan DevQuestTagProbe reads them all in game (its `QuestIDs.lua` lists the tales' quests); after its reload:
+`Code/Data/DungeonQuests.lua` holds the tales' quests the game tags Dungeon. The game knows few quests' tags until each is loaded, so the DevTools scan DevQuestTagProbe reads them all in game (its `TalesQuestIDs.lua` lists the tales' quests); after its reload:
 
     luajit tools/build-dungeon-quests.lua "<game>/WTF/Account/<account>/SavedVariables/DevQuestTagProbe.lua"
 
