@@ -1,9 +1,9 @@
 -- The Options page (Options > AddOns > Quests > Tales): plain settings only, so
 -- the page stays controller-safe. The window's Options button opens it
--- (Settings_.Open).
+-- (TalesSettings.Open).
 --   showMinimapButton: the minimap button (MinimapButton.lua; on).
 --   fewestSteps: tales with fewer steps are short, in the window's Short tab (Tale.lua; 3); set by the
---     window's Fewest steps slider only (Window.lua, Settings_.SetFewestSteps).
+--     window's Fewest steps slider only (Window.lua, TalesSettings.SetFewestSteps).
 --   hideShort: the short tales out of the window and the quest log (Tale.lua; off).
 --   waypointUIPin: the Map pin goes through Waypoint UI's API (its beam named after the
 --     quest) when Waypoint UI is there (Tale.ShowPlace; off).
@@ -13,12 +13,13 @@
 --   listArt, pageArt: the art behind the window's list and steps, a PanelArt.LIST_ART
 --     and PAGE_ART index (Window.ShowArt; 1, the communities list and the spellbook page).
 local _, addon = ...
-local Settings_ = {
+-- addon.Settings: named TalesSettings here, as Settings is the game's own settings API.
+local TalesSettings = {
     DEFAULTS = { showMinimapButton = true, fewestSteps = 3, hideShort = false, waypointUIPin = false,
         textSize = 12, listArt = 1, pageArt = 1 },
     TEXT_SIZE_LOWEST = 8, TEXT_SIZE_HIGHEST = 20,
 }
-addon.Settings = Settings_
+addon.Settings = TalesSettings
 
 local category
 
@@ -48,12 +49,12 @@ local function ShowWaypointUILink()
     })
 end
 
-function Settings_.Get()
+function TalesSettings.Get()
     if TalesDB.windowScale then
-        TalesDB.textSize = TalesDB.textSize or math.floor(TalesDB.windowScale * Settings_.DEFAULTS.textSize / 100 + 0.5)
+        TalesDB.textSize = TalesDB.textSize or math.floor(TalesDB.windowScale * TalesSettings.DEFAULTS.textSize / 100 + 0.5)
         TalesDB.windowScale = nil
     end
-    for key, defaultValue in pairs(Settings_.DEFAULTS) do
+    for key, defaultValue in pairs(TalesSettings.DEFAULTS) do
         if TalesDB[key] == nil then TalesDB[key] = defaultValue end
     end
     return TalesDB
@@ -61,7 +62,7 @@ end
 
 -- The most steps a tale this character can do has, the Tier 0.5 set left
 -- out: the Fewest steps slider's top.
-function Settings_.MostSteps()
+function TalesSettings.MostSteps()
     local most = 2
     for _, tale in ipairs(addon.Tale.ForPlayer()) do
         if not tale.tierSet then most = math.max(most, #tale.steps) end
@@ -71,9 +72,9 @@ end
 
 -- With a Tier 0.5 set for this character, the slider's one more stop past
 -- MostSteps: only the set is long enough for the Tales tab. Else nil.
-function Settings_.TierSetStop()
+function TalesSettings.TierSetStop()
     for _, tale in ipairs(addon.Tale.ForPlayer()) do
-        if tale.tierSet then return Settings_.MostSteps() + 1 end
+        if tale.tierSet then return TalesSettings.MostSteps() + 1 end
     end
 end
 
@@ -82,22 +83,22 @@ local function taleChanged()
     addon.Window.Refresh()
 end
 
-function Settings_.Register()
+function TalesSettings.Register()
     if not (Settings and Settings.RegisterVerticalLayoutCategory and Settings.RegisterAddOnSetting) then return end
     local layout
     category, layout = addon.SettingsGroup.Register("Quests", "Tales of the Old Roads")
-    local minimapSetting = Settings.RegisterAddOnSetting(category, "Tales_showMinimapButton", "showMinimapButton", Settings_.Get(),
-        Settings.VarType.Boolean, "Minimap button", Settings_.DEFAULTS.showMinimapButton)
+    local minimapSetting = Settings.RegisterAddOnSetting(category, "Tales_showMinimapButton", "showMinimapButton", TalesSettings.Get(),
+        Settings.VarType.Boolean, "Minimap button", TalesSettings.DEFAULTS.showMinimapButton)
     Settings.CreateCheckbox(category, minimapSetting, "A button on the minimap's edge that opens Tales of the Old Roads.\n\nOff, /tales or the AddOns menu opens it.")
     Settings.SetOnValueChangedCallback("Tales_showMinimapButton", function() addon.MinimapButton.Refresh() end)
 
-    local hideSetting = Settings.RegisterAddOnSetting(category, "Tales_hideShort", "hideShort", Settings_.Get(),
-        Settings.VarType.Boolean, "Hide short tales", Settings_.DEFAULTS.hideShort)
+    local hideSetting = Settings.RegisterAddOnSetting(category, "Tales_hideShort", "hideShort", TalesSettings.Get(),
+        Settings.VarType.Boolean, "Hide short tales", TalesSettings.DEFAULTS.hideShort)
     Settings.CreateCheckbox(category, hideSetting, "Takes the tales under the window's Fewest steps out of the window and the quest log.")
     Settings.SetOnValueChangedCallback("Tales_hideShort", taleChanged)
 
     local waypointUISetting = Settings.RegisterAddOnSetting(category, "Tales_waypointUIPin", "waypointUIPin",
-        Settings_.Get(), Settings.VarType.Boolean, "Waypoint UI pin", Settings_.DEFAULTS.waypointUIPin)
+        TalesSettings.Get(), Settings.VarType.Boolean, "Waypoint UI pin", TalesSettings.DEFAULTS.waypointUIPin)
     Settings.CreateCheckbox(category, waypointUISetting, "With the Waypoint UI addon, the Map pin goes through it: "
         .. "its beam to the quest giver, named after the quest.\n\n"
         .. "Off, or without Waypoint UI, the game's own map pin.")
@@ -106,9 +107,9 @@ function Settings_.Register()
             "Waypoint UI: a beam in the world to your map pin.\n\nA separate addon; Tales of the Old Roads works without it.", true))
     end
 
-    local textSizeSetting = Settings.RegisterAddOnSetting(category, "Tales_textSize", "textSize", Settings_.Get(),
-        Settings.VarType.Number, "Text size", Settings_.DEFAULTS.textSize)
-    local textSizeOptions = Settings.CreateSliderOptions(Settings_.TEXT_SIZE_LOWEST, Settings_.TEXT_SIZE_HIGHEST, 1)
+    local textSizeSetting = Settings.RegisterAddOnSetting(category, "Tales_textSize", "textSize", TalesSettings.Get(),
+        Settings.VarType.Number, "Text size", TalesSettings.DEFAULTS.textSize)
+    local textSizeOptions = Settings.CreateSliderOptions(TalesSettings.TEXT_SIZE_LOWEST, TalesSettings.TEXT_SIZE_HIGHEST, 1)
     textSizeOptions:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right)
     Settings.CreateSlider(category, textSizeSetting, textSizeOptions,
         "The size of the Tales window and its text. 12 is the game's text size.\n\n"
@@ -116,8 +117,8 @@ function Settings_.Register()
     Settings.SetOnValueChangedCallback("Tales_textSize", function() addon.Window.ApplyScale() end)
 
     local function artSlider(key, label, artList, tip)
-        local setting = Settings.RegisterAddOnSetting(category, "Tales_" .. key, key, Settings_.Get(),
-            Settings.VarType.Number, label, Settings_.DEFAULTS[key])
+        local setting = Settings.RegisterAddOnSetting(category, "Tales_" .. key, key, TalesSettings.Get(),
+            Settings.VarType.Number, label, TalesSettings.DEFAULTS[key])
         local sliderOptions = Settings.CreateSliderOptions(1, #artList, 1)
         sliderOptions:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, function(value)
             return artList[math.floor(value + 0.5)].name
@@ -130,13 +131,13 @@ function Settings_.Register()
 end
 
 -- The window's Fewest steps slider.
-function Settings_.SetFewestSteps(value)
-    if Settings_.Get().fewestSteps == value then return end
+function TalesSettings.SetFewestSteps(value)
+    if TalesSettings.Get().fewestSteps == value then return end
     TalesDB.fewestSteps = value
     taleChanged()
 end
 
 -- Opens Options > AddOns > Quests > Tales.
-function Settings_.Open()
+function TalesSettings.Open()
     if category then Settings.OpenToCategory(category:GetID()) end
 end
