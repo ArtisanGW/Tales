@@ -322,6 +322,8 @@ function harness.settingChanged(variable, value)
     setting.table[setting.key] = value
     harness.settingCallbacks[variable]()
 end
+-- SettingsGroup.lua: the Open button on its row page
+CreateSettingsButtonInitializer = function(name, buttonText, buttonClick) return { name = name, buttonText = buttonText, buttonClick = buttonClick } end
 Settings = {
     VarType = { Boolean = "boolean", Number = "number" },
     RegisterVerticalLayoutCategory = function(name) return { GetID = function() return name end } end,
