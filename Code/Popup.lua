@@ -106,14 +106,6 @@ function Popup.ReleaseControllerButtons()
     ClearOverrideBindings(frame)
 end
 
--- The active controller's icon for a button key (an atlas), or nil.
-local function controllerIconAtlas(key)
-    local iconUtility = _G.InputIconTextureSetUtility
-    if type(iconUtility) ~= "table" or type(iconUtility.GetNormalActiveInputIconButtonTexture) ~= "function" then return nil end
-    local succeeded, atlas = pcall(iconUtility.GetNormalActiveInputIconButtonTexture, key)
-    return succeeded and type(atlas) == "string" and atlas or nil
-end
-
 -- Shows (or hides, with no key) a controller button's icon at a button's left.
 local function setButtonIcon(button, key)
     if not button.controllerIcon then
@@ -121,7 +113,8 @@ local function setButtonIcon(button, key)
         button.controllerIcon:SetSize(Popup.BUTTON_HEIGHT - 4, Popup.BUTTON_HEIGHT - 4)
         button.controllerIcon:SetPoint("LEFT", button, "LEFT", 4, 0)
     end
-    local atlas = key and controllerIconAtlas(key)
+    -- The active controller's icon for the key (an atlas), as the key bar draws it (KeyLegend.lua).
+    local atlas = key and addon.KeyLegend.IconAtlas(key)
     if atlas then button.controllerIcon:SetAtlas(atlas); button.controllerIcon:Show() else button.controllerIcon:Hide() end
     return atlas ~= nil
 end
@@ -161,17 +154,17 @@ local function layout(options)
     frame.reloadButton:Hide()
     local shown = {}
     local plainIndex = 0
-    for _, spec in ipairs(options.buttons or { { text = CLOSE or "Close" } }) do
+    for _, buttonSpec in ipairs(options.buttons or { { text = CLOSE or "Close" } }) do
         local button
-        if spec.reload then
+        if buttonSpec.reload then
             button = frame.reloadButton
-            button.beforeReload = spec.beforeReload
+            button.beforeReload = buttonSpec.beforeReload
         else
             plainIndex = plainIndex + 1
             button = frame.buttons[plainIndex]
-            button.onClick = spec.onClick
+            button.onClick = buttonSpec.onClick
         end
-        button:SetText(spec.text)
+        button:SetText(buttonSpec.text)
         shown[#shown + 1] = button
     end
     -- The buttons in a centered row at the bottom, as the game's popups have them.
