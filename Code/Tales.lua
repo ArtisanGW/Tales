@@ -1,13 +1,15 @@
 -- Tales
 -- Wowhead's quest series for WoW Forever: a browse window of the tales you
 -- can do, and their steps in the game's quest log.
--- A vanilla addon: it uses only the game, never another addon. Its own event
--- frame, slash command (/tales), addon compartment entry, minimap and map
--- buttons, Options page and saved variables (TalesDB). The tale lookup
+-- It uses the game and QuestieDB, through QuestieDB's public API (LibQuestieDB,
+-- QuestieData.lua); Waypoint UI's API only behind its off-by-default option
+-- (Tale.lua). Its own event frame, slash command (/tales), addon compartment
+-- entry, minimap and map buttons, Options page and saved variables (TalesDB). The tale lookup
 -- is Code/Tale.lua, the quest log tags Code/QuestLogTags.lua, the window
 -- Code/Window.lua.
 --
 -- Files, one job each (in the .toc's load order):
+--   SettingsGroup.lua       the Options > AddOns row our Quests addons share
 --   Data/TaleData.lua       generated: the tales and their steps
 --   Data/QuestRewards.lua   generated: each quest's rewards
 --   Data/DungeonQuests.lua  generated: the tales' quests the game tags Dungeon
@@ -26,13 +28,13 @@
 --   MinimapButton.lua       the minimap button
 --   MapButton.lua           the button beside the map window
 --   Tales.lua               saved settings, events, /tales
-local ADDON, addon = ...
+local addonName, addon = ...
 
-local events = CreateFrame("Frame")
-events:RegisterEvent("ADDON_LOADED")
-events:RegisterEvent("PLAYER_LOGIN")
-events:SetScript("OnEvent", function(_, event, name)
-    if event == "ADDON_LOADED" and name == ADDON then
+local eventFrame = CreateFrame("Frame")
+eventFrame:RegisterEvent("ADDON_LOADED")
+eventFrame:RegisterEvent("PLAYER_LOGIN")
+eventFrame:SetScript("OnEvent", function(_, event, loadedName)
+    if event == "ADDON_LOADED" and loadedName == addonName then
         TalesDB = TalesDB or {}
         TalesDB.filters = TalesDB.filters or {}
         TalesDB.showTrivial = nil   -- the old Trivial series option, now Fewest steps and Hide short tales
