@@ -33,8 +33,8 @@ function KeyLegend.IconAtlas(key)
     if type(iconUtility) ~= "table" or type(iconUtility.GetNormalActiveInputIconButtonTexture) ~= "function" then
         return nil
     end
-    local ok, atlas = pcall(iconUtility.GetNormalActiveInputIconButtonTexture, key)
-    return ok and type(atlas) == "string" and atlas or nil
+    local succeeded, atlas = pcall(iconUtility.GetNormalActiveInputIconButtonTexture, key)
+    return succeeded and type(atlas) == "string" and atlas or nil
 end
 
 function KeyLegend.New(parent)
@@ -49,7 +49,7 @@ function KeyLegend.New(parent)
     local prompts = {}
     local entries = {}   -- an icon and a text per prompt, made once and reused
 
-    local function Entry(index)
+    local function entryAt(index)
         if not entries[index] then
             local icon = legend:CreateTexture(nil, "ARTWORK")
             icon:SetSize(KeyLegend.ICON_SIZE, KeyLegend.ICON_SIZE)
@@ -59,32 +59,32 @@ function KeyLegend.New(parent)
     end
 
     function legend.Refresh()
-        local x = KeyLegend.PADDING
+        local left = KeyLegend.PADDING   -- where the next prompt starts
         for index, prompt in ipairs(prompts) do
-            local entry = Entry(index)
+            local entry = entryAt(index)
             local atlas = KeyLegend.IconAtlas(prompt.key)
             entry.icon:ClearAllPoints()
             entry.text:ClearAllPoints()
             entry.text:Show()
             if atlas then
                 entry.icon:SetAtlas(atlas)
-                entry.icon:SetPoint("LEFT", legend, "LEFT", x, 0)
+                entry.icon:SetPoint("LEFT", legend, "LEFT", left, 0)
                 entry.icon:Show()
                 entry.text:SetPoint("LEFT", entry.icon, "RIGHT", KeyLegend.ICON_TEXT_GAP, 0)
                 entry.text:SetText(prompt.label)
-                x = x + KeyLegend.ICON_SIZE + KeyLegend.ICON_TEXT_GAP
+                left = left + KeyLegend.ICON_SIZE + KeyLegend.ICON_TEXT_GAP
             else
                 entry.icon:Hide()
-                entry.text:SetPoint("LEFT", legend, "LEFT", x, 0)
+                entry.text:SetPoint("LEFT", legend, "LEFT", left, 0)
                 entry.text:SetText(prompt.fallback .. ": " .. prompt.label)
             end
-            x = x + entry.text:GetStringWidth() + KeyLegend.PROMPT_GAP
+            left = left + entry.text:GetStringWidth() + KeyLegend.PROMPT_GAP
         end
         for index = #prompts + 1, #entries do
             entries[index].icon:Hide()
             entries[index].text:Hide()
         end
-        legend:SetSize(x - KeyLegend.PROMPT_GAP + KeyLegend.PADDING, KeyLegend.PADDING * 2 + KeyLegend.ICON_SIZE)
+        legend:SetSize(left - KeyLegend.PROMPT_GAP + KeyLegend.PADDING, KeyLegend.PADDING * 2 + KeyLegend.ICON_SIZE)
     end
 
     function legend.SetPrompts(newPrompts)
