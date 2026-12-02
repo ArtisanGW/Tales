@@ -20,14 +20,42 @@
 -- controller's atlas from InputIconTextureSetUtility (InputIconTexture.lua:565).
 -- Without one, a hint line says which does what instead. It's our own frame, not the game's
 -- StaticPopup (shared windows the controller steers: our code in them breaks its
--- navigation). Holding a secure button, it can't be shown in a fight: it
--- opens once the fight is over.
+-- navigation). Holding a secure button makes it protected: in a fight the game
+-- blocks showing or hiding it, so it opens, or closes, once the fight is over.
 local _, addon = ...
 
 local Popup = { WIDTH = 440, BUTTON_WIDTH = 170, BUTTON_HEIGHT = 24, BUTTONS = 3, HINT_HEIGHT = 18 }
 addon.Popup = Popup
 
-local frame, waitingForCombatEnd, pendingOptions
+local frame, combatEnd
+-- What waits for the fight's end: the options to open with, a close, and
+-- giving the controller's buttons back.
+local pendingOptions, closeAfterCombat, releaseAfterCombat
+
+local function waitForCombatEnd()
+    if not combatEnd then
+        combatEnd = CreateFrame("Frame")
+        combatEnd:SetScript("OnEvent", function(self)
+            self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+            if closeAfterCombat then closeAfterCombat = false; frame:Hide() end
+            if releaseAfterCombat then
+                releaseAfterCombat = false
+                if not frame:IsShown() then ClearOverrideBindings(frame) end
+            end
+            if pendingOptions then local waiting = pendingOptions; pendingOptions = nil; Popup.Show(waiting) end
+        end)
+    end
+    combatEnd:RegisterEvent("PLAYER_REGEN_ENABLED")
+end
+
+local function close()
+    if InCombatLockdown() then
+        closeAfterCombat = true
+        waitForCombatEnd()
+        return
+    end
+    frame:Hide()
+end
 
 local function build()
     frame = CreateFrame("Frame", "TalesPopup", UIParent)
@@ -47,7 +75,7 @@ local function build()
     frame.editBox:SetSize(Popup.WIDTH - 70, 24)
     frame.editBox:SetPoint("TOP", frame.text, "BOTTOM", 0, -12)
     frame.editBox:SetAutoFocus(false)
-    frame.editBox:SetScript("OnEscapePressed", function() frame:Hide() end)
+    frame.editBox:SetScript("OnEscapePressed", close)
 
     -- Plain buttons, and one secure Reload (created now, out of combat).
     frame.buttons = {}
@@ -57,7 +85,7 @@ local function build()
         button:RegisterForClicks("AnyUp")
         button:SetScript("OnClick", function(self)
             local onClick = self.onClick
-            frame:Hide()
+            close()
             if onClick then onClick() end
         end)
         frame.buttons[index] = button
@@ -91,16 +119,11 @@ local function buttonLabel(key, fallback)
     return text
 end
 
-local releaseAfterCombat
 function Popup.ReleaseControllerButtons()
     if not frame or type(ClearOverrideBindings) ~= "function" then return end
     if InCombatLockdown() then
-        releaseAfterCombat = releaseAfterCombat or CreateFrame("Frame")
-        releaseAfterCombat:SetScript("OnEvent", function(self)
-            self:UnregisterEvent("PLAYER_REGEN_ENABLED")
-            if not frame:IsShown() then ClearOverrideBindings(frame) end
-        end)
-        releaseAfterCombat:RegisterEvent("PLAYER_REGEN_ENABLED")
+        releaseAfterCombat = true
+        waitForCombatEnd()
         return
     end
     ClearOverrideBindings(frame)
@@ -185,17 +208,11 @@ function Popup.Show(options)
     if InCombatLockdown() then
         -- A frame holding a secure button can't be shown in combat: after the fight.
         pendingOptions = options
-        if not waitingForCombatEnd then
-            waitingForCombatEnd = CreateFrame("Frame")
-            waitingForCombatEnd:SetScript("OnEvent", function(self)
-                self:UnregisterEvent("PLAYER_REGEN_ENABLED")
-                if pendingOptions then local waiting = pendingOptions; pendingOptions = nil; Popup.Show(waiting) end
-            end)
-        end
-        waitingForCombatEnd:RegisterEvent("PLAYER_REGEN_ENABLED")
+        waitForCombatEnd()
         return false
     end
     if not frame then build() end
+    closeAfterCombat = false   -- opened again since: it stays open
     layout(options)
     frame:Show()
     if options.copyText then
@@ -205,4 +222,4 @@ function Popup.Show(options)
     return true
 end
 
-function Popup.Hide() if frame then frame:Hide() end end
+function Popup.Hide() if frame then close() end end

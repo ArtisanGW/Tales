@@ -20,8 +20,30 @@ local function widget(kind, parent)
     return object
 end
 
-function Widget:Show() self.shown = true; if self.scripts.OnShow then self.scripts.OnShow(self) end end
-function Widget:Hide() self.shown = false; if self.scripts.OnHide then self.scripts.OnHide(self) end end
+-- As in the game, a secure template makes a frame protected, and its parents
+-- with it; in combat, showing or hiding a protected frame from addon code is
+-- blocked (kept in harness.blocked) and does nothing.
+function Widget:IsProtected()
+    if self.template and self.template:find("Secure") then return true end
+    for _, child in ipairs(self.children) do
+        if child:IsProtected() then return true end
+    end
+    return false
+end
+harness.blocked = {}
+local function blocked(object, action)
+    if not (harness.inCombat and object:IsProtected()) then return false end
+    harness.blocked[#harness.blocked + 1] = action
+    return true
+end
+function Widget:Show()
+    if blocked(self, "Show") then return end
+    self.shown = true; if self.scripts.OnShow then self.scripts.OnShow(self) end
+end
+function Widget:Hide()
+    if blocked(self, "Hide") then return end
+    self.shown = false; if self.scripts.OnHide then self.scripts.OnHide(self) end
+end
 function Widget:SetShown(shown) if shown then self:Show() else self:Hide() end end
 function Widget:IsShown() return self.shown end
 function Widget:IsVisible() return self.shown and (not self.parent or self.parent:IsVisible()) end
@@ -62,6 +84,7 @@ function Widget:LockHighlight() self.highlightLocked = true end
 function Widget:UnlockHighlight() self.highlightLocked = false end
 function Widget:SetVerticalScroll(offset) self.scroll = offset end
 function Widget:RegisterEvent(event) self.events[event] = true end
+function Widget:UnregisterEvent(event) self.events[event] = nil end
 function Widget:CreateFontString(_, _, font)
     local fontString = widget("FontString", self)
     fontString.font = font

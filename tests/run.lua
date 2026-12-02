@@ -715,5 +715,31 @@ check(TalesFrame.heading.underline.atlas == "Options_HorizontalDivider"
 check(TalesFrame.heading.font == detailTitle.font, "both headings are the same size")
 check(detailTitle.color == nil, "the right side's title keeps the parchment font's dark color")
 
+-- The popup (Popup.lua): its secure Reload makes it protected, so in a fight
+-- the game blocks hiding it. Closing it there waits for the fight's end.
+addon.Popup.Show({ text = "Popup", buttons = { { text = "Reload", reload = true }, { text = "Close" } } })
+local popup = addon.Popup.frame
+local closeButton
+for _, button in ipairs(popup.buttons) do
+    if button.text == "Close" and button.shown then closeButton = button end
+end
+check(popup.shown and closeButton ~= nil, "the popup opens with its Close")
+harness.inCombat = true
+closeButton:Click()
+check(#harness.blocked == 0 and popup.shown, "Close in a fight: nothing the game blocks, the popup still open")
+harness.inCombat = false
+harness.fire("PLAYER_REGEN_ENABLED")
+check(not popup.shown, "the fight over: the popup closes")
+harness.blocked = {}
+addon.Popup.Show({ text = "Popup" })
+harness.inCombat = true
+addon.Popup.Hide()
+harness.inCombat = false
+addon.Popup.Show({ text = "Popup again" })
+harness.fire("PLAYER_REGEN_ENABLED")
+check(popup.shown and popup.text.text == "Popup again" and #harness.blocked == 0,
+    "a popup opened after a fight's close stays open when the fight's end comes")
+addon.Popup.Hide()
+
 print(failures == 0 and "all passed" or (failures .. " failed"))
 os.exit(failures == 0 and 0 or 1)
