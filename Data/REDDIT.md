@@ -8,7 +8,7 @@
 
 Many quests are one chapter of a longer story, but the game never says which, or how far along you are. Tales of the Old Roads shows it: 757 tales for your faction and class, each step, where the next one starts, and what the whole tale pays.
 
-![The tales you can start at your level](screenshots/01_tales-tab.png)
+![The tales you can start at your level](../../../Addons_ReleaseAssets/Tales/Unreleased/Screenshots/01_tales-tab.png)
 
 **What it does:**
 - A grey `2/15` after each quest in your quest log that is a step of a tale; its tooltip names the tale and the steps done
@@ -22,12 +22,12 @@ Many quests are one chapter of a longer story, but the game never says which, or
 **Dungeon tales:**
 The game's dungeon icon follows each tale that leads into a dungeon, and the Dungeons filter keeps only those. Hamuul Runetotem ends in Wailing Caverns, the road out of Sentinel Hill ends in the Deadmines. The tags are the game's own Dungeon tags, read from every tale quest in game, not a hand-made list.
 
-![Dungeons: the tales that lead into one](screenshots/05_dungeons.png)
+![Dungeons: the tales that lead into one](../../../Addons_ReleaseAssets/Tales/Unreleased/Screenshots/05_dungeons.png)
 
 **Tier 0.5:**
 The Dungeon Set 2 quest line for your class, all 29 steps from An Earnest Proposition, at the slider's last stop.
 
-![The Tier 0.5 set](screenshots/04_tier-set.png)
+![The Tier 0.5 set](../../../Addons_ReleaseAssets/Tales/Unreleased/Screenshots/04_tier-set.png)
 
 **Only the game's art:**
 No custom skin. Every frame, background, border and icon in the window is a texture already in the game: the Communities list art, the Spellbook page, the gossip quest icons, the ready-check mark, the world map globe. Options lets you swap the list and page art for other game backgrounds (Auction house, Rock, Marble, Quest). The only files of mine: a pencil trail drawn over the game's globe in the portrait, and the icon in the addon list.
