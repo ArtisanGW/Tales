@@ -1,6 +1,6 @@
--- A bar of controller keys and what they do, like the game's input legend
--- (snippet from DevTools/luaSnippets). Not its code: its art and sizes, from
--- Blizzard_GamepadSharedUtility/InputPrompts (InputLegendPromptGroup.lua).
+-- A controller key bar drawn like the game's input legend, from its art and
+-- sizes (InputLegendPromptGroup.lua, InputPrompts.xml), not its code (that is
+-- the game's controller UI). DevTools snippet, copied as is.
 local _, addonTable = ...
 
 local KeyLegend = {
@@ -23,9 +23,9 @@ function KeyLegend.IconAtlas(key)
     return succeeded and type(atlas) == "string" and atlas or nil
 end
 
--- A frame to anchor and show. SetPrompts({ { key, fallback, label } }) lays it
--- out (empty hides it); Refresh() on show, as the controller may change;
--- Describe() says it in words ("A: Buy   B: Close").
+-- New(parent): anchor and show it. SetPrompts({ { key = "PAD1", fallback =
+-- "A", label = "Buy" }, ... }) lays it out (empty hides it); Refresh() when
+-- the controller may have changed; Describe() gives "A: Buy   B: Close".
 function KeyLegend.New(parent)
     local legend = CreateFrame("Frame", nil, parent)
     local slot = legend:CreateTexture(nil, "BACKGROUND")

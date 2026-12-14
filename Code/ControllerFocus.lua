@@ -22,7 +22,7 @@ local DIRECTIONS = {
     [KEYS.left] = { x = -1, y = 0 },
     [KEYS.right] = { x = 1, y = 0 },
 }
-local SCROLL_STEP = 60          -- pixels per D-pad scroll
+local SCROLL_STEP = 60          -- D-pad scroll pixels with no control that way
 local SIDEWAYS_WEIGHT = 3       -- cost of being off to the side vs ahead
 local BORDER_COLOR = { 1, 0.82, 0, 1 }
 local BORDER_SIZE = 2
@@ -181,9 +181,9 @@ local function Press(control)
     if mouseUp then mouseUp(control, "LeftButton", true) end
 end
 
--- options: onBack(), firstControl(), areas { frame, ... } (D-pad stays out
--- until focus.EnterArea; B leaves), labels { move, press, back, leave, select }
--- Returns focus: .focused, SetFocused(on), EnterArea(area, startControl).
+-- New(window, options) once the window exists. options: onBack() (B, default
+-- Hide), firstControl(), areas { frame, ... }, labels { move, press, back,
+-- leave, select }. Returns focus (focused, SetFocused, EnterArea).
 function ControllerFocus.New(window, options)
     options = options or {}
     local focus = { focused = false }
@@ -296,6 +296,7 @@ function ControllerFocus.New(window, options)
 
     function focus.SetFocused(focused)
         focus.focused = focused and ControllerUIOn() and window:IsShown()
+        -- window only: OnGamePadButtonDown takes every button while enabled
         window:EnableGamePadButton(focus.focused)
         if focus.focused then
             legend.Refresh()   -- the controller in use may have changed
@@ -340,8 +341,7 @@ function ControllerFocus.New(window, options)
         end
         local direction = DIRECTIONS[key]
         if not direction and key ~= KEYS.press then return end
-        -- It went away.
-        if current and not IsControl(current) then current = nil end
+        if current and not IsControl(current) then current = nil end   -- gone
         -- No control picked yet (just focused, or it went away), or A on one
         -- scrolled away: this press only shows where the focus is. An area
         -- with no control in reach: the D-pad scrolls it.
