@@ -1,17 +1,6 @@
--- A square button docked outside the map window's top-right corner, beside
--- the quest log's Quests count: a click opens or closes the browse window, as
--- /tales does. In the action buttons' look.
--- It is a child of the quest log (QuestMapFrame), so it shows and hides with
--- it, and the game's controller navigation finds it: with the quest log
--- focused, the D-pad only moves among the quest log's own descendants (the
--- map marks the log as its "Quest" sub-section, Blizzard_WorldMap.lua). D-pad
--- right from any quest reaches it; A clicks it. The game reads and clicks it
--- through its own taint barriers (securecallfunction), and nothing of the
--- game's is changed.
--- When the quest log takes the D-pad, the cursor starts on the focused quest
--- (C_SuperTrack), else the top quest. Both use the calls the game lets addons
--- make out of combat (SetTargetButtonForFrame, jump overrides); in combat the
--- D-pad is left as the game sets it.
+-- A button beside the map's top-right corner toggling the window. A child of
+-- QuestMapFrame: the D-pad moves only among the quest log's descendants.
+-- Out of combat the D-pad starts on the focused quest; in combat, untouched.
 local _, addon = ...
 local MapButton = {
     SIZE = 36,

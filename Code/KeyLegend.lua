@@ -1,20 +1,6 @@
--- A bar of controller keys and what they do, drawn like the game's own (its
--- input legend, under the bags in the controller UI): a snippet to copy as is
--- into an addon (DevTools/luaSnippets; README.md there says how to use it).
---
--- Built from the game's art and sizes, not its legend code (which belongs to
--- the game's controller UI): the gamepad-footer slot, 24 px icons, GameFontNormal,
--- with the connected controller's icons (a letter where it has none).
--- Sizes from Blizzard_GamepadSharedUtility/InputPrompts (forever):
--- InputLegendPromptGroup.lua LEGEND_BACKGROUND_PADDING, ICON_SIZE,
--- STANDARD_PROMPT_PADDING; InputPrompts.xml the icon-to-text gap.
---
--- Use:
---   local legend = addonTable.KeyLegend.New(parent)   -- a frame: anchor and show it
---   legend.SetPrompts({ { key = "PAD1", fallback = "A", label = "Buy" }, ... })
---   legend.Refresh()   -- again when the controller may have changed (on show)
--- SetPrompts lays it out and sizes it; prompts can change any time, and an
--- empty list hides it. legend.Describe() says it in words ("A: Buy   B: Close").
+-- A bar of controller keys and what they do, like the game's input legend
+-- (snippet from DevTools/luaSnippets). Not its code: its art and sizes, from
+-- Blizzard_GamepadSharedUtility/InputPrompts (InputLegendPromptGroup.lua).
 local _, addonTable = ...
 
 local KeyLegend = {
@@ -37,6 +23,9 @@ function KeyLegend.IconAtlas(key)
     return succeeded and type(atlas) == "string" and atlas or nil
 end
 
+-- A frame to anchor and show. SetPrompts({ { key, fallback, label } }) lays it
+-- out (empty hides it); Refresh() on show, as the controller may change;
+-- Describe() says it in words ("A: Buy   B: Close").
 function KeyLegend.New(parent)
     local legend = CreateFrame("Frame", nil, parent)
     local slot = legend:CreateTexture(nil, "BACKGROUND")

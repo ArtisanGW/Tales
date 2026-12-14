@@ -1,7 +1,6 @@
--- What QuestieDB knows of a quest: where its giver stands, the quest a
--- breadcrumb leads to, and the races that can take it. Read through its
--- public API (LibQuestieDB) when it's asked for, so every QuestieDB update
--- reaches Tales.
+-- What QuestieDB knows of a quest: its giver's place, a breadcrumb's target,
+-- the races that can take it. Read through LibQuestieDB when asked for, so
+-- every QuestieDB update reaches Tales.
 local _, addon = ...
 
 local QuestieData = {}
@@ -10,10 +9,10 @@ addon.QuestieData = QuestieData
 -- The LibQuestieDB API version this file is written for.
 local QUESTIEDB_CONTRACT = 4
 
-local questieDB       -- LibQuestieDB once it agrees to QUESTIEDB_CONTRACT, false if it doesn't
+local questieDB       -- LibQuestieDB; false if it rejects QUESTIEDB_CONTRACT
 local uiMapOfArea     -- QuestieDB's areaID -> uiMapID list, read on first use
 
--- LibQuestieDB, or nil when it isn't there or doesn't agree to QUESTIEDB_CONTRACT.
+-- LibQuestieDB, nil when missing or not agreeing to QUESTIEDB_CONTRACT.
 local function getQuestieDB()
     if questieDB == nil then
         local library = LibQuestieDB
@@ -23,7 +22,7 @@ local function getQuestieDB()
 end
 
 -- The game's map for one of QuestieDB's areas, nil for none (0 is QuestieDB's
--- "don't show"). Its list and the overrides that win over it are kept as Lua source.
+-- "don't show"). Its list and the overrides that win over it are Lua source.
 local function uiMapOf(areaID)
     if not uiMapOfArea then
         uiMapOfArea = {}
@@ -96,7 +95,7 @@ function QuestieData.Place(questID)
         or firstGiverPlace(otherGivers, database.Npc, questZone)
 end
 
--- The quest this breadcrumb leads to, nil when it isn't one (or QuestieDB isn't there).
+-- The quest this breadcrumb leads to; nil if none or QuestieDB is missing.
 function QuestieData.BreadcrumbTarget(questID)
     local database = getQuestieDB()
     return database and database.Quest.breadcrumbForQuestId(questID)

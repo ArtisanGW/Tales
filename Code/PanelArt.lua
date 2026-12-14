@@ -1,18 +1,6 @@
--- The window's two panels in the look of the game's own menus:
--- - the tale list as the communities list by default: Blizzard_Communities'
---   CommunitiesListFrameTemplate, drawn here from the same files and texture
---   coordinates (Interface\Common\bluemenu-*) because that template only
---   loads with the Communities window. A navy background, gold filigree at
---   the top and bottom, gold corners and bars around it (its ornaments);
--- - the steps on a spellbook page (spellbook-background-evergreen-right) by default.
--- Options > AddOns > Quests > Tales picks each panel's art from the game's own
--- (PanelArt.LIST_ART, PanelArt.PAGE_ART). The list's art is always dark (its
--- text is light) and the page's always light (its text is dark ink); the
--- gold ornaments go with the communities list's art only.
--- Each panel is an InsetFrameTemplate of ours: its dark background gives way
--- to the art, its thin border stays.
--- Each panel has a heading that stays put while the panel scrolls; both
--- headings end at the same height, over a line that fades out at both ends.
+-- The two panels in the game's menu art: the list as the communities list
+-- (bluemenu-* drawn here; its template loads only with Communities), the steps
+-- on a spellbook page. List art is always dark, page art light (text colors).
 local _, addon = ...
 local PanelArt = {}
 addon.PanelArt = PanelArt
@@ -23,7 +11,7 @@ local GOLD_BORDER = "Interface\\Common\\bluemenu-goldborder-horiz"
 local CORNER_SIZE = 64
 local BAR_SIZE = 43
 local FILIGREE_WIDTH, FILIGREE_HEIGHT = 155, 55
--- From the panel's top: where the headings end, and where what's under them starts.
+-- From the panel top: where headings end and what's under them starts.
 local HEADING_BOTTOM = 36
 PanelArt.BELOW_HEADING = 46
 -- The heading's line keeps this far from the panel's sides.
@@ -104,10 +92,9 @@ function PanelArt.List(panel)
     panel.ornaments = { topFiligree, bottomFiligree, border }
 end
 
--- A heading, centered, in the game's quest title font (Morpheus) in color
--- (a ColorMixin; nil keeps the font's dark ink), over the settings panel's
--- divider (Options_HorizontalDivider) in the same color. Both panels use it,
--- so their headings match in size and height. The line is heading.underline.
+-- A centered heading in the quest title font (Morpheus) in color (ColorMixin;
+-- nil: dark ink) over Options_HorizontalDivider in the same color, so both
+-- panels match. The line is heading.underline.
 function PanelArt.Heading(panel, color)
     local heading = panel:CreateFontString(nil, "OVERLAY", "QuestTitleFont")
     if color then heading:SetTextColor(color:GetRGB()) end

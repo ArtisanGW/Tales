@@ -20,11 +20,9 @@ local function widget(kind, parent)
     return object
 end
 
--- As in the game, a secure template makes a frame protected (explicitly, the
--- second value), and its parents with it (API ScriptRegion:IsProtected); in
--- combat, showing, hiding or placing a protected frame from addon code, or
--- setting or clearing override bindings, is blocked (ADDON_ACTION_BLOCKED, kept
--- in harness.blocked) and does nothing.
+-- As in the game, a secure template makes a frame protected (explicit: 2nd
+-- value) and its parents too; in combat, addon code showing, hiding, placing
+-- one or changing override bindings is blocked (ADDON_ACTION_BLOCKED).
 function Widget:IsProtected()
     if self.template and self.template:find("Secure") then return true, true end
     for _, child in ipairs(self.children) do
@@ -200,7 +198,7 @@ function Widget:SetPoint(point, relativeTo, relativePoint, x, y)
     if not blocked(self, "SetPoint") then self.point = { point, relativeTo, relativePoint, x, y } end
 end
 function Widget:ClearAllPoints() if not blocked(self, "ClearAllPoints") then self.point = nil end end
--- The override bindings: key -> { owner = the frame that set it, buttonName = the button it clicks }.
+-- Override bindings: key -> { owner = frame that set it, buttonName = button }.
 harness.bindings = {}
 local function blockedInCombat(action)
     if not harness.inCombat then return false end
@@ -218,9 +216,9 @@ end
 ClearOverrideBindings = function(owner)
     if not blockedInCombat("ClearOverrideBindings") then clearBindings(owner) end
 end
--- The game's secure wraps (SecureHandlers.lua:267-290 and 602, forever branch): the
--- snippet runs before the frame's own click, in a fight only on an explicitly
--- protected frame, and there its owner (the header) clears its bindings, in a fight too.
+-- The game's secure wraps (SecureHandlers.lua:267-290, 602): the snippet runs
+-- before the frame's own click, in a fight only on an explicitly protected
+-- frame, and there its owner (the header) clears its bindings, in a fight too.
 SecureHandlerWrapScript = function(frame, script, header, preBody)
     assert(not harness.inCombat, "SecureHandlerWrapScript in a fight")
     assert(select(2, header:IsProtected()), "Header frame must be explicitly protected")
@@ -237,7 +235,7 @@ end
 function Widget:GetName() return self.globalName end
 function Widget:SetAttribute(name, value) self.attributes = self.attributes or {}; self.attributes[name] = value end
 -- A controller button pressed: it clicks the button bound to it, if any; the
--- secure Reload's own click runs its /reload macro (counted in harness.reloads).
+-- secure Reload's click runs its /reload macro (counted in harness.reloads).
 harness.reloads = 0
 function harness.pressKey(key)
     local binding = harness.bindings[key]
@@ -256,9 +254,9 @@ function Widget:GetPoint() if self.point then return unpack(self.point) end end
 -- As in the game, a stop after moving or sizing anchors the frame again, to the
 -- screen point closest to it (harness.anchorAfterStop, when a test sets one).
 function Widget:StopMovingOrSizing() if harness.anchorAfterStop then self:SetPoint(unpack(harness.anchorAfterStop)) end end
--- The game's resize grip (PanelResizeButtonMixin, SharedUIPanelTemplates.lua:1635,
--- forever branch): letting go asks its window's onResizeStopCallback, stops the
--- sizing if it says so, then calls the grip's resizeStoppedCallback.
+-- The game's resize grip (PanelResizeButtonMixin, SharedUIPanelTemplates.lua):
+-- letting go asks its window's onResizeStopCallback, stops the sizing if it
+-- says so, then calls the grip's resizeStoppedCallback.
 function harness.resizeGrip(grip)
     function grip:Init(target) self.target = target end
     function grip:OnMouseUp()
@@ -284,7 +282,7 @@ local function fontString(maxCharactersPerLine)
     return {
         SetText = function(_, value) text = value end,
         GetText = function() return text end,
-        -- One line per maxCharactersPerLine characters, tags' color codes included.
+        -- A line per maxCharactersPerLine characters, color codes included.
         GetNumLines = function() return math.max(1, math.ceil(#(text or "") / maxCharactersPerLine)) end,
     }
 end
@@ -386,7 +384,7 @@ C_Map = {
     CanSetUserWaypointOnMap = function(mapID) return mapID ~= harness.instanceMapID end,
     SetUserWaypoint = function(point) harness.pin = point end,
 }
--- A post-hook on a global function (kept in harness.hooks) or on a table's method.
+-- A post-hook on a global function (in harness.hooks) or a table's method.
 hooksecurefunc = function(target, name, hook)
     if type(target) == "string" then target, name, hook = harness.hooks, target, name end
     local previous = target[name]
@@ -423,8 +421,8 @@ function harness.sliderWithSteppers(frame)
     frame.Forward:SetScript("OnClick", function() setValue(frame.Slider.value + 1, true) end)
 end
 -- The game's Settings API: enough to register the Options page, its sliders
--- (harness.sliders, by label: range and value label), each setting's callback
--- (harness.settingChanged(variable, value) sets it and runs it), and which page opens.
+-- (harness.sliders, by label), each setting's callback (harness.settingChanged
+-- (variable, value) sets it and runs it), and which page opens.
 harness.sliders, harness.settingCallbacks, harness.settingTables = {}, {}, {}
 function harness.settingChanged(variable, value)
     local setting = harness.settingTables[variable]
@@ -466,11 +464,9 @@ GetRealZoneText = function() return harness.zone end
 SlashCmdList = {}
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, message) harness.chat[#harness.chat + 1] = message end }
 
--- QuestieDB as Tales reads it (LibQuestieDB, contract 4), from harness.questieDB:
--- quests [id] = { starters = { npcIDs, objectIDs }, zone, races = mask,
--- breadcrumbFor = questID }, npcs and objects
--- [id] = { spawns = { [areaID] = { { x, y } } }, zone, friendly = "A"|"H"|"AH" },
--- areas and overrides [areaID] = uiMapID, as Lua source like QuestieDB keeps them.
+-- QuestieDB via LibQuestieDB (contract 4) from harness.questieDB: quests [id] =
+-- { starters = { npcIDs, objectIDs }, zone, races, breadcrumbFor }; npcs,
+-- objects [id] = { spawns, zone, friendly }; areas, overrides: Lua source.
 local function luaSource(list)
     local parts = {}
     for key, value in pairs(list) do parts[#parts + 1] = "[" .. key .. "] = " .. value end

@@ -70,12 +70,18 @@ do
     harness.faction = "Horde"
     local questieData = freshQuestieData({ contract = 4,
         quests = {
-            [1] = { starters = { { 10, 11 } }, zone = 1519 },          -- Alliance giver first in the list
-            [2] = { starters = { { 20 } }, zone = 1519 },              -- giver in two areas
-            [3] = { starters = { {}, { 30 } } },                       -- an object starts it
-            [4] = { starters = { { 40 } } },                           -- only inside an instance
-            [5] = { starters = { {}, {}, { 6948 } } },                 -- an item starts it
-            [6] = { starters = { { 60 } } },                           -- its area is hidden (override 0)
+            -- Alliance giver first in the list
+            [1] = { starters = { { 10, 11 } }, zone = 1519 },
+            -- giver in two areas
+            [2] = { starters = { { 20 } }, zone = 1519 },
+            -- an object starts it
+            [3] = { starters = { {}, { 30 } } },
+            -- only inside an instance
+            [4] = { starters = { { 40 } } },
+            -- an item starts it
+            [5] = { starters = { {}, {}, { 6948 } } },
+            -- its area is hidden (override 0)
+            [6] = { starters = { { 60 } } },
         },
         npcs = {
             [10] = { spawns = { [1519] = { { 50, 50 } } }, friendly = "A" },
@@ -128,7 +134,7 @@ local tierSet = tale("Tier 0.5 set", "legendary", "Alliance", { "WARRIOR" }, 60,
 tierSet.tierSet = true
 TALES[#TALES + 1] = tierSet
 TALES[2].names[4] = "Second"
--- The data marks the tales that pay well for their level (tools/build-data.mjs).
+-- The data marks tales that pay well for their level (tools/build-data.mjs).
 TALES[5].gold = true
 harness.areaNames = { [10] = "Duskwood", [12] = "Elwynn Forest" }
 
@@ -144,7 +150,8 @@ TalesDB = { showTrivial = false }   -- saved by an earlier version
 local addon = harness.login(TALES, "Alliance", "WARRIOR", QUEST_REWARDS, QUEST_GIVERS, DUNGEON_QUESTS)
 check(TalesDB.showTrivial == nil, "the old Trivial series option is cleared")
 
--- Lookups: other faction's and class's tales are left out; a shared quest goes to the longest tale.
+-- Lookups: other factions' and classes' tales are left out; a shared quest
+-- goes to the longest tale.
 check(addon.Tale.Find(8) == nil, "a Horde tale is left out for an Alliance character")
 check(addon.Tale.Find(11) == nil, "a mage tale is left out for a warrior")
 check(addon.Tale.Find(1).tale.name == "Long", "a quest in two tales belongs to the longest")
@@ -180,7 +187,8 @@ check(info.stepsDone == 2 and info.nextStep == 2 and info.started, "steps done c
 do
     local quests = harness.questieDB.quests
     harness.raceID = 2
-    quests[860] = { breadcrumbFor = 844, races = 8589934770 }   -- Horde, Blood Elves left out
+    -- Horde, Blood Elves left out
+    quests[860] = { breadcrumbFor = 844, races = 8589934770 }
     quests[900] = { races = 32 }                                -- Tauren only
     local crossroads = tale("Crossroads", "routine", "Horde", {}, 10, 10, 17, { { 860 }, { 844 }, { 845 }, { 900 } })
     info = addon.Tale.Info(crossroads, {})
@@ -290,7 +298,7 @@ checkbox("Gold"):Click()
 check(TalesDB.filters.goldOnly == false and listedNames():find("Short", 1, true) ~= nil, "Gold off: the others are back")
 check(TalesDB.filters.myLevel == false and TalesDB.filters.myZone == false, "the filters are saved")
 
--- Search: the tale's name or a quest's, in the game's language when it knows it.
+-- Search: the tale's name or a quest's, in the game's language if it knows it.
 local searchBox = _G.TalesSearchBox
 searchBox:SetText("seco"); searchBox.scripts.OnTextChanged(searchBox)
 check(listedNames() == "Long", "search finds a tale by one of its quests' names")
@@ -432,7 +440,7 @@ mapButton():Click()
 check(harness.pin.uiMapID == 1429 and harness.pin.x == 0.3 and harness.pin.y == 0.5 and harness.pinTracked,
     "the game's map pin where QuestieDB puts the giver, tracked")
 
--- The Waypoint UI pin option: through Waypoint UI's API (x and y from 0 to 100), named after the quest.
+-- Waypoint UI pin option: its API (x and y 0 to 100), named after the quest.
 local sentToWaypointUI, reportedError
 WaypointUIAPI = { Navigation = { NewUserNavigation = function(options) sentToWaypointUI = options return {} end } }
 geterrorhandler = function() return function(message) reportedError = message end end
@@ -493,13 +501,13 @@ TalesFrame:Hide()
 check(Tales_Show() == false and TalesFrame:IsShown(), "no quest: it just opens")
 TalesFrame:Hide()
 
--- The Options button: closes the window, opens Options > AddOns > Quests > Tales.
+-- Options button: closes the window, opens Options > AddOns > Quests > Tales.
 SlashCmdList.TALES("")
 local optionsButton = find(function(widget) return widget.template == "UIPanelButtonTemplate" and widget.text == "Options" end)
 optionsButton:Click()
 check(not TalesFrame:IsShown() and harness.openedOptions == "Tales of the Old Roads", "the Options button closes the window and opens its Options page")
 
--- The minimap button: on by default, opens and closes the window, stays where it's dragged.
+-- Minimap button: on by default, toggles the window, stays where it's dragged.
 local minimapButton = _G.TalesMinimapButton
 check(minimapButton ~= nil and minimapButton:IsShown() and TalesDB.showMinimapButton == true, "the minimap button shows by default")
 minimapButton.scripts.OnClick(minimapButton)
@@ -536,7 +544,7 @@ SlashCmdList.TALES("")
 check(mapButton.point[4] == 4 and mapButton.point[5] == -10, "the map button sits 10 px below the map's top")
 
 -- On a controller: the quest log's D-pad starts on the focused quest, else the
--- top quest; D-pad right from a quest jumps to the map button. Out of combat only.
+-- top quest; right from a quest jumps to the map button. Out of combat only.
 harness.showLog({ { 4, "Second" }, { 99, "Other" } })
 check(harness.buttons[1]["smartNavigationOverride-right"] == mapButton
     and harness.buttons[2]["smartNavigationOverride-right"] == mapButton, "D-pad right from a quest jumps to the map button")
@@ -637,7 +645,7 @@ check(stepText(20) ~= nil and stepText(20):IsVisible(), "a tale longer than any 
 stepsSlider.Back:Click()
 stepsSlider.Back:Click()
 
--- The panels wear the game's menu art: the list the communities list's, the steps a spellbook page.
+-- Panel art: the list as the communities list, the steps on a spellbook page.
 local function panelHasTexture(panel, test)
     for _, widget in ipairs(children(panel)) do
         if widget.kind == "Texture" and test(widget) then return true end
@@ -649,7 +657,7 @@ check(not listPanel.Bg.shown and panelHasTexture(listPanel, function(texture) re
     "the list lies on the communities list's art")
 check(not detailPanel.Bg.shown and panelHasTexture(detailPanel, function(texture) return texture.atlas == "spellbook-background-evergreen-right" end),
     "the steps lie on a spellbook page")
--- Options > AddOns > Quests > Tales: List art and Page art, sliders over the game's art.
+-- Options: List art and Page art, sliders over the game's art.
 local listArtSlider, pageArtSlider = harness.sliders["List art"], harness.sliders["Page art"]
 check(listArtSlider.minValue == 1 and listArtSlider.maxValue == #addon.PanelArt.LIST_ART
     and listArtSlider.formatter(1) == "Communities" and pageArtSlider.formatter(1) == "Spellbook",
@@ -719,7 +727,8 @@ check(TalesFrame.heading:GetText() == "Tales" and TalesFrame.heading.parent == l
     "\"Tales\" heads the list")
 if not TalesFrame:IsShown() then SlashCmdList.TALES("") end
 local pickedRow = find(function(widget) return widget.tale and widget:IsVisible() end)
-local pickedName = pickedRow.tale.name   -- the click redraws the list: rows change tale
+-- The click redraws the list: rows change tale.
+local pickedName = pickedRow.tale.name
 pickedRow:Click()
 local detailTitle = find(function(widget)
     return widget.kind == "FontString" and widget.text == pickedName and not widget.parent.tale

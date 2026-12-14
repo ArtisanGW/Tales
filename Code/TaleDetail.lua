@@ -1,14 +1,6 @@
--- The window's right side: the picked tale, each of its steps with the
--- game's quest icons for where the player is, a button to the next step (the
--- game's map pin on its quest giver, or its quest focused when it's in the
--- log), then the tale's rewards and reputation gains (Tale.Rewards). A
--- reputation line shows the game's green upgrade arrow and the next standing
--- when the steps left reach it, and, on its right, the player's reputation
--- with the faction. It scrolls when a long tale doesn't fit.
--- Its text is in the game's dark fonts for parchment: it lies on a
--- spellbook page by default (PanelArt.lua).
---
--- The step icons are QuestChain's (by Tom, GPL-3.0).
+-- The window's right side: the picked tale's steps, with QuestChain's quest
+-- icons (by Tom, GPL-3.0), a next-step button, rewards and reputation. Dark
+-- parchment fonts: it lies on a spellbook page by default. Scrolls when long.
 local _, addon = ...
 local TaleDetail = {}
 addon.TaleDetail = TaleDetail
@@ -33,7 +25,7 @@ local STATE_ICON = {
     next = "Interface\\GossipFrame\\AvailableQuestIcon",
 }
 local STATE_LABEL = { done = "Done", turnin = "Turn in", inlog = "In log", next = "Next", skipped = "Skipped" }
-local LEVEL_UP_ARROW = "bags-greenarrow"   -- the game's arrow on an upgrade in the bags
+local LEVEL_UP_ARROW = "bags-greenarrow"   -- the bags' upgrade arrow
 local LEVEL_UP_ARROW_SIZE = 12
 local REPUTATION_ROW_HEIGHT = 16
 
@@ -58,10 +50,9 @@ local function buildStepRow(index)
     return row
 end
 
--- The game hangs an item's comparison tooltips beside its tooltip, from the
--- tooltip's top down, on the side with room: when that side is the button's,
--- they cover it. The tooltip opens on the button's roomier side, so the
--- comparisons go there too.
+-- The game hangs comparison tooltips beside the tooltip on the side with room,
+-- covering the button when that's its side: so the tooltip opens on the
+-- button's roomier side.
 local function tooltipAnchor(button)
     local roomOnRight = GetScreenWidth() - button:GetRight()
     if button:GetLeft() > roomOnRight then return "ANCHOR_LEFT" end
@@ -178,7 +169,7 @@ end
 -- "+500 Stormwind", then the arrow and the next standing in its color when
 -- the steps left reach it. A loss is in red.
 local function gainText(gain, standing)
-    -- The game's FormatLargeNumber puts a comma after a minus sign: the sign goes separately.
+    -- FormatLargeNumber puts a comma after a minus sign: sign goes separately.
     local text = ("%s%s %s"):format(gain.amount < 0 and "-" or "+", FormatLargeNumber(math.abs(gain.amount)),
         addon.Tale.FactionName(gain.factionID))
     if gain.amount < 0 then return RED_FONT_COLOR:WrapTextInColorCode(text) end
@@ -198,7 +189,7 @@ local function currentText(standing)
     return REPUTATION_PROGRESS_FORMAT:format(BreakUpLargeNumbers(standing.value), BreakUpLargeNumbers(standing.size))
 end
 
--- A reputation line: the gain on the left, the player's reputation on the right.
+-- A reputation line: the gain left, the player's reputation right.
 local function reputationRow(index)
     local row = content.reputationRows[index]
     if row then return row end
@@ -249,9 +240,9 @@ local function showItems(items, anchor)
     return LINE_GAP + math.ceil(#items / perRow) * (ITEM_SIZE + ITEM_GAP)
 end
 
--- The button to the next step, under the last step: "Focus quest" when it's
--- in the log, else "Map pin" (disabled while QuestieDB has no place for its
--- giver); none once the tale is done. Returns what goes under it, and its height.
+-- The button under the last step: "Focus quest" when in the log, else "Map pin"
+-- (disabled while QuestieDB has no place for its giver); none once the tale is
+-- done. Returns what goes under it, and its height.
 local function showMapButton(tale, info, inLog, lastStep)
     local button = content.mapButton
     if info.finished then

@@ -1,9 +1,6 @@
--- Which tale a quest belongs to, and how far the player is in a tale.
--- The tales come from Data/TaleData.lua (addon.TaleList).
---
--- isQuestDone, QuestsInLog, StepState and Info are adapted from QuestChain by
--- Tom (GPL-3.0) (isDone, questsInLog, questState, Info.chainInfo), trimmed to
--- the WoW Forever client's C_QuestLog and to what our data knows.
+-- Which tale a quest belongs to, and how far the player is in a tale (data:
+-- addon.TaleList). isQuestDone, QuestsInLog, StepState and Info are adapted
+-- from QuestChain by Tom (GPL-3.0), trimmed to the Forever client's C_QuestLog.
 local _, addon = ...
 local Tale = {}
 addon.Tale = Tale
@@ -62,7 +59,7 @@ local function isQuestDone(questID)
     return C_QuestLog.IsQuestFlaggedCompleted(questID)
 end
 
--- questID -> { complete = true when ready to turn in } for every quest in the log.
+-- questID -> { complete = true when ready to turn in }, every quest in the log.
 function Tale.QuestsInLog()
     local inLog = {}
     for index = 1, C_QuestLog.GetNumQuestLogEntries() do
@@ -150,10 +147,9 @@ local function stepRewards(step)
     end
 end
 
--- A tale's rewards: the XP and money of its steps (the skipped ones left
--- out), each item with its step (choices: how many the step offers to pick
--- from), and the reputation by faction, most first, with what the steps not
--- done yet still give (amountLeft).
+-- A tale's rewards: XP and money of its steps (skipped ones left out), items
+-- with their step (choices: how many to pick from), and reputation by faction,
+-- most first, with amountLeft for the steps not done yet.
 function Tale.Rewards(tale, inLog)
     local rewards = { xp = 0, money = 0, items = {}, reputation = {} }
     local reputationByFaction, reputationLeftByFaction = {}, {}
@@ -229,10 +225,9 @@ end
 
 local EXALTED = 8
 
--- The player's standing with the faction, from the game: reaction (1 Hated
--- to 8 Exalted; capped at Exalted), the reputation into it (value) and its
--- bar's size, as the game's Reputation pane shows them; nil when the game
--- has none.
+-- The player's standing with the faction as the Reputation pane shows it:
+-- reaction (1 Hated to 8 Exalted, capped), value into it and the bar's size;
+-- nil when the game has none.
 function Tale.Standing(factionID)
     local faction = C_Reputation.GetFactionDataByID(factionID)
     if not (faction and faction.reaction and faction.nextReactionThreshold) then return nil end
@@ -269,11 +264,9 @@ function Tale.NextPlace(tale, info, inLog)
     end
 end
 
--- With the Waypoint UI pin option on and the Waypoint UI addon loaded, the
--- pin through its API (WaypointUIAPI; x and y from 0 to 100): it sets and
--- tracks the game's map pin itself, its beam named after the quest. Its
--- sound is left out, Tales plays the game's. false when it isn't there or
--- didn't take it (an error goes to the game's error handler).
+-- The pin through WaypointUIAPI (x, y 0 to 100), with the option on: it sets
+-- and tracks the map pin, beam named after the quest; Tales plays the sound.
+-- false when it isn't there or didn't take it (errors to the error handler).
 local function ShowWithWaypointUI(place)
     local navigation = WaypointUIAPI and WaypointUIAPI.Navigation
     if not (addon.Settings.Get().waypointUIPin and navigation and navigation.NewUserNavigation) then return false end

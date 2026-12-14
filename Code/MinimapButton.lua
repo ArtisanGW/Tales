@@ -1,12 +1,10 @@
--- A round button on the minimap's edge, in the minimap buttons' usual look:
--- a click opens or closes the browse window (as /tales does); drag it around
--- the edge, where it stays. Built by hand (no minimap-button library); the
--- AddOns compartment (## AddonCompartmentFunc) opens the window too. The
--- Options page's "Minimap button" shows or hides it (Settings.lua).
+-- A round minimap button, dragged around the edge; a click toggles the window.
+-- Built by hand (no library); the AddOns compartment opens the window too.
+-- Shown or hidden by the Options page's "Minimap button" (Settings.lua).
 local _, addon = ...
 local MinimapButton = {
     SIZE = 31,
-    DEFAULT_ANGLE = 210,   -- degrees around the minimap, 0 = right, counterclockwise
+    DEFAULT_ANGLE = 210,   -- degrees, 0 = right, counterclockwise
 }
 addon.MinimapButton = MinimapButton
 

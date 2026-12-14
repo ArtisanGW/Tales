@@ -1,9 +1,6 @@
 -- The window's list: the player's tales, filtered, searched and in order.
---
--- The filters are adapted from QuestChain's Browse by Tom (GPL-3.0), for what
--- our data knows: a tale's first quest level, minimum level and zone. My rep
--- is ours: it sorts the tales into tabs by the reputation they give with the
--- watched faction (Browse.TabOf).
+-- Filters adapted from QuestChain's Browse by Tom (GPL-3.0). My rep is ours:
+-- tabs by reputation given with the watched faction (Browse.TabOf).
 local _, addon = ...
 local Browse = {}
 addon.Browse = Browse

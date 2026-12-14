@@ -1,10 +1,6 @@
--- Quest log: a grey "2/15" after the title of each quest that is a step of a
--- tale, and the tale's name and status in the title's tooltip.
---
--- The tag format, the pattern that strips an old tag, and hooking each title
--- button once for its tooltip are adapted from QuestChain by Tom (GPL-3.0).
--- Here the titles come from the game's own pool after QuestLogQuests_Update,
--- instead of a scan of the quest log a few times a second.
+-- Quest log: a grey "2/15" after each tale step's title, tale name and status
+-- in its tooltip. Tag format, hooks adapted from QuestChain by Tom (GPL-3.0);
+-- titles come from the game's pool after QuestLogQuests_Update, not a scan.
 local _, addon = ...
 local QuestLogTags = {}
 addon.QuestLogTags = QuestLogTags
@@ -19,7 +15,8 @@ local function tagTitle(button)
     local untagged = text:gsub(TAG_PATTERN, "")
     local linesBefore = button.Text:GetNumLines()
     button.Text:SetText(untagged .. TAG:format(place.step, #place.tale.steps))
-    -- The game sized the button for its own text: a tag that wraps would overlap the objectives.
+    -- The button is sized for the game's text: a wrapping tag would overlap
+    -- the objectives.
     if button.Text:GetNumLines() > linesBefore then button.Text:SetText(untagged) end
 end
 

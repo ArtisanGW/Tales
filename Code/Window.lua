@@ -1,23 +1,6 @@
--- The browse window: the tales you can do, filtered and searched, on the
--- left (Fewest steps, right of the search box, sets which are short; in tabs: with My rep on, those giving the watched faction's
--- reputation; the others; the short ones); the picked one's steps on the right
--- (TaleDetail.lua).
--- Built from the game's templates (PortraitFrameTemplate, InsetFrameTemplate,
--- UICheckButtonTemplate, SearchBoxTemplate, MinimalSliderWithSteppersTemplate,
--- PanelTopTabButtonTemplate,
--- UIPanelScrollFrameTemplate), its
--- panels dressed in the game's menu art (PanelArt.lua), and
--- shown with a plain Show(), never ShowUIPanel, so it stays out of the game's
--- controller system: ControllerFocus.lua gives it its own controller focus.
--- On a controller, A on a tale moves the focus into the right side, on its
--- map button (no tooltip opens); the D-pad goes down to the item rewards and
--- scrolls; B brings it back to the list.
--- It can be dragged by its title; where it was left is kept. Its bottom
--- right corner holds the game's resize grip (PanelResizeButtonTemplate):
--- wider gives the steps more room, taller shows more tales; the size is kept.
--- Options > Text size scales all of it (Settings.lua). Opened while the
--- map is open, it closes with the map. Its Options button opens Options >
--- AddOns > Quests > Tales.
+-- The browse window: tales filtered on the left in tabs, the picked one's steps
+-- right. Shown with Show(), never ShowUIPanel, to stay out of the game's
+-- controller system (ControllerFocus.lua). Closes with the map it opened over.
 local _, addon = ...
 local Window = {}
 addon.Window = Window
@@ -26,7 +9,7 @@ addon.Window = Window
 local WIDTH, HEIGHT = 700, 544
 local RESIZE_GRIP_SIZE = 16
 local LIST_WIDTH = 340
--- The header, top to bottom: the filters, the search box (Fewest steps on its right).
+-- The header, top to bottom: filters, search box (Fewest steps on its right).
 local FILTERS_TOP, SEARCH_TOP = 30, 58
 local FEWEST_STEPS_WIDTH, FEWEST_STEPS_RIGHT = 200, 42
 local LIST_TOP = 88
@@ -61,7 +44,7 @@ local function savePosition()
 end
 
 -- The size it was left at, the scale of the text size picked in the Options
--- (12, the game's, is as built), and the grip's largest size: the screen, at that scale.
+-- (12, the game's, is as built), and the grip's max: the screen at that scale.
 local function sizeWindow()
     local scale = addon.Settings.Get().textSize / addon.Settings.DEFAULTS.textSize
     local maxWidth, maxHeight = UIParent:GetWidth() / scale, UIParent:GetHeight() / scale
@@ -151,7 +134,7 @@ local function buildFilters()
             savedVariables().filters[filter.key] = self:GetChecked()
             -- My rep on opens the faction's tab.
             if filter.key == "myReputation" then selectedTab = self:GetChecked() and "faction" or "tales" end
-            -- Dungeons on lists them all, whatever their length: Fewest steps goes
+            -- Dungeons on lists all, whatever their length: Fewest steps goes
             -- to 2 (the slider still moves), and back to what it was once off.
             if filter.key == "dungeonsOnly" then
                 local settings = addon.Settings.Get()
@@ -255,11 +238,9 @@ local function buildDetail()
     addon.TaleDetail.Build(inset, detailWidth(WIDTH))
 end
 
--- The game's resize grip, as on its chat windows. While it drags, only the
--- picked tale's side is laid out again; the size is kept when it's let go,
--- and the place too: the stop anchors the window again, to the screen point
--- closest to it (StopMovingOrSizing, run by the grip between the two callbacks,
--- PanelResizeButtonMixin:OnMouseUp, SharedUIPanelTemplates.lua:1716, forever branch).
+-- The game's resize grip, as on its chat windows. While dragging, only the
+-- tale side is laid out again. The grip's StopMovingOrSizing, between its two
+-- callbacks, re-anchors the window to its nearest screen point: keep that too.
 local function buildResizeGrip()
     frame:SetResizable(true)
     frame:SetScript("OnSizeChanged", function(_, width)
@@ -279,10 +260,9 @@ local function buildResizeGrip()
     frame.resizeGrip = grip
 end
 
--- The game's top tabs (PanelTopTabButtonTemplate, as in its macro window)
--- over the list, left to right: with My rep on, the tales that give
--- reputation with the watched faction, named after it; the tales of Fewest
--- steps or more; the short ones. Each tab is a Browse.TabOf key.
+-- The game's top tabs (PanelTopTabButtonTemplate, as in its macro window) over
+-- the list, left to right: with My rep on, the watched faction's tales (named
+-- after it); Fewest steps or more; the short ones. Keys are Browse.TabOf's.
 local TAB_KEYS = { "faction", "tales", "short" }
 
 local function watchedFactionName()
@@ -361,8 +341,9 @@ local function showTabs()
     frame.detail:SetPoint("TOPLEFT", frame, "TOPLEFT", 8 + LIST_WIDTH + 6, -top)
 end
 
--- Bottom right, as the game's Exit in its macro window, left of the resize grip. It closes the window
--- first: open, its controller focus would keep the buttons from the Options.
+-- Bottom right, as the macro window's Exit, left of the resize grip. It closes
+-- the window first: open, its controller focus would keep the buttons from the
+-- Options.
 local function buildOptionsButton()
     local button = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     button:SetSize(80, 22)
@@ -397,7 +378,7 @@ local function build()
     frame:SetScript("OnDragStop", function(self) self:StopMovingOrSizing(); savePosition() end)
     frame:Hide()
     frame:SetTitle("Tales of the Old Roads")
-    -- The game's world globe, with our pencil trail over it (tools/build-portrait-trail.py)
+    -- The world globe, our pencil trail over it (tools/build-portrait-trail.py)
     frame:SetPortraitToAsset("Interface\\WorldMap\\UI-World-Icon")
     local portraitTrail = frame.PortraitContainer:CreateTexture(nil, "OVERLAY", nil, 1)
     portraitTrail:SetTexture("Interface\\AddOns\\Tales\\Code\\Media\\portrait-trail")
@@ -422,8 +403,8 @@ local function build()
     end
 end
 
--- The panels' art picked in Options > AddOns > Quests > Tales (an index out of the
--- list, from an older version, falls back to the first).
+-- The panels' art picked in Options > AddOns > Quests > Tales (an index out of
+-- the list, from an older build, falls back to the first).
 function Window.ShowArt()
     if not frame then return end
     local settings = addon.Settings.Get()
@@ -456,8 +437,8 @@ function Window.Refresh()
     addon.TaleDetail.Show(pickedTale)
 end
 
--- Opens the window (left as it is when already open), on the tale given, in
--- its tab; the tale shows on the right even when a filter keeps it out of the list.
+-- Opens the window (left as it is when already open), on the tale given, in its
+-- tab; the tale shows on the right even when a filter keeps it out of the list.
 function Window.Show(tale)
     if not frame then build() end
     if tale then
@@ -480,7 +461,8 @@ function Window.Toggle()
     Window.Show()
 end
 
--- The log, the level, the zone or a reputation (or the watched faction) changed: redraw once, a moment later.
+-- The log, level, zone, a reputation or the watched faction changed: redraw
+-- once, a moment later.
 local refreshQueued = false
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("QUEST_LOG_UPDATE")

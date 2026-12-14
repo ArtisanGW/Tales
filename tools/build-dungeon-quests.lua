@@ -1,12 +1,6 @@
--- Writes Code/Data/DungeonQuests.lua: the tales' quests the game tags Dungeon
--- (C_QuestLog.GetQuestTagInfo), from the saved results of the DevTools scan
--- DevQuestTagProbe (it reads every tale's quests' tags in game: the game
--- knows few of them until each is loaded, too slow to do in the window).
---
---   luajit tools/build-dungeon-quests.lua <SavedVariables/DevQuestTagProbe.lua>
---
--- From the repo root. Quests the game never answered for are listed: run the
--- scan again (bump its RUN_ID) if there are many.
+-- luajit tools/build-dungeon-quests.lua <SavedVariables/DevQuestTagProbe.lua>
+-- writes Code/Data/DungeonQuests.lua from the probe's tags (the game knows few
+-- until each quest loads). Many unanswered quests: rescan, bumping its RUN_ID.
 local DUNGEON_TAG_ID = 81   -- Constants.QuestConsts.QUEST_INFO_DUNGEON_ID
 local OUTPUT_FILE = "Code/Data/DungeonQuests.lua"
 

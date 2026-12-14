@@ -1,19 +1,9 @@
 -- The Options page (Options > AddOns > Quests > Tales): plain settings only, so
--- the page stays controller-safe. The window's Options button opens it
--- (TalesSettings.Open).
---   showMinimapButton: the minimap button (MinimapButton.lua; on).
---   fewestSteps: tales with fewer steps are short, in the window's Short tab (Tale.lua; 3); set by the
---     window's Fewest steps slider only (Window.lua, TalesSettings.SetFewestSteps).
---   hideShort: the short tales out of the window and the quest log (Tale.lua; off).
---   waypointUIPin: the Map pin goes through Waypoint UI's API (its beam named after the
---     quest) when Waypoint UI is there (Tale.ShowPlace; off).
---   textSize: the window's text size, 8 to 20; the whole window scales with it, so
---     nothing overlaps: at 12, the game's text size, it is as built (Window.ApplyScale; 12).
---     1.4.0 kept windowScale (100 to 150%) instead: Get turns it into the same text size.
---   listArt, pageArt: the art behind the window's list and steps, a PanelArt.LIST_ART
---     and PAGE_ART index (Window.ShowArt; 1, the communities list and the spellbook page).
+-- it stays controller-safe. The window's Options button opens it.
 local _, addon = ...
--- addon.Settings: named TalesSettings here, as Settings is the game's own settings API.
+-- TalesSettings, as Settings is the game's settings API. fewestSteps is set
+-- by the window's slider only; textSize scales the whole window (12: as built).
+-- listArt, pageArt: PanelArt.LIST_ART and PAGE_ART indexes.
 local TalesSettings = {
     DEFAULTS = { showMinimapButton = true, fewestSteps = 3, hideShort = false, waypointUIPin = false,
         textSize = 12, listArt = 1, pageArt = 1 },
@@ -50,6 +40,7 @@ local function ShowWaypointUILink()
 end
 
 function TalesSettings.Get()
+    -- An older build kept windowScale (100 to 150%): turned into textSize.
     if TalesDB.windowScale then
         TalesDB.textSize = TalesDB.textSize or math.floor(TalesDB.windowScale * TalesSettings.DEFAULTS.textSize / 100 + 0.5)
         TalesDB.windowScale = nil

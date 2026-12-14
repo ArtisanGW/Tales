@@ -1,58 +1,6 @@
--- A window of ours, used with the controller, without joining the game's
--- controller window list: a snippet to copy as is into an addon
--- (DevTools/luaSnippets; README.md there says how to use it).
---
--- Joining that list (GamepadMode.FrameControlsManager:FrameShown) from addon
--- code taints the game's controller state: "Interface action failed", then
--- ADDON_ACTION_FORBIDDEN SetPreferredGamepadInteractTarget, a tainted map
--- opened from the radial menu (AuctionVendorSniper 2026-11-22, StoryMode
--- 2026-11-25). So the window has its own focus instead:
---   • it's focused when it opens with the controller UI on, and by Select (the
---     game's "Focus UI" key) whenever it's shown and not focused, even when
---     the same press focuses one of the game's windows (the map under it):
---     Select always comes back to it; a click outside it, Select or Start
---     unfocus it;
---   • focused, it takes the controller's buttons (EnableGamePadButton on the
---     window only; an OnGamePadButtonDown frame takes every button while
---     enabled, so it's off whenever the window isn't focused):
---       D-pad   moves to the nearest control that way (and scrolls a scroll
---               frame when there's none that way)
---       A       presses it (OnClick, or OnMouseDown/OnMouseUp for controls
---               that act on those, such as the game's side tabs)
---       B       closes the window (options.onBack instead, if given); in
---               an area (below), goes back out of it
---   • the focused control gets the mouse's hover (its OnEnter: highlight,
---     tooltip) and a gold frame; under the window, the keys in a bar like the
---     game's own (KeyLegend.lua);
---   • on focus no control is picked yet, so opening the window shows no gold
---     frame or tooltip: the first D-pad or A press picks the top-left control
---     (or options.firstControl, or the one nearest to where the focus last
---     was) and only shows it;
---   • areas (options.areas): parts of the window, such as a details pane, the
---     D-pad stays out of until focus.EnterArea(area, startControl) (a list
---     row's OnClick): the focus goes to startControl, else to no control (the
---     area gets the gold frame, and no tooltip opens until the D-pad picks a
---     control). The D-pad and its scrolling then stay inside the area until B,
---     which goes back to where the focus was. With no control in reach, the
---     D-pad scrolls the area;
---   • a scroll frame's own scroll bar is no stop (the D-pad scrolls), and a
---     control more than a scroll step outside its scroll frame is out of
---     reach: the D-pad goes to a list's next row, but scrolls a long page
---     step by step rather than jumping down it.
--- Nothing of the game's is replaced: a post-hook (hooksecurefunc) on its
--- ToggleUIFocus reads its state.
---
--- Use: addonTable.ControllerFocus.New(window, options), once, after the window
--- exists. options (all optional):
---   onBack()            B; default: window:Hide()
---   firstControl()      the control the first D-pad or A press picks after the
---                       window opens (e.g. a list's first row); default: the
---                       top-left control
---   areas               { frame, ... }: the window's areas (see above)
---   labels              the key bar's words: { move =, press =, back =, leave =,
---                       select = } (English by default; leave: B in an area)
--- Returns focus: focus.focused, focus.SetFocused(on), focus.EnterArea(area, startControl).
--- Needs KeyLegend.lua (the key bar) loaded before it.
+-- Controller focus for our window (snippet from DevTools/luaSnippets). Joining
+-- GamepadMode.FrameControlsManager taints: ADDON_ACTION_FORBIDDEN
+-- SetPreferredGamepadInteractTarget. Needs KeyLegend.lua loaded first.
 local _, addonTable = ...
 
 local ControllerFocus = {}
@@ -74,8 +22,8 @@ local DIRECTIONS = {
     [KEYS.left] = { x = -1, y = 0 },
     [KEYS.right] = { x = 1, y = 0 },
 }
-local SCROLL_STEP = 60          -- pixels the D-pad scrolls when no control is that way
-local SIDEWAYS_WEIGHT = 3       -- how much being off to the side counts against a control
+local SCROLL_STEP = 60          -- pixels per D-pad scroll
+local SIDEWAYS_WEIGHT = 3       -- cost of being off to the side vs ahead
 local BORDER_COLOR = { 1, 0.82, 0, 1 }
 local BORDER_SIZE = 2
 local BORDER_OUTSET = 3
@@ -125,7 +73,7 @@ local function NearestControl(controls, fromX, fromY, direction, exclude)
         if x and control ~= exclude then
             local ahead = (x - fromX) * direction.x + (y - fromY) * direction.y
             local sideways = math.abs((x - fromX) * direction.y) + math.abs((y - fromY) * direction.x)
-            -- Within 45 degrees of the direction: right never picks what's below.
+            -- Within 45 degrees: right never picks what's below.
             if ahead > 1 and ahead >= sideways then
                 local score = ahead + sideways * SIDEWAYS_WEIGHT
                 if not bestScore or score < bestScore then best, bestScore = control, score end
@@ -233,11 +181,14 @@ local function Press(control)
     if mouseUp then mouseUp(control, "LeftButton", true) end
 end
 
+-- options: onBack(), firstControl(), areas { frame, ... } (D-pad stays out
+-- until focus.EnterArea; B leaves), labels { move, press, back, leave, select }
+-- Returns focus: .focused, SetFocused(on), EnterArea(area, startControl).
 function ControllerFocus.New(window, options)
     options = options or {}
     local focus = { focused = false }
     local current, lastX, lastY
-    -- The area the focus is in (nil: the window), and where the focus was before it.
+    -- The area the focus is in (nil: the window) and where it was before.
     local area, beforeAreaX, beforeAreaY
     local areas = {}
     for _, areaFrame in ipairs(options.areas or {}) do areas[areaFrame] = true end
@@ -389,7 +340,8 @@ function ControllerFocus.New(window, options)
         end
         local direction = DIRECTIONS[key]
         if not direction and key ~= KEYS.press then return end
-        if current and not IsControl(current) then current = nil end   -- it went away
+        -- It went away.
+        if current and not IsControl(current) then current = nil end
         -- No control picked yet (just focused, or it went away), or A on one
         -- scrolled away: this press only shows where the focus is. An area
         -- with no control in reach: the D-pad scrolls it.

@@ -1,38 +1,6 @@
--- A popup that looks like the game's own: its dialog border (DialogBorderTemplate,
--- forever branch Blizzard_SharedXML/Shared/Dialog/DialogTemplates.xml:69, the frame
--- of the game's popups), its fonts and buttons. A message, an optional line to copy
--- (a web link: the game can't open one, so it's shown selected for Ctrl+C), and up
--- to three buttons; one can be Reload, a secure /reload button (addon code can't
--- call ReloadUI() on this client), with something to do just before it reloads.
---   addon.Popup.Show({ text = "...", copyText = "https://...",
---       buttons = { { text = "Reload", reload = true, beforeReload = function() end },
---                   { text = "Close" } } })
--- A button without onClick closes the popup.
---
--- On the controller UI, while it's open, the controller's bottom face button (A)
--- clicks the first button and the right one (B) the last, through the popup's own
--- override bindings (GAMEPAD_FACE_BOTTOM/RIGHT, Shared/GamepadConstants.lua:7-8,
--- forever branch), cleared when it closes: the game's controller navigation
--- doesn't reach it (kept apart on purpose), and a real button press is what lets
--- the secure Reload work. Each of the two buttons then shows the controller
--- button's icon at its left, as the game marks its own buttons in controller mode
--- (GamepadMode.AddGamepadIconToButton, FrameReformUtility.lua:25): the active
--- controller's atlas from InputIconTextureSetUtility (InputIconTexture.lua:565).
--- Without one, a hint line says which does what instead. It's our own frame, not the game's
--- StaticPopup (shared windows the controller steers: our code in them breaks its
--- navigation). Holding a secure button makes it protected: in a fight the game
--- blocks showing or hiding it, so it opens, or closes, once the fight is over.
---
--- A and B are let go at once, also in a fight, where addon code can't clear
--- bindings (ClearOverrideBindings is blocked): the popup is a secure handler
--- header (SecureHandlerBaseTemplate), and each plain button's click first runs
--- owner:ClearBindings() in the game's restricted environment
--- (SecureHandlerWrapScript, SecureHandlers.lua:602; HANDLE:ClearBindings,
--- RestrictedFrames.lua:537, forever branch). That only runs for a protected
--- button clicked by the player (mouse or bound key), so the plain buttons are
--- protected too (SecureFrameTemplate). Else A, often Jump, would click Reload
--- until the fight ends. Escape or Popup.Hide() in a fight is addon code: the
--- popup, A and B stay until the fight ends.
+-- A popup like the game's (DialogBorderTemplate), not StaticPopup: our code
+-- there breaks controller navigation. Reload is a secure /reload button (addon
+-- code can't call ReloadUI()); holding it, the popup opens only out of combat.
 local _, addon = ...
 
 local Popup = { WIDTH = 440, BUTTON_WIDTH = 170, BUTTON_HEIGHT = 24, BUTTONS = 3, HINT_HEIGHT = 18 }
@@ -61,7 +29,8 @@ local function waitForCombatEnd()
 end
 
 local function close()
-    frame.editBox:ClearFocus()   -- the keys go back to the game now, also in a fight
+    -- The keys go back to the game now, also in a fight.
+    frame.editBox:ClearFocus()
     if InCombatLockdown() then
         closeAfterCombat = true
         waitForCombatEnd()
@@ -76,7 +45,8 @@ local function build()
     frame:SetToplevel(true)
     frame:EnableMouse(true)
     frame:SetWidth(Popup.WIDTH)
-    frame:SetPoint("TOP", UIParent, "TOP", 0, -135)   -- where the game's popups open
+    -- Where the game's popups open.
+    frame:SetPoint("TOP", UIParent, "TOP", 0, -135)
     frame.Border = CreateFrame("Frame", nil, frame, "DialogBorderTemplate")
     frame.Border:SetAllPoints()
 
@@ -103,7 +73,9 @@ local function build()
             close()
             if onClick then onClick() end
         end)
-        -- Before the click above: A and B let go, in a fight too.
+        -- Before the click above, A and B let go, in a fight too: ClearBindings
+        -- runs restricted, only for a protected button the player clicked.
+        -- Else A, often Jump, would click Reload until the fight ends.
         SecureHandlerWrapScript(button, "OnClick", frame, "owner:ClearBindings()")
         frame.buttons[index] = button
     end
@@ -113,11 +85,9 @@ local function build()
     frame.reloadButton:SetAttribute("type", "macro")
     frame.reloadButton:SetAttribute("macrotext", "/reload")
     frame.reloadButton:RegisterForClicks("AnyUp", "AnyDown")
-    -- Registered for both, a press and release are two clicks, each with its
-    -- PreClick; the macro runs on one: the press when the button's useOnKeyDown
-    -- or the ActionButtonUseKeyDown CVar says so, else the release
-    -- (SecureActionButton_OnClick, SecureTemplates.lua:802, forever branch).
-    -- What's done before the reload goes with that click only.
+    -- Registered for both, press and release each run PreClick; the macro runs
+    -- on the press if useOnKeyDown or the ActionButtonUseKeyDown CVar says so,
+    -- else the release. beforeReload goes with that click only.
     frame.reloadButton:SetScript("PreClick", function(self, _, down)
         local isPress = down == true
         local reloadsOnPress = SecureActionButton_ShouldUseOnKeyDown(self) == true
@@ -161,14 +131,15 @@ local function setButtonIcon(button, key)
         button.controllerIcon:SetSize(Popup.BUTTON_HEIGHT - 4, Popup.BUTTON_HEIGHT - 4)
         button.controllerIcon:SetPoint("LEFT", button, "LEFT", 4, 0)
     end
-    -- The active controller's icon for the key (an atlas), as the key bar draws it (KeyLegend.lua).
+    -- The active controller's icon for the key, as the key bar draws it.
     local atlas = key and addon.KeyLegend.IconAtlas(key)
     if atlas then button.controllerIcon:SetAtlas(atlas); button.controllerIcon:Show() else button.controllerIcon:Hide() end
     return atlas ~= nil
 end
 
--- A clicks the first button, B the last, while the popup is open. Returns the
--- hint line's height (0 when the buttons show their icons).
+-- A clicks the first button, B the last, by override bindings: a real press is
+-- what lets the secure Reload work. Returns the hint line's height (0 when the
+-- buttons show their icons).
 local function takeControllerButtons(first, last)
     frame.hint:SetText("")
     for _, button in ipairs(frame.buttons) do setButtonIcon(button, nil) end
@@ -191,7 +162,7 @@ end
 
 local function layout(options)
     frame.text:SetText(options.text or "")
-    -- Centered as the game's popups are; a list ("•" lines) reads better left-aligned.
+    -- Centered like the game's popups; a list ("•" lines) left-aligned.
     frame.text:SetJustifyH((options.text or ""):find("•", 1, true) and "LEFT" or "CENTER")
     local height = 20 + (frame.text:GetStringHeight() or 40) + 16
     frame.editBox:SetShown(options.copyText ~= nil)
@@ -215,7 +186,7 @@ local function layout(options)
         button:SetText(buttonSpec.text)
         shown[#shown + 1] = button
     end
-    -- The buttons in a centered row at the bottom, as the game's popups have them.
+    -- A centered row at the bottom, as the game's popups have them.
     local gap = 10
     local rowWidth = #shown * Popup.BUTTON_WIDTH + (#shown - 1) * gap
     for _, button in ipairs(shown) do
@@ -229,9 +200,12 @@ local function layout(options)
     frame:SetHeight(height + Popup.BUTTON_HEIGHT + 16 + hintHeight)
 end
 
+-- Show({ text, copyText (a link, selected for Ctrl+C), buttons = { { text,
+-- onClick } or { text, reload = true, beforeReload } } }), up to three; one
+-- without onClick closes the popup.
 function Popup.Show(options)
     if InCombatLockdown() then
-        -- A frame holding a secure button can't be shown in combat: after the fight.
+        -- A frame holding a secure button can't show in combat: after it.
         pendingOptions = options
         waitForCombatEnd()
         return false
